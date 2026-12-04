@@ -2,7 +2,7 @@
 {% load humanize %}
 
 
-<table id="systemer" class="tablesorter excel" data-export-label="systemer">
+<table id="systemer" class="tablesorter excel" data-export-label="systemer{% if virksomhet %} for {{ virksomhet.virksomhetsforkortelse }}{% endif %}">
 	<thead>
 		<tr>
 			{% if perms.systemoversikt.change_system %}

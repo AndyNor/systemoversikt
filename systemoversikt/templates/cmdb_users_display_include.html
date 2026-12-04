@@ -1,7 +1,8 @@
 {% load humanize %}
 {% load static %}
 
-<table class="tablesorter excel" data-export-label="brukere">
+{# 2026-12-04: Append virksomhet forkortelse when export is virksomhet-scoped. #}
+<table class="tablesorter excel" data-export-label="brukere{% if virksomhet %} for {{ virksomhet.virksomhetsforkortelse }}{% endif %}">
 <thead>
 	<tr>
 		<th>Navn</th>

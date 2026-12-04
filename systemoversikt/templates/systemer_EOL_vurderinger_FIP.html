@@ -52,7 +52,7 @@
 
 
 <h4>Systemer</h4>
-<table class="tablesorter excel" data-export-label="systemer">
+<table class="tablesorter excel" data-export-label="systemer{% if virksomhet %} for {{ virksomhet.virksomhetsforkortelse }}{% endif %}">
 <thead>
 <tr>
 	<th>Systemnavn</th>
@@ -97,7 +97,7 @@
 
 
 <h4>Infrastruktur</h4>
-<table class="tablesorter excel" data-export-label="infrastruktur">
+<table class="tablesorter excel" data-export-label="infrastruktur{% if virksomhet %} for {{ virksomhet.virksomhetsforkortelse }}{% endif %}">
 <thead>
 <tr>
 	<th>Infrastrukturkomponent</th>

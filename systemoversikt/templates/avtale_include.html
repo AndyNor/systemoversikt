@@ -1,6 +1,7 @@
 {% load static %}
+{# 2026-12-04: Append «for» virksomhetsforkortelse when page is virksomhet-scoped. #}
 
-<table class="tablesorter excel" data-export-label="avtaler">
+<table class="tablesorter excel" data-export-label="avtaler{% if virksomhet %} for {{ virksomhet.virksomhetsforkortelse }}{% endif %}">
 	<thead>
 	<tr>
 		<th>Avtale</th>

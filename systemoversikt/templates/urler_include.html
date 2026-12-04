@@ -1,7 +1,7 @@
 {% load humanize %}
 {% load static %}
 
-<table class="table table-sm tablesorter excel" data-export-label="URLer">
+<table class="table table-sm tablesorter excel" data-export-label="URLer{% if virksomhet %} for {{ virksomhet.virksomhetsforkortelse }}{% endif %}">
 	<thead>
 	<tr>
 		{% if user.is_authenticated %}

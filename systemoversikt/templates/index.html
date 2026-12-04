@@ -167,17 +167,12 @@
 		.badge {
 			font-size: 100%;
 		}
-		/* 2026-12-04: TableExport captions – place buttons above and below the table. */
-		caption.top {
-			caption-side: top;
-		}
-		caption.bottom {
-			caption-side: bottom;
-		}
-		/* 2026-12-04: Style Excel export buttons to match app outline controls. */
-		button.button-default.xlsx {
-			display: inline-block;
+		/* 2026-12-04: Excel export bars outside the table – captions are hidden by floatThead. */
+		.table-export-bar {
 			margin: 6px 0;
+		}
+		.table-export-bar button.button-default.xlsx {
+			display: inline-block;
 			padding: 4px 12px;
 			font-size: 0.875rem;
 			line-height: 1.4;
@@ -187,8 +182,8 @@
 			border-radius: 4px;
 			cursor: pointer;
 		}
-		button.button-default.xlsx:hover,
-		button.button-default.xlsx:focus {
+		.table-export-bar button.button-default.xlsx:hover,
+		.table-export-bar button.button-default.xlsx:focus {
 			color: #fff;
 			background-color: #2A2859;
 			border-color: #2A2859;
@@ -366,19 +361,24 @@
 				ignoreCols: null,
 				trimWhitespace: true,
 			});
+			// Move button out of <caption> into bars above/below – floatThead hides captions.
 			var buttonText = 'Eksporter ' + label + ' til Excel';
-			var $bottomCaption = $table.children('caption:not(.head)').first();
-			if (!$bottomCaption.length) {
+			var $caption = $table.children('caption:not(.head)').first();
+			var $sourceBtn = $caption.find('button.xlsx').first();
+			if (!$sourceBtn.length) {
+				$caption.remove();
 				return;
 			}
-			$bottomCaption.find('button.xlsx').text(buttonText);
-			var $topCaption = $bottomCaption.clone(true, true)
-				.removeClass('bottom')
-				.addClass('top');
-			$topCaption.find('button.xlsx').text(buttonText);
-			$table.prepend($topCaption);
+			function makeExportButton() {
+				return $sourceBtn.clone(false).text(buttonText);
+			}
+			var $topBar = $('<div class="table-export-bar table-export-bar-top"></div>').append(makeExportButton());
+			var $bottomBar = $('<div class="table-export-bar table-export-bar-bottom"></div>').append(makeExportButton());
+			$caption.remove();
+			$table.before($topBar);
+			$table.after($bottomBar);
 		});
-		// Re-bind after cloning top buttons (library only binds buttons present at init).
+		// Bind after moving/cloning buttons (library only binds caption buttons at init).
 		$("button[data-fileblob]")
 			.off("click")
 			.on("click", function () {

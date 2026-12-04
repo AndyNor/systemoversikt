@@ -39,7 +39,8 @@
 	<hr>
 
 	<h6>Systemer i bruk</h6>
-	{% include "systembruk_include.html" with all_bruk=all_systembruk %}
+	{# 2026-12-04: Distinct Excel export labels for i bruk vs avviklet tables. #}
+	{% include "systembruk_include.html" with all_bruk=all_systembruk export_label="systembruk i bruk" %}
 
 
 	{% comment %}
@@ -90,7 +91,7 @@
 	{% endcomment %}
 
 	<h6>Systemer registrert som benyttet, men som er markert som avviklet. Disse vises ikke i tabellen over.</h6>
-	{% include "systembruk_include.html" with all_bruk=ikke_i_bruk %}
+	{% include "systembruk_include.html" with all_bruk=ikke_i_bruk export_label="avviklet systembruk" %}
 
 {% endblock hovedinnhold %}
 

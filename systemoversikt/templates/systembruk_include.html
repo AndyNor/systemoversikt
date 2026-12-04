@@ -1,8 +1,9 @@
 {% load static %}
 {# 2026-10-15: Edit button → bruksdetaljer (inline edit); drop duplicate “Flere detaljer”. #}
 {# 2026-09-14: Show tatt_i_bruk/avsluttet in bruksinformasjon for archive usage period. #}
+{# 2026-12-04: export_label from parent – i bruk vs avviklet; append «for» virksomhet when present. #}
 
-	<table class="tablesorter excel" data-export-label="systembruk">
+	<table class="tablesorter excel" data-export-label="{{ export_label|default:'systembruk' }}{% if virksomhet %} for {{ virksomhet.virksomhetsforkortelse }}{% endif %}">
 	<thead>
 	<tr>
 		<th class="filter-false">Endre</th>
