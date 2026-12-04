@@ -349,6 +349,7 @@
 		var excelExportToday = excelExportDatePrefix();
 		$(".excel").each(function () {
 			var $table = $(this);
+			// Skip empty tables (no body rows to export).
 			if (!$table.find('tbody tr').length) {
 				return;
 			}
@@ -373,8 +374,10 @@
 				$caption.remove();
 				return;
 			}
+			// Prime jQuery data cache from the attribute before cloning (needed for .data('fileblob')).
+			$sourceBtn.data('fileblob');
 			function makeExportButton() {
-				return $sourceBtn.clone(false).text(buttonText);
+				return $sourceBtn.clone(true, true).attr('type', 'button').text(buttonText);
 			}
 			var $topBar = $('<div class="table-export-bar table-export-bar-top"></div>').append(makeExportButton());
 			var $bottomBar = $('<div class="table-export-bar table-export-bar-bottom"></div>').append(makeExportButton());
@@ -382,16 +385,21 @@
 			$table.before($topBar);
 			$table.after($bottomBar);
 		});
-		// Bind after moving/cloning buttons (library only binds caption buttons at init).
-		$("button[data-fileblob]")
+		// Re-bind after cloning (library only binds caption buttons at init).
+		$(".table-export-bar button[data-fileblob]")
 			.off("click")
-			.on("click", function () {
-				var object = $(this).data("fileblob"),
-					data = object.data,
-					fileName = object.fileName,
-					mimeType = object.mimeType,
-					fileExtension = object.fileExtension;
-				TableExport.prototype.export2file(data, mimeType, fileName, fileExtension);
+			.on("click", function (e) {
+				e.preventDefault();
+				var object = $(this).data("fileblob");
+				if (!object) {
+					return;
+				}
+				TableExport.prototype.export2file(
+					object.data,
+					object.mimeType,
+					object.fileName,
+					object.fileExtension
+				);
 			});
 
 
