@@ -329,6 +329,7 @@
 			return false;
 		};
 		// 2026-12-04: Per-table Excel export labels, dated filenames, top+bottom buttons.
+		// 2026-12-04: Skip export buttons when the table body has no rows.
 		function excelExportSlug(label) {
 			return String(label || 'tabell')
 				.toLowerCase()
@@ -348,6 +349,9 @@
 		var excelExportToday = excelExportDatePrefix();
 		$(".excel").each(function () {
 			var $table = $(this);
+			if (!$table.find('tbody tr').length) {
+				return;
+			}
 			var label = $table.attr('data-export-label') || 'tabell';
 			var fileName = excelExportToday + '_' + excelExportSlug(label);
 			$table.tableExport({
