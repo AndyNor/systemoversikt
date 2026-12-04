@@ -38,7 +38,7 @@
 	</ul>
 
 	<h5>Objektantall</h5>
-	<table class="table table-sm tablesorter excel">
+	<table class="table table-sm tablesorter excel" data-export-label="objektantall">
 		<thead>
 			<tr>
 				<th>Objekttype</th>
@@ -104,7 +104,7 @@
 
 	{% if summary_by_severity %}
 	<h5>Oppsummering per alvorlighetsgrad</h5>
-	<table class="table table-sm tablesorter excel">
+	<table class="table table-sm tablesorter excel" data-export-label="per alvorlighet">
 		<thead>
 			<tr>
 				<th>Alvorlighetsgrad</th>
@@ -132,7 +132,7 @@
 
 	{% if summary_by_check %}
 	<h5>Oppsummering per sjekk</h5>
-	<table class="table table-sm tablesorter excel">
+	<table class="table table-sm tablesorter excel" data-export-label="per sjekk">
 		<thead>
 			<tr>
 				<th>Sjekk</th>
@@ -174,7 +174,7 @@
 	{% if page_obj.paginator.count == 0 %}
 		<p><i>Ingen funn{% if check_filter or severity_filter %} med valgt filter{% endif %}.</i></p>
 	{% else %}
-	<table class="table table-sm tablesorter excel">
+	<table class="table table-sm tablesorter excel" data-export-label="funn">
 		<thead>
 			<tr>
 				<th>Sjekk</th>

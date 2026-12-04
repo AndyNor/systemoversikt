@@ -40,7 +40,7 @@
 	{% if systemer_ansvarfor %}
 	<hr>
 	<h5>Systemansvar for {{ unit }}</h5>
-	<table class="tablesorter excel">
+	<table class="tablesorter excel" data-export-label="systemansvar">
 	<thead>
 		<tr>
 			<th>System</th>
@@ -79,7 +79,7 @@
 	<hr>
 
 	<h5>Medarbeidere i {{ unit }}</h5>
-	<table id="Ansatte_{{virksomhet.virksomhetsforkortelse}}_{{dato}}" class="table table-sm tablesorter excel">
+	<table id="Ansatte_{{virksomhet.virksomhetsforkortelse}}_{{dato}}" class="table table-sm tablesorter excel" data-export-label="medarbeidere">
 		<thead>
 		<tr>
 			<th>Type bruker</th>

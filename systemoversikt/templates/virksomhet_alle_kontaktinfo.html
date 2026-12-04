@@ -12,7 +12,7 @@
 
 	<a href="/admin/systemoversikt/virksomhet/add/" class="btn btn-sm btn-link">{% include 'site_edit_button.html' %} Ny virksomhet</a>
 
-	<table id="alle_virksomheter" class="tablesorter excel">
+	<table id="alle_virksomheter" class="tablesorter excel" data-export-label="kontaktinfo">
 	<thead>
 	<tr>
 		{% if user.is_authenticated %}

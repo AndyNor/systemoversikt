@@ -152,7 +152,7 @@
 	{% if total_count == 0 %}
 		<p><i>Ingen DNS-innslag{% if has_filters %} som passer med valgt filter{% endif %}.</i></p>
 	{% else %}
-	<table class="table table-sm tablesorter excel">
+	<table class="table table-sm tablesorter excel" data-export-label="DNS">
 	<thead>
 		<tr>
 			<th>DNS-navn</th>

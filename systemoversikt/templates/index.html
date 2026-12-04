@@ -167,6 +167,33 @@
 		.badge {
 			font-size: 100%;
 		}
+		/* 2026-12-04: TableExport captions – place buttons above and below the table. */
+		caption.top {
+			caption-side: top;
+		}
+		caption.bottom {
+			caption-side: bottom;
+		}
+		/* 2026-12-04: Style Excel export buttons to match app outline controls. */
+		button.button-default.xlsx {
+			display: inline-block;
+			margin: 6px 0;
+			padding: 4px 12px;
+			font-size: 0.875rem;
+			line-height: 1.4;
+			color: #28277e;
+			background-color: #fff;
+			border: 1px solid #acacbf;
+			border-radius: 4px;
+			cursor: pointer;
+		}
+		button.button-default.xlsx:hover,
+		button.button-default.xlsx:focus {
+			color: #fff;
+			background-color: #2A2859;
+			border-color: #2A2859;
+			outline: none;
+		}
 
 	</style>
 
@@ -306,18 +333,62 @@
 		TableExport.prototype.types.date.assert = function(value){
 			return false;
 		};
-		$(".excel").tableExport({
-			headers: true,
-			footers: true,
-			formats: ['xlsx'],
-			filename: 'id',
-			bootstrap: false,
-			position: "bottom",
-			exportButtons: true,
-			ignoreRows: null,
-			ignoreCols: null,
-			trimWhitespace: true,
+		// 2026-12-04: Per-table Excel export labels, dated filenames, top+bottom buttons.
+		function excelExportSlug(label) {
+			return String(label || 'tabell')
+				.toLowerCase()
+				.replace(/æ/g, 'ae')
+				.replace(/ø/g, 'o')
+				.replace(/å/g, 'a')
+				.replace(/[^a-z0-9]+/g, '_')
+				.replace(/^_+|_+$/g, '') || 'tabell';
+		}
+		function excelExportDatePrefix() {
+			var now = new Date();
+			var y = now.getFullYear();
+			var m = String(now.getMonth() + 1).padStart(2, '0');
+			var d = String(now.getDate()).padStart(2, '0');
+			return y + '-' + m + '-' + d;
+		}
+		var excelExportToday = excelExportDatePrefix();
+		$(".excel").each(function () {
+			var $table = $(this);
+			var label = $table.attr('data-export-label') || 'tabell';
+			var fileName = excelExportToday + '_' + excelExportSlug(label);
+			$table.tableExport({
+				headings: true,
+				footers: true,
+				formats: ['xlsx'],
+				fileName: fileName,
+				bootstrap: false,
+				position: "bottom",
+				ignoreRows: null,
+				ignoreCols: null,
+				trimWhitespace: true,
+			});
+			var buttonText = 'Eksporter ' + label + ' til Excel';
+			var $bottomCaption = $table.children('caption:not(.head)').first();
+			if (!$bottomCaption.length) {
+				return;
+			}
+			$bottomCaption.find('button.xlsx').text(buttonText);
+			var $topCaption = $bottomCaption.clone(true, true)
+				.removeClass('bottom')
+				.addClass('top');
+			$topCaption.find('button.xlsx').text(buttonText);
+			$table.prepend($topCaption);
 		});
+		// Re-bind after cloning top buttons (library only binds buttons present at init).
+		$("button[data-fileblob]")
+			.off("click")
+			.on("click", function () {
+				var object = $(this).data("fileblob"),
+					data = object.data,
+					fileName = object.fileName,
+					mimeType = object.mimeType,
+					fileExtension = object.fileExtension;
+				TableExport.prototype.export2file(data, mimeType, fileName, fileExtension);
+			});
 
 
 		function msieversion(){

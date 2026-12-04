@@ -37,7 +37,7 @@
 
 <h4>Defender: CVE-er</h4>
 {% if result.defender_cves %}
-<table class="table table-sm tablesorter excel">
+<table class="table table-sm tablesorter excel" data-export-label="defender CVE">
 <thead>
 <tr>
 	<th>CVE</th>
@@ -76,7 +76,7 @@
 
 <h4>Qualys: sårbarheter</h4>
 {% if result.qualys %}
-<table class="table table-sm tablesorter excel">
+<table class="table table-sm tablesorter excel" data-export-label="qualys sårbarheter">
 <thead>
 <tr>
 	<th>Tittel</th>
@@ -111,7 +111,7 @@
 
 <h4>CISA: kjent utnyttede sårbarheter (KEV)</h4>
 {% if result.kev %}
-<table class="table table-sm tablesorter excel">
+<table class="table table-sm tablesorter excel" data-export-label="cisa kev">
 <thead>
 <tr>
 	<th>CVE</th>
@@ -180,7 +180,7 @@
 
 <h4>Defender: enheter med {{ exact_cve }}</h4>
 {% if result.defender_devices %}
-<table class="table table-sm tablesorter excel">
+<table class="table table-sm tablesorter excel" data-export-label="defender enheter">
 <thead>
 <tr>
 	<th>Enhet</th>
@@ -223,7 +223,7 @@
 
 <h4>Qualys: servere med {{ exact_cve }}</h4>
 {% if result.qualys_servers %}
-<table class="table table-sm tablesorter excel">
+<table class="table table-sm tablesorter excel" data-export-label="qualys servere">
 <thead>
 <tr>
 	<th>Enhet</th>

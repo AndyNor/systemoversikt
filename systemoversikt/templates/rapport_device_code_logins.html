@@ -32,7 +32,7 @@
 
 	{% if history_rows %}
 		<p>Fant {{ history_rows|length|intcomma }} brukere med device code-innlogginger i perioden.</p>
-		<table class="table table-sm tablesorter excel device-code-history">
+		<table class="table table-sm tablesorter excel device-code-history" data-export-label="device code logins">
 		<thead>
 		<tr>
 			<th>Bruker</th>
