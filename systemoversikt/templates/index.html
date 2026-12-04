@@ -347,6 +347,10 @@
 			return y + '-' + m + '-' + d;
 		}
 		var excelExportToday = excelExportDatePrefix();
+		// 2026-12-04: Keep payloads in JS – large tables (e.g. systembruk) break when
+		// data-fileblob is cloned onto new buttons; small tables still worked.
+		var excelExportPayloads = {};
+		var excelExportSeq = 0;
 		$(".excel").each(function () {
 			var $table = $(this);
 			// Skip empty tables (no body rows to export).
@@ -366,7 +370,7 @@
 				ignoreCols: null,
 				trimWhitespace: true,
 			});
-			// Move button out of <caption> into bars above/below – floatThead hides captions.
+			// Move controls out of <caption> into bars above/below – floatThead hides captions.
 			var buttonText = 'Eksporter ' + label + ' til Excel';
 			var $caption = $table.children('caption:not(.head)').first();
 			var $sourceBtn = $caption.find('button.xlsx').first();
@@ -374,31 +378,57 @@
 				$caption.remove();
 				return;
 			}
-			// Prime jQuery data cache from the attribute before cloning (needed for .data('fileblob')).
-			$sourceBtn.data('fileblob');
-			function makeExportButton() {
-				return $sourceBtn.clone(true, true).attr('type', 'button').text(buttonText);
+			var payload = $sourceBtn.data('fileblob');
+			if (typeof payload === 'string') {
+				try {
+					payload = JSON.parse(payload);
+				} catch (err) {
+					payload = null;
+				}
 			}
-			var $topBar = $('<div class="table-export-bar table-export-bar-top"></div>').append(makeExportButton());
-			var $bottomBar = $('<div class="table-export-bar table-export-bar-bottom"></div>').append(makeExportButton());
+			if (!payload || typeof payload !== 'object' || !payload.data) {
+				var raw = $sourceBtn[0].getAttribute('data-fileblob');
+				if (raw) {
+					try {
+						payload = JSON.parse(raw);
+					} catch (err2) {
+						var ta = document.createElement('textarea');
+						ta.innerHTML = raw;
+						try {
+							payload = JSON.parse(ta.value);
+						} catch (err3) {
+							payload = null;
+						}
+					}
+				}
+			}
 			$caption.remove();
-			$table.before($topBar);
-			$table.after($bottomBar);
+			if (!payload || !payload.data) {
+				return;
+			}
+			var exportId = 'excel-export-' + (++excelExportSeq);
+			excelExportPayloads[exportId] = payload;
+			function makeExportButton() {
+				return $('<button type="button" class="button-default xlsx"></button>')
+					.attr('data-excel-id', exportId)
+					.text(buttonText);
+			}
+			$table.before($('<div class="table-export-bar table-export-bar-top"></div>').append(makeExportButton()));
+			$table.after($('<div class="table-export-bar table-export-bar-bottom"></div>').append(makeExportButton()));
 		});
-		// Re-bind after cloning (library only binds caption buttons at init).
-		$(".table-export-bar button[data-fileblob]")
-			.off("click")
-			.on("click", function (e) {
+		$(document)
+			.off('click.excelExport', '.table-export-bar button.xlsx')
+			.on('click.excelExport', '.table-export-bar button.xlsx', function (e) {
 				e.preventDefault();
-				var object = $(this).data("fileblob");
-				if (!object) {
+				var payload = excelExportPayloads[$(this).attr('data-excel-id')];
+				if (!payload) {
 					return;
 				}
 				TableExport.prototype.export2file(
-					object.data,
-					object.mimeType,
-					object.fileName,
-					object.fileExtension
+					payload.data,
+					payload.mimeType,
+					payload.fileName,
+					payload.fileExtension
 				);
 			});
 

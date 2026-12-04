@@ -570,8 +570,11 @@
                     var wb = new this.Workbook(),
                         ws = this.createSheet(data);
 
-                    wb.SheetNames.push(name);
-                    wb.Sheets[name] = ws;
+                    // 2026-12-04: Sheet names cannot exceed 31 chars (XLSX throws, click looks dead).
+                    // Download filename stays the full dated name.
+                    var sheetName = "Eksport";
+                    wb.SheetNames.push(sheetName);
+                    wb.Sheets[sheetName] = ws;
                     var wopts = {
                             bookType: extension.substr(1, 3) + (extension.substr(4) || 'm'),
                             bookSST: false,
