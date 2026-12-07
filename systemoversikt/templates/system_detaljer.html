@@ -1,3 +1,8 @@
+{# 2026-12-07: Hopp til under Rapporter in sidemeny (sticky when scrolled into view). #}
+{# 2026-12-07: Sticky Hopp til only (not whole sidemeny) – clear header, no menu scrollbar. #}
+{# 2026-12-07: Scrollspy offset aligned with section scroll-margin-top (hash/last section). #}
+{# 2026-12-07: Hopp til at top of sidemeny with scrollspy (active section rail on scroll). #}
+{# 2026-12-07: Move Hopp til into sidemeny with scrollspy (active section rail). #}
 {# 2026-11-10: Integrations table marks livsløp 6/7 systems; graph hides those nodes. #}
 {# 2026-11-01: Eierskap person/seksjon search across virksomheter (cache-bust JS). #}
 {# 2026-11-01: Inline edit of Systemeier/Systemforvalter (virksomhet + person pickers). #}
@@ -165,48 +170,55 @@
 	font-weight: 500;
 	padding: 0.12rem 0.38rem;
 }
-.system-detalj-hopp-til {
-	margin: 0 0 1rem;
-	padding-bottom: 0.85rem;
-	border-bottom: 1px solid #eceaf4;
+/* 2026-12-07: Hopp til after Rapporter; sticky for full page scroll (menu height synced in JS). */
+.system-detalj-scrollspy {
+	position: sticky;
+	top: 130px; /* matches body padding-top for fixed-top navbar */
+	z-index: 5;
+	margin: 0.85rem 0 0.35rem;
+	padding: 0.65rem 0 0.35rem;
+	border-top: 1px solid #dfe3ea;
+	background-color: #fff;
 }
-.system-detalj-hopp-til-tittel {
-	font-size: 0.78rem;
-	font-weight: 600;
+.system-detalj-scrollspy-tittel {
+	font-size: 0.72rem;
+	font-weight: 700;
+	letter-spacing: 0.03em;
+	text-transform: uppercase;
 	color: #888;
-	margin-bottom: 0.45rem;
+	margin: 0 0 0.45rem;
 }
-.system-detalj-hopp-til-liste {
-	display: grid;
-	grid-template-columns: repeat(3, 1fr);
-	gap: 0.25rem 1rem;
+.system-detalj-scrollspy-liste {
 	list-style: none;
-	padding: 0;
 	margin: 0;
-	font-size: 0.85rem;
-	line-height: 1.45;
+	padding: 0;
+	border-left: 2px solid #e4e7ee;
 }
-/* 2026-09-14: Beat global nav a { color:#000; font-weight:bold } so these read as links. */
-.system-detalj-hopp-til a:link,
-.system-detalj-hopp-til a:visited {
-	display: inline;
-	color: #28277e;
-	font-weight: 500;
-	text-decoration: underline;
-	padding: 0.1rem 0;
-	background-color: transparent;
+.system-detalj-scrollspy-liste li {
+	margin: 0;
 }
-.system-detalj-hopp-til a:hover,
-.system-detalj-hopp-til a:focus {
-	color: #FF8274;
-	font-weight: 500;
-	text-decoration: underline;
-	background-color: transparent;
+.system-detalj-scrollspy a {
+	display: block;
+	position: relative;
+	margin-left: -2px;
+	padding: 0.28rem 0.35rem 0.28rem 0.7rem;
+	border-left: 2px solid transparent;
+	color: #444 !important;
+	font-size: 0.78rem;
+	font-weight: 500 !important;
+	line-height: 1.3;
+	text-decoration: none !important;
+	background: transparent !important;
 }
-@media (max-width: 767px) {
-	.system-detalj-hopp-til-liste {
-		grid-template-columns: 1fr;
-	}
+.system-detalj-scrollspy a:hover,
+.system-detalj-scrollspy a:focus {
+	color: #FF8274 !important;
+	background: transparent !important;
+}
+.system-detalj-scrollspy a.is-active {
+	color: #28277e !important;
+	font-weight: 700 !important;
+	border-left-color: #28277e;
 }
 .system-detalj-badges {
 	display: flex;
@@ -803,8 +815,27 @@
 	{% if can_change_system %}
 	<script src="{% static 'system_kontaktpersoner_edit.js' %}?v=20261101d" nonce="{{request.csp_nonce}}"></script>
 	{% endif %}
+	<script src="{% static 'system_detaljer_scrollspy.js' %}?v=20261207e" nonce="{{request.csp_nonce}}"></script>
 
 {% endblock ekstrajavascript %}
+
+{# 2026-12-07: Page section anchors after Rapporter in sidemeny; scrollspy highlights current section. #}
+{% block sidemeny_page_nav %}
+	<nav class="system-detalj-scrollspy" aria-label="Hopp til seksjon på denne siden">
+		<div class="system-detalj-scrollspy-tittel">Hopp til</div>
+		<ul class="system-detalj-scrollspy-liste">
+			<li><a href="#anchor_sikkerhet_personvern">Sikkerhet og personvern</a></li>
+			<li><a href="#anchor_systemav">Figur og systemavhengigheter</a></li>
+			<li><a href="#anchor_azure_graph">Azure graph-integrasjoner</a></li>
+			<li><a href="#anchor_risiko">Risikovurderinger</a></li>
+			<li><a href="#anchor_bruk">Virksomhetsbruk og dokumentasjonsforvaltning</a></li>
+			<li><a href="#anchor_servere_database">Servere og databaser</a></li>
+			<li><a href="#anchor_citrix">Citrix-publiseringer</a></li>
+			<li><a href="#anchor_vuln">Sårbarheter</a></li>
+			<li><a href="#anchor_leverandortilgang">3.parts leverandørtilgang</a></li>
+		</ul>
+	</nav>
+{% endblock sidemeny_page_nav %}
 
 {% block hovedinnhold %}
 
@@ -829,22 +860,6 @@
 			Alias{% for alias in systemdetaljer.alias_oppdelt %} <span class="badge badge-light">{{ alias }}</span>{% endfor %}
 		</div>
 	{% endif %}
-
-	{# 2026-09-14: Jump menu under Alias so section links are available before the summary card. #}
-	<nav class="system-detalj-hopp-til" aria-label="Hopp til seksjon">
-		<div class="system-detalj-hopp-til-tittel">Hopp til</div>
-		<ul class="system-detalj-hopp-til-liste">
-			<li><a href="#anchor_sikkerhet_personvern">Sikkerhet og personvern</a></li>
-			<li><a href="#anchor_systemav">Figur og systemavhengigheter</a></li>
-			<li><a href="#anchor_azure_graph">Azure graph-integrasjoner</a></li>
-			<li><a href="#anchor_risiko">Risikovurderinger</a></li>
-			<li><a href="#anchor_bruk">Virksomhetsbruk og dokumentasjonsforvaltning</a></li>
-			<li><a href="#anchor_servere_database">Servere og databaser</a></li>
-			<li><a href="#anchor_citrix">Citrix-publiseringer</a></li>
-			<li><a href="#anchor_vuln">Sårbarheter</a></li>
-			<li><a href="#anchor_leverandortilgang">3.parts leverandørtilgang</a></li>
-		</ul>
-	</nav>
 
 	<div class="system-detalj-kort">
 		<div class="system-detalj-badges">

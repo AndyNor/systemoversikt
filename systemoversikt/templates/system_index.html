@@ -1,5 +1,9 @@
 {% extends "index.html" %}
 {# Change log: #}
+{# 2026-12-07: Shared compact sidemeny size moved to index.html; keep Alle/Opprett styles here. #}
+{# 2026-12-07: Small theme icons on Rapporter sidemeny links. #}
+{# 2026-12-07: Compact Alle/Opprett + Rapporter sidemeny links – less vertical space. #}
+{# 2026-12-07: sidemeny_page_nav after Rapporter – page anchors (systemdetaljer Hopp til). #}
 {# 2026-11-11: Add Opprett for leverandør and URL in system sidemeny. #}
 {# 2026-11-11: Sleeker Alle/Opprett pairs – teal circle-plus icon, indent, more spacing. #}
 {# 2026-11-11: Pair Alle-/Opprett-links in system sidemeny; green + instead of separate Opprett section. #}
@@ -11,9 +15,9 @@
 {% block sidemeny %}
 {# Styles live here (not ekstrastyle) so child templates that override ekstrastyle still get them. #}
 <style>
-	/* 2026-11-11: System sidemeny create links – soft teal, indented, less compact. */
+	/* 2026-12-07: System-only Alle/Opprett pairs; base link size comes from index.html. */
 	.sidemeny-gruppe {
-		margin-bottom: 0.9rem;
+		margin-bottom: 0.35rem;
 	}
 	.sidemeny-gruppe .btn-link {
 		margin-bottom: 0;
@@ -21,11 +25,11 @@
 	.sidemeny-opprett {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.35rem;
-		margin: 0.2rem 0 0 0.85rem;
-		padding: 0.2rem 0.45rem !important;
-		font-size: 0.78rem;
-		line-height: 1.2;
+		gap: 0.3rem;
+		margin: 0.05rem 0 0 0.7rem;
+		padding: 0.05rem 0.35rem !important;
+		font-size: 0.72rem;
+		line-height: 1.15;
 		color: #0f766e !important;
 		border-radius: 0.35rem;
 	}
@@ -88,63 +92,62 @@
 		{% endif %}
 
 		<hr>
+		{# 2026-12-07: Theme emoji icons (same style as Min virksomhet) for quick scan. #}
 		<h6>Rapporter</h6>
 
 		{% url 'rapport_systemer_leverandor_land' as url_rapport_systemer_leverandor_land %}
-		<a href="{{ url_rapport_systemer_leverandor_land }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'rapport_systemer_leverandor_land' %}fremhev{% endif %}">Leverandørland</a><br>
+		<a href="{{ url_rapport_systemer_leverandor_land }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'rapport_systemer_leverandor_land' %}fremhev{% endif %}">🌍 Leverandørland</a><br>
 
 		{% url 'systemklassifisering_tom' as systemklassifisering_tom_url %}
-		<a href="{{ systemklassifisering_tom_url }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'systemklassifisering_tom' or rn and rn.url_name == 'systemklassifisering_detaljer' %}fremhev{% endif %}">Fellessystemer</a><br>
+		<a href="{{ systemklassifisering_tom_url }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'systemklassifisering_tom' or rn and rn.url_name == 'systemklassifisering_detaljer' %}fremhev{% endif %}">🏢 Fellessystemer</a><br>
 
 		{% url 'systembruk_bydeler' as systembruk_bydeler_url %}
-		<a href="{{ systembruk_bydeler_url }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'systembruk_bydeler' or rn and rn.url_name == 'systembruk_bydeler_ekskludert' %}fremhev{% endif %}">Bydelsbruk</a><br>
+		<a href="{{ systembruk_bydeler_url }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'systembruk_bydeler' or rn and rn.url_name == 'systembruk_bydeler_ekskludert' %}fremhev{% endif %}">🏘️ Bydelsbruk</a><br>
 
 		{% url 'systemer_EOL' as url_systemer_EOL %}
-		<a href="{{ url_systemer_EOL }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'systemer_EOL' %}fremhev{% endif %}">End of life</a><br>
+		<a href="{{ url_systemer_EOL }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'systemer_EOL' %}fremhev{% endif %}">⌛ End of life</a><br>
 
 		{% url 'rapport_prioriteringer' as url_rapport_prioriteringer %}
-		<a href="{{ url_rapport_prioriteringer }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'rapport_prioriteringer' %}fremhev{% endif %}">Systemprioriteringer</a><br>
+		<a href="{{ url_rapport_prioriteringer }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'rapport_prioriteringer' %}fremhev{% endif %}">📌 Systemprioriteringer</a><br>
 
 		{% url 'systemer_utfaset' as url_systemer_utfaset %}
-		<a href="{{url_systemer_utfaset}}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'systemer_utfaset' %}fremhev{% endif %}">Utfasede systemer</a><br>
+		<a href="{{url_systemer_utfaset}}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'systemer_utfaset' %}fremhev{% endif %}">📦 Utfasede systemer</a><br>
 
 		{% url 'rapport_systemer_forsomt' as url_rapport_systemer_forsomt %}
-		<a href="{{url_rapport_systemer_forsomt}}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'rapport_systemer_forsomt' %}fremhev{% endif %}">Forsømte systemer</a><br>
+		<a href="{{url_rapport_systemer_forsomt}}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'rapport_systemer_forsomt' %}fremhev{% endif %}">⚠️ Forsømte systemer</a><br>
 
 		{% url 'systemer_citrix' as url_systemer_citrix %}
-		<a href="{{url_systemer_citrix}}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'systemer_citrix' %}fremhev{% endif %}">Systemer på Citrix</a><br>
+		<a href="{{url_systemer_citrix}}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'systemer_citrix' %}fremhev{% endif %}">🖥️ Systemer på Citrix</a><br>
 
 		{% url 'systemer_uten_driftsmodell' as url_systemer_uten_driftsmodell %}
-		<a href="{{url_systemer_uten_driftsmodell}}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'systemer_uten_driftsmodell' %}fremhev{% endif %}">Systemer uten driftsmiljø</a><br>
+		<a href="{{url_systemer_uten_driftsmodell}}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'systemer_uten_driftsmodell' %}fremhev{% endif %}">❓ Systemer uten driftsmiljø</a><br>
 
 		{% url 'alle_hovedkategorier' as url_alle_hovedkategorier %}
-		<a href="{{url_alle_hovedkategorier}}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'alle_hovedkategorier' %}fremhev{% endif %}">Systemkategorier</a><br>
+		<a href="{{url_alle_hovedkategorier}}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'alle_hovedkategorier' %}fremhev{% endif %}">🏷️ Systemkategorier</a><br>
 
 		{% url 'alle_systemer_forvaltere' as url_systemforvaltere %}
-		<a href="{{ url_systemforvaltere }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'alle_systemer_forvaltere' %}fremhev{% endif %}">Samlede kontaktpersoner</a><br>
+		<a href="{{ url_systemforvaltere }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'alle_systemer_forvaltere' %}fremhev{% endif %}">👤 Samlede kontaktpersoner</a><br>
 
 		{% url 'system_informasjonsbehandling' as url_system_informasjonsbehandling %}
-		<a href="{{url_system_informasjonsbehandling}}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'system_informasjonsbehandling' %}fremhev{% endif %}">Informasjonsklassifisering</a><br>
+		<a href="{{url_system_informasjonsbehandling}}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'system_informasjonsbehandling' %}fremhev{% endif %}">🔒 Informasjonsklassifisering</a><br>
 
 		{% url 'dokumentasjonsforvaltning' as url_dokumentasjonsforvaltning %}
-		<a href="{{ url_dokumentasjonsforvaltning }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'dokumentasjonsforvaltning' %}fremhev{% endif %}">Dokumentasjonsforvaltning</a><br>
+		<a href="{{ url_dokumentasjonsforvaltning }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'dokumentasjonsforvaltning' %}fremhev{% endif %}">📁 Dokumentasjonsforvaltning</a><br>
 
 		{% url 'oka_oversikt' as url_oka_oversikt %}
-		<a href="{{ url_oka_oversikt }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'oka_oversikt' %}fremhev{% endif %}">OKA-klassifikasjon</a><br>
+		<a href="{{ url_oka_oversikt }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'oka_oversikt' %}fremhev{% endif %}">🗂️ OKA-klassifikasjon</a><br>
 
 		{% url 'godkjente_digitale_arkiv' as url_godkjente_digitale_arkiv %}
-		<a href="{{ url_godkjente_digitale_arkiv }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'godkjente_digitale_arkiv' %}fremhev{% endif %}">Godkjente digitale arkiv</a><br>
+		<a href="{{ url_godkjente_digitale_arkiv }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'godkjente_digitale_arkiv' %}fremhev{% endif %}">✅ Godkjente digitale arkiv</a><br>
 
 		{% url 'rapport_arkiv' as url_rapport_arkiv %}
-		<a href="{{ url_rapport_arkiv }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'rapport_arkiv' %}fremhev{% endif %}">Arkiv-rapport</a><br>
+		<a href="{{ url_rapport_arkiv }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'rapport_arkiv' %}fremhev{% endif %}">📋 Arkiv-rapport</a><br>
 
 		{% url 'systemer_vurderinger' as url_systemer_vurderinger %}
-		<a href="{{ url_systemer_vurderinger }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'systemer_vurderinger' %}fremhev{% endif %}">Samlede systemvurderinger</a><br>
+		<a href="{{ url_systemer_vurderinger }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'systemer_vurderinger' %}fremhev{% endif %}">📝 Samlede systemvurderinger</a><br>
 	{% endwith %}
 
-
-
-
+	{% block sidemeny_page_nav %}{% endblock sidemeny_page_nav %}
 	{% block ekstrameny_system %}{% endblock ekstrameny_system %}
 	{% block ekstrameny_leverandor %}{% endblock ekstrameny_leverandor %}
 
