@@ -572,6 +572,7 @@
 		{% if not ad_brukere_har_grupper %}
 		<p class="text-muted mb-0">
 			Systemet har ingen bekreftede tilgangsgrupper (AD). Antall brukere kan derfor ikke beregnes automatisk.
+			Kun Active Directory-grupper støttes; Entra ID- / Microsoft 365-grupper er foreløpig ikke støttet.
 			{% url "systemdetaljer" bruk.system.pk as url_system_tilgang %}
 			<a href="{{ url_system_tilgang }}#anchor_tilgang">Se systemdetaljer</a>
 		</p>
@@ -579,6 +580,7 @@
 		<p class="small text-muted">
 			Unike brukere i {{ bruk.brukergruppe.virksomhetsforkortelse }} som er medlem (direkte eller via undergrupper) av systemets bekreftede tilgangsgrupper.
 			Samme beregning som «automatisk beregnet» antall på systemdetaljer.
+			Kun Active Directory-grupper støttes; Entra ID- / Microsoft 365-grupper er foreløpig ikke støttet.
 		</p>
 		{% if ad_brukere_antall == 0 %}
 		<p class="text-muted mb-0">Ingen brukere fra {{ bruk.brukergruppe.virksomhetsforkortelse }} fantes i de bekreftede tilgangsgruppene.</p>
