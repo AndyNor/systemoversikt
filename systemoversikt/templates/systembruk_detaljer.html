@@ -1,3 +1,4 @@
+{# 2026-12-07: Read-only paginated AD users for this virksomhet from verified tilgangsgrupper. #}
 {# 2026-10-15: Virksomhet sidemeny; nav buttons instead of title links; drop admin edit link. #}
 {# 2026-10-15: Bootstrap two-column layout – use horizontal space for related blocks. #}
 {# 2026-10-15: Cleaner sections (vertical bars), button-style Rediger; kommentar label via model. #}
@@ -561,6 +562,105 @@
 		</section>
 	</div>
 </div>
+
+<hr class="sb-seksjon-skille">
+
+{# 2026-12-07: Actual users for this virksomhet from system's verified AD groups (read-only, paginated); at bottom because the list can be long. #}
+<section class="sb-seksjon" id="anchor_ad_brukere">
+	<h3 class="sb-seksjon-tittel">Brukere fra bekreftede tilgangsgrupper</h3>
+	<div class="sb-underblokk">
+		{% if not ad_brukere_har_grupper %}
+		<p class="text-muted mb-0">
+			Systemet har ingen bekreftede tilgangsgrupper (AD). Antall brukere kan derfor ikke beregnes automatisk.
+			{% url "systemdetaljer" bruk.system.pk as url_system_tilgang %}
+			<a href="{{ url_system_tilgang }}#anchor_tilgang">Se systemdetaljer</a>
+		</p>
+		{% else %}
+		<p class="small text-muted">
+			Unike brukere i {{ bruk.brukergruppe.virksomhetsforkortelse }} som er medlem (direkte eller via undergrupper) av systemets bekreftede tilgangsgrupper.
+			Samme beregning som «automatisk beregnet» antall på systemdetaljer.
+		</p>
+		{% if ad_brukere_antall == 0 %}
+		<p class="text-muted mb-0">Ingen brukere fra {{ bruk.brukergruppe.virksomhetsforkortelse }} fantes i de bekreftede tilgangsgruppene.</p>
+		{% else %}
+		<p class="mb-2">
+			{{ ad_brukere_antall }} unik{{ ad_brukere_antall|pluralize:"e" }} bruker{{ ad_brukere_antall|pluralize:"e" }}.
+			{% if ad_brukere_page_obj.paginator.num_pages > 1 %}
+			Viser {{ ad_brukere_page_obj.start_index }}–{{ ad_brukere_page_obj.end_index }}.
+			{% endif %}
+		</p>
+		{% if ad_brukere_page_obj.paginator.num_pages > 1 %}
+		<nav aria-label="Sidetall for brukere" class="mb-2">
+			<ul class="pagination pagination-sm mb-0">
+				{% if ad_brukere_page_obj.has_previous %}
+				<li class="page-item"><a class="page-link" href="?page={{ ad_brukere_page_obj.previous_page_number }}#anchor_ad_brukere">Forrige</a></li>
+				{% endif %}
+				<li class="page-item disabled"><span class="page-link">Side {{ ad_brukere_page_obj.number }} av {{ ad_brukere_page_obj.paginator.num_pages }}</span></li>
+				{% if ad_brukere_page_obj.has_next %}
+				<li class="page-item"><a class="page-link" href="?page={{ ad_brukere_page_obj.next_page_number }}#anchor_ad_brukere">Neste</a></li>
+				{% endif %}
+			</ul>
+		</nav>
+		{% endif %}
+		<div class="table-responsive">
+			<table class="table table-sm">
+				<thead>
+					<tr>
+						<th>Navn</th>
+						<th>Brukernavn</th>
+						<th>Tilgangsgruppe(r)</th>
+					</tr>
+				</thead>
+				<tbody>
+					{% for row in ad_brukere %}
+					<tr>
+						<td>
+							{% if perms.auth.view_user %}
+							<a href="{% url 'bruker_detaljer' pk=row.user.pk %}">{{ row.user.profile.displayName|default:row.user.get_full_name|default:"-" }}</a>
+							{% else %}
+							{{ row.user.profile.displayName|default:row.user.get_full_name|default:"-" }}
+							{% endif %}
+						</td>
+						<td>
+							{% if perms.auth.view_user %}
+							<a href="{% url 'bruker_detaljer' pk=row.user.pk %}">{{ row.user.username }}</a>
+							{% else %}
+							{{ row.user.username }}
+							{% endif %}
+						</td>
+						<td>
+							{% for gruppe in row.grupper %}
+								{% if perms.auth.view_user %}
+								<a href="{% url 'adgruppe_detaljer' pk=gruppe.pk %}">{{ gruppe }}</a>{% if not forloop.last %}, {% endif %}
+								{% else %}
+								{{ gruppe }}{% if not forloop.last %}, {% endif %}
+								{% endif %}
+							{% empty %}
+							–
+							{% endfor %}
+						</td>
+					</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+		</div>
+		{% if ad_brukere_page_obj.paginator.num_pages > 1 %}
+		<nav aria-label="Sidetall for brukere">
+			<ul class="pagination pagination-sm mb-0">
+				{% if ad_brukere_page_obj.has_previous %}
+				<li class="page-item"><a class="page-link" href="?page={{ ad_brukere_page_obj.previous_page_number }}#anchor_ad_brukere">Forrige</a></li>
+				{% endif %}
+				<li class="page-item disabled"><span class="page-link">Side {{ ad_brukere_page_obj.number }} av {{ ad_brukere_page_obj.paginator.num_pages }}</span></li>
+				{% if ad_brukere_page_obj.has_next %}
+				<li class="page-item"><a class="page-link" href="?page={{ ad_brukere_page_obj.next_page_number }}#anchor_ad_brukere">Neste</a></li>
+				{% endif %}
+			</ul>
+		</nav>
+		{% endif %}
+		{% endif %}
+		{% endif %}
+	</div>
+</section>
 
 {% endblock hovedinnhold %}
 

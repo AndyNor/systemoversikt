@@ -8148,8 +8148,67 @@ def search(request):
 
 
 
+SYSTEMBRUK_AD_BRUKERE_PAGE_SIZE = 50
+
+
+def _systembruk_ad_brukere_rows(system, virksomhet):
+	# 2026-12-07: Unique AD users for one virksomhet via verified tilgangsgrupper (same transitive logic as systemdetaljer counts).
+	"""
+	Return (rows, has_groups) where rows is a sorted list of
+	{'user_id', 'username', 'gruppe_ids'} for users in the virksomhet found via
+	system.tilgangsgrupper_ad (transitive). Each user appears once; gruppe_ids lists
+	the top-level verified groups they belong through. has_groups is False when the
+	system has no verified groups configured.
+	"""
+	start_groups = list(system.tilgangsgrupper_ad.all())
+	if not start_groups:
+		return [], False
+
+	by_user = {}
+	for gruppe in start_groups:
+		users = adgruppe_transitive_users_db_only([gruppe], for_virksomhet=virksomhet)
+		for u in users:
+			entry = by_user.get(u.pk)
+			if entry is None:
+				by_user[u.pk] = {
+					'user_id': u.pk,
+					'username': u.username,
+					'gruppe_ids': [gruppe.pk],
+				}
+			elif gruppe.pk not in entry['gruppe_ids']:
+				entry['gruppe_ids'].append(gruppe.pk)
+
+	rows = sorted(by_user.values(), key=lambda r: (r['username'] or '').lower())
+	return rows, True
+
+
+def _hydrate_systembruk_ad_brukere_page(page_rows):
+	# 2026-12-07: Load User/ADgroup objects only for the current pagination page.
+	if not page_rows:
+		return []
+	user_ids = [r['user_id'] for r in page_rows]
+	gruppe_ids = {gid for r in page_rows for gid in r['gruppe_ids']}
+	users_by_id = {
+		u.pk: u
+		for u in User.objects.filter(pk__in=user_ids).select_related('profile')
+	}
+	grupper_by_id = {
+		g.pk: g
+		for g in ADgroup.objects.filter(pk__in=gruppe_ids)
+	}
+	hydrated = []
+	for r in page_rows:
+		user = users_by_id.get(r['user_id'])
+		if user is None:
+			continue
+		grupper = [grupper_by_id[gid] for gid in r['gruppe_ids'] if gid in grupper_by_id]
+		hydrated.append({'user': user, 'grupper': grupper})
+	return hydrated
+
+
 def bruksdetaljer(request, pk):
 	# 2026-10-15: Inline edit for Initiell registrering + Vurderinger (permission-scoped).
+	# 2026-12-07: Read-only paginated list of actual AD users for this virksomhet from verified groups.
 	#Vise detaljer om systembruk
 	required_permissions = ['systemoversikt.view_system']
 	if not any(map(request.user.has_perm, required_permissions)):
@@ -8173,6 +8232,7 @@ def bruksdetaljer(request, pk):
 			Prefetch('systemeier_kontaktpersoner_referanse', queryset=ansvarlig_qs),
 			Prefetch('systemforvalter_kontaktpersoner_referanse', queryset=ansvarlig_qs),
 			'avhengigheter_referanser',
+			'system__tilgangsgrupper_ad',
 		)
 		.get(pk=pk)
 	)
@@ -8207,6 +8267,15 @@ def bruksdetaljer(request, pk):
 
 	can_change = user_can_change_systembruk(request.user, bruk)
 
+	ad_brukere_rows, ad_brukere_har_grupper = _systembruk_ad_brukere_rows(
+		bruk.system, bruk.brukergruppe
+	)
+	ad_brukere_antall = len(ad_brukere_rows)
+	ad_brukere_page_obj = Paginator(ad_brukere_rows, SYSTEMBRUK_AD_BRUKERE_PAGE_SIZE).get_page(
+		request.GET.get('page', '1')
+	)
+	ad_brukere = _hydrate_systembruk_ad_brukere_page(list(ad_brukere_page_obj.object_list))
+
 	# 2026-10-15: Pass virksomhet so bruksdetaljer can use virksomhet_index sidemeny.
 	return render(request, 'systembruk_detaljer.html', {
 		'request': request,
@@ -8238,6 +8307,10 @@ def bruksdetaljer(request, pk):
 			}
 			for row in oka_tillegg
 		],
+		'ad_brukere_har_grupper': ad_brukere_har_grupper,
+		'ad_brukere_antall': ad_brukere_antall,
+		'ad_brukere': ad_brukere,
+		'ad_brukere_page_obj': ad_brukere_page_obj,
 	})
 
 
