@@ -6703,6 +6703,7 @@ def logger_api(request):
 
 def logger_autentisering(request):
 	#viser alle endringer på objekter i løsningen
+	# 2026-12-09: Show login date only (no clock time) for privacy.
 	required_permissions = ['systemoversikt.view_applicationlog']
 	if not any(map(request.user.has_perm, required_permissions)):
 		return render_access_denied(request, required_permissions)
@@ -6712,6 +6713,7 @@ def logger_autentisering(request):
 		'request': request,
 		'required_permissions': formater_permissions(required_permissions),
 		'recent_loggs': recent_loggs,
+		'date_only': True,
 	})
 
 

@@ -1,5 +1,7 @@
 {% extends "admin_index.html" %}
 {% load static %}
+{# Change log: #}
+{# 2026-12-09: Optional date_only – autentisering log omits clock time for privacy. #}
 
 {% block overskrift %}
 	Aktivitetslogg (hendelser og feilsituasjoner)
@@ -20,7 +22,7 @@
 	<tbody>
 	{% for entry in recent_loggs %}
 	<tr>
-		<td width="200">{{ entry.opprettet|date:"Y-m-d H:i" }}</td>
+		<td width="200">{% if date_only %}{{ entry.opprettet|date:"Y-m-d" }}{% else %}{{ entry.opprettet|date:"Y-m-d H:i" }}{% endif %}</td>
 		<td width="150">{{ entry.event_type }}</td>
 		<td>{{ entry.message }}</td>
 	</tr>
