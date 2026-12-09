@@ -475,6 +475,7 @@ def auth_er_virksomhetsrolle(user):
 # 2026-11-01: Friendly labels/descriptions for Kartotek access groups on /admin/profil/.
 # Superbruker = cross-virksomhet admin; Skrivetilgang = virksomhet-scoped write; Root = is_superuser.
 # 2026-11-01: Sikkerhetsanalytiker description – also systemforvalter, not virksomhetsforvalter (OIDC cascade).
+# 2026-12-09: Include FORVALTER_BYARKIVAR so profil/welcome match OIDC AD mapping.
 KARTOTEK_ACCESS_GROUP_LABELS = {
 	"/DS-SYSTEMOVERSIKT_BRUKER_KUN_LESE": "Lesetilgang",
 	"/DS-SYSTEMOVERSIKT_FORVALTER_SYSTEMFORVALTER": "Skrivetilgang",
@@ -483,6 +484,7 @@ KARTOTEK_ACCESS_GROUP_LABELS = {
 	"/DS-SYSTEMOVERSIKT_SAARBARHETSOVERSIKT_SIKKERHETSANALYTIKER": "Sikkerhetsanalytiker",
 	"/DS-SYSTEMOVERSIKT_ADMINISTRATOR_SYSTEMADMINISTRATOR": "Root",
 	"/DS-SYSTEMOVERSIKT_FORVALTER_BEHANDLINGSANSVARLIG": "Behandlingsansvarlig",
+	"/DS-SYSTEMOVERSIKT_FORVALTER_BYARKIVAR": "Byarkivar",
 }
 
 KARTOTEK_ACCESS_GROUP_DESCRIPTIONS = {
@@ -500,6 +502,8 @@ KARTOTEK_ACCESS_GROUP_DESCRIPTIONS = {
 		"Full tilgang til alt i Kartoteket, inkludert systemtabeller.",
 	"/DS-SYSTEMOVERSIKT_FORVALTER_BEHANDLINGSANSVARLIG":
 		"Tilgang knyttet til behandlingsansvar (eldre modul).",
+	"/DS-SYSTEMOVERSIKT_FORVALTER_BYARKIVAR":
+		"Byarkivet – godkjenning som elektronisk arkiv og tilhørende arkivfelter.",
 }
 
 
@@ -531,6 +535,7 @@ def build_login_welcome_summary(user):
 		"Superbruker",
 		"Sikkerhetsanalytiker",
 		"Virksomhetsforvalter",
+		"Byarkivar",
 		"Skrivetilgang",
 		"Lesetilgang",
 		"Behandlingsansvarlig",
@@ -639,6 +644,7 @@ def minside_access_rows(user, session_sources=None):
 		"/DS-SYSTEMOVERSIKT_SAARBARHETSOVERSIKT_SIKKERHETSANALYTIKER",
 		"/DS-SYSTEMOVERSIKT_ADMINISTRATOR_SYSTEMADMINISTRATOR",
 		"/DS-SYSTEMOVERSIKT_FORVALTER_BEHANDLINGSANSVARLIG",
+		"/DS-SYSTEMOVERSIKT_FORVALTER_BYARKIVAR",
 	}
 
 	rows = []

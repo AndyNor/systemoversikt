@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 # Change log:
+# 2026-12-09: Map /DS-SYSTEMOVERSIKT_FORVALTER_BYARKIVAR from AD/IDA on login (directly_assignable_groups).
 # 2026-11-01: Sikkerhetsanalytiker cascades to systemforvalter+lese, not virksomhetsforvalter; only wipe Kartotek Django groups on login.
 # 2026-11-01: Remove Keycloak backend, lokal_rettighetstest, and dead provider_logout; access testing moves to /admin/profil/.
 # 2026-11-01: Replace per-role login flash messages with one-shot welcome summary (session flag).
@@ -40,6 +41,10 @@
 # CN=DS-SYSTEMOVERSIKT_ADMINISTRATOR_SYSTEMADMINISTRATOR,ou=Systemoversikt,ou=Felles,...
 # gir root-tilgang til admingrensesnittet
 # kan kun settes via IDA med autorisasjon
+#
+# CN=DS-SYSTEMOVERSIKT_FORVALTER_BYARKIVAR,ou=Systemoversikt,ou=Felles,...
+# Byarkivet – f.eks. godkjenning som elektronisk arkiv
+# tildeles via IDA
 #
 # redigering av system er begrenset til virksomhet utenom for DS-SYSTEMOVERSIKT_ADMINISTRATOR_ADMINISTRATOR og superuser
 # redigering av virksomhet er begrenset til virksomhet utenom for DS-SYSTEMOVERSIKT_ADMINISTRATOR_ADMINISTRATOR og superuser
@@ -235,6 +240,7 @@ if settings.IDP_PROVIDER == "AZUREAD":
 					"/DS-SYSTEMOVERSIKT_SAARBARHETSOVERSIKT_SIKKERHETSANALYTIKER",
 					"/DS-SYSTEMOVERSIKT_ADMINISTRATOR_SYSTEMADMINISTRATOR",
 					"/DS-SYSTEMOVERSIKT_FORVALTER_BEHANDLINGSANSVARLIG", #midlertidig frem til modulen avvikles helt
+					"/DS-SYSTEMOVERSIKT_FORVALTER_BYARKIVAR",
 				]
 
 				for group in claim_groups:
