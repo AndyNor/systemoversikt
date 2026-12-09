@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 # Change log:
+# 2026-12-09: Include assigned Django groups in Brukerpålogging ApplicationLog and Auth file logging.
 # 2026-12-09: Map /DS-SYSTEMOVERSIKT_FORVALTER_BYARKIVAR from AD/IDA on login (directly_assignable_groups).
 # 2026-11-01: Sikkerhetsanalytiker cascades to systemforvalter+lese, not virksomhetsforvalter; only wipe Kartotek Django groups on login.
 # 2026-11-01: Remove Keycloak backend, lokal_rettighetstest, and dead provider_logout; access testing moves to /admin/profil/.
@@ -77,9 +78,8 @@ if settings.IDP_PROVIDER == "AZUREAD":
 				qs = self.UserModel.objects.filter(username__iexact=username)
 
 				if qs.exists():
-					# Found a matching user → return it
-					message = f"{username} logget inn."
-					ApplicationLog.objects.create(event_type="Brukerpålogging", message=message)
+					# 2026-12-09: Login ApplicationLog moved to update_user so assigned Django groups can be included.
+					self._oidc_login_log_prefix = f"{username} logget inn"
 					return qs
 
 			# siden vi ikke returnerte basert på username, prøver vi email
@@ -87,8 +87,8 @@ if settings.IDP_PROVIDER == "AZUREAD":
 				email = email.lower()
 				qs = self.UserModel.objects.filter(email__iexact=email)
 				if qs.exists():
-					message = f"{email} logget inn (epostmatch)."
-					ApplicationLog.objects.create(event_type="Brukerpålogging", message=message)
+					# 2026-12-09: Login ApplicationLog moved to update_user so assigned Django groups can be included.
+					self._oidc_login_log_prefix = f"{email} logget inn (epostmatch)"
 					return qs
 
 			# nothing worked
@@ -114,8 +114,15 @@ if settings.IDP_PROVIDER == "AZUREAD":
 			users = self.filter_users_by_claims(user_info)
 
 			if len(users) == 1:
-				logger.error("Auth: get_or_create_user fant brukerID %s" % users[0])
-				return self.update_user(users[0], user_info)
+				# 2026-12-09: Log after update_user so file logging includes assigned Django groups.
+				user = self.update_user(users[0], user_info)
+				group_names = sorted(user.groups.values_list('name', flat=True))
+				groups_part = ', '.join(group_names) if group_names else '(ingen)'
+				logger.error(
+					"Auth: get_or_create_user fant brukerID %s. Django-grupper: %s"
+					% (user, groups_part)
+				)
+				return user
 			elif len(users) > 1:
 				# In the rare case that two user accounts have the same email address,
 				# bail. Randomly selecting one seems really wrong. <-- JA! dette skriver altså utvikler av biblioteket :D
@@ -342,5 +349,14 @@ if settings.IDP_PROVIDER == "AZUREAD":
 			# 2026-08-23: Clear auto-OIDC flags after groups/profile are updated (successful login path).
 			from systemoversikt.auto_oidc import clear_auto_oidc_session_flags
 			clear_auto_oidc_session_flags(self.request)
+
+			# 2026-12-09: Log after group assignment so Brukerpålogging includes final Django groups.
+			login_prefix = getattr(self, '_oidc_login_log_prefix', None) or f"{user.username} logget inn"
+			group_names = sorted(user.groups.values_list('name', flat=True))
+			groups_part = ', '.join(group_names) if group_names else '(ingen)'
+			ApplicationLog.objects.create(
+				event_type="Brukerpålogging",
+				message=f"{login_prefix}. Django-grupper: {groups_part}.",
+			)
 
 			return user
