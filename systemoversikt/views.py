@@ -9726,13 +9726,14 @@ def alle_virksomheter_systembruk(request):
 
 def all_bruk_for_virksomhet(request, pk):
 	#Vise detaljer om en valgt virksomhets systembruk
+	# 2026-12-09: Avviklet-listen only shows active SystemBruk (ibruk=True), same as "i bruk".
 	required_permissions = ['systemoversikt.view_system']
 	if not any(map(request.user.has_perm, required_permissions)):
 		return render_access_denied(request, required_permissions)
 
 	virksomhet_pk = pk
 	all_systembruk = SystemBruk.objects.filter(brukergruppe=virksomhet_pk, ibruk=True).exclude(system__livslop_status__in=[6,7]).order_by(Lower('system__systemnavn'))  # sortering er ellers case-sensitiv
-	ikke_i_bruk = SystemBruk.objects.filter(brukergruppe=virksomhet_pk).filter(system__livslop_status__in=[6,7]).order_by(Lower('system__systemnavn'))  # sortering er ellers case-sensitiv
+	ikke_i_bruk = SystemBruk.objects.filter(brukergruppe=virksomhet_pk, ibruk=True).filter(system__livslop_status__in=[6,7]).order_by(Lower('system__systemnavn'))  # sortering er ellers case-sensitiv
 
 	try:
 		virksomhet = Virksomhet.objects.get(pk=pk)
