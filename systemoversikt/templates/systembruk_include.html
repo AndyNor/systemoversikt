@@ -40,7 +40,7 @@
 			Systemeier:
 			{% url "virksomhet" bruk.system.systemeier.pk as url_systemeier %}
 			<b><a href="{{ url_systemeier }}">{{ bruk.system.systemeier.virksomhetsforkortelse|default:"-" }}</a></b><br>
-			{% include "ansvarlig_include_vis.html" with ansvarlige=bruk.system.systemeier_kontaktpersoner_referanse.all org_virksomhet=bruk.system.systemeier %}
+			{% include "ansvarlig_include_vis.html" with ansvarlige=bruk.system.systemeier_kontaktpersoner_referanse.all org_virksomhet=bruk.system.systemeier forvalter_virksomhet=bruk.system.systemforvalter %}
 
 			<br>Systemforvalter:
 			{% url "virksomhet" bruk.system.systemforvalter.pk as url_systemforvalter %}

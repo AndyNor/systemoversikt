@@ -1,10 +1,12 @@
-{# 2026-12-10: Non-ordinary org virksomhet → "ikke relevant" (italic) instead of red Mangler. #}
+{# 2026-12-10: Non-ordinary org/forvalter virksomhet → "ikke relevant" (italic) instead of red Mangler. #}
 {% for ansvarlig in ansvarlige %}
 	{% url 'bruker_detaljer' pk=ansvarlig.brukernavn.pk as url_ansvarlig %}
 	👤 <a href="{{ url_ansvarlig }}" style="{% if ansvarlig.brukernavn.profile.accountdisable %}text-decoration: line-through;{% endif %}">
 	{{ ansvarlig }}</a><br>
 {% empty %}
 	{% if org_virksomhet and not org_virksomhet.ordinar_virksomhet %}
+		<em>ikke relevant</em><br>
+	{% elif forvalter_virksomhet and not forvalter_virksomhet.ordinar_virksomhet %}
 		<em>ikke relevant</em><br>
 	{% else %}
 		<span style="background-color: #ffacac">Mangler</span><br>

@@ -281,10 +281,14 @@
       const eierEl = document.getElementById('sk-view-systemeier_kontaktpersoner_referanse');
       const forvEl = document.getElementById('sk-view-systemforvalter_kontaktpersoner_referanse');
       if (eierEl) {
+        // 2026-12-10: Systemeier empty state also follows non-ordinary systemforvalter.
+        const eierOrg = isNonOrdinaryVirksomhet(data.systemeier)
+          ? data.systemeier
+          : data.systemforvalter;
         eierEl.innerHTML = renderAnsvarligView(
           data.systemeier_kontaktpersoner_referanse,
           false,
-          data.systemeier
+          eierOrg
         );
       }
       if (forvEl) {

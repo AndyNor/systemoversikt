@@ -51,7 +51,7 @@
 				{% url "virksomhet" item.systemeier.pk as url_systemeier %}
 				<a href="{{ url_systemeier }}">{{ item.systemeier.virksomhetsforkortelse|default:"-" }}</a><br>
 				{# 2026-12-10: Non-ordinary org virksomhet → "ikke relevant" for missing persons. #}
-				{% include "ansvarlig_include_vis.html" with ansvarlige=item.systemeier_kontaktpersoner_referanse.all org_virksomhet=item.systemeier %}
+				{% include "ansvarlig_include_vis.html" with ansvarlige=item.systemeier_kontaktpersoner_referanse.all org_virksomhet=item.systemeier forvalter_virksomhet=item.systemforvalter %}
 			</td>
 
 			<td>
