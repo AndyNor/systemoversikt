@@ -21,6 +21,9 @@
 
 	<a class="btn btn-sm btn-link" href="/admin/systemoversikt/systembruk/add/?brukergruppe={{ virksomhet.pk }}">Registrer bruk av et eksisterende system</a>
 
+	{# 2026-12-10: Avviklet systembruk on its own page – keep this page focused on active use. #}
+	<a class="btn btn-sm btn-link" href="{% url 'avviklet_bruk_for_virksomhet' pk=virksomhet.pk %}">Avviklet systembruk</a>
+
 	{# 2026-06-19: Gap report moved to bydelsbruk_ekskludert_oss – keep virksomhet page link there. #}
 	<a class="btn btn-sm btn-link" href="{% url 'systembruk_bydeler_ekskludert' %}">Alle systemer bydeler bruker</a>
 
@@ -89,9 +92,6 @@
 	</table>
 
 	{% endcomment %}
-
-	<h6>Systemer registrert som benyttet, men som er markert som avviklet. Disse vises ikke i tabellen over.</h6>
-	{% include "systembruk_include.html" with all_bruk=ikke_i_bruk export_label="avviklet systembruk" %}
 
 {% endblock hovedinnhold %}
 

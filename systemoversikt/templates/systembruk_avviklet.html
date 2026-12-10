@@ -1,0 +1,21 @@
+{# 2026-12-10: Avviklet systembruk moved off main systembruk page – linked from systembruk_alle. #}
+{% extends "virksomhet_index.html" %}
+{% load static %}
+
+{% block ekstrameny %}
+	{% include 'virksomhet_detaljer_ekstrameny.html' %}
+{% endblock ekstrameny %}
+
+{% block overskrift %}
+	Avviklet systembruk for {{ virksomhet.virksomhetsforkortelse }}
+{% endblock overskrift %}
+
+
+{% block hovedinnhold %}
+	<p><a class="btn btn-sm btn-link" href="{% url 'all_bruk_for_virksomhet' pk=virksomhet.pk %}">← Tilbake til systembruk for {{ virksomhet.virksomhetsforkortelse }}</a></p>
+
+	<p>Systemer registrert som benyttet av {{ virksomhet }}, men som er markert som avviklet. Disse vises ikke i hovedtabellen for systembruk.</p>
+
+	{% include "systembruk_include.html" with all_bruk=ikke_i_bruk export_label="avviklet systembruk" %}
+
+{% endblock hovedinnhold %}
