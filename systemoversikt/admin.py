@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 # Change log:
+# 2026-12-10: System admin – systemforvalter (personer) stays in Obligatoriske but is not required.
 # 2026-11-26: Driftsmodell.avviklet in admin; System FK dropdown excludes avviklede (keeps current).
 # 2026-11-25: DriftsmodellAdmin – forvalter_kontaktpersoner_referanse (Ansvarlig M2M) in fieldset + autocomplete.
 # 2026-11-11: System admin – driftsplattform beside systemnavn; risikovurdering under Grunnleggende.
@@ -598,12 +599,6 @@ class SystemAdmin(SimpleHistoryAdmin):
 			kwargs["required"] = True
 		return super().formfield_for_foreignkey(db_field, request, **kwargs)
 
-	def formfield_for_manytomany(self, db_field, request, **kwargs):
-		if db_field.name == "systemforvalter_kontaktpersoner_referanse":
-			# 2026-06-23: Required in admin only – model still allows blank for legacy data.
-			kwargs["required"] = True
-		return super().formfield_for_manytomany(db_field, request, **kwargs)
-
 	def formfield_for_dbfield(self, db_field, request, **kwargs):
 		formfield = super().formfield_for_dbfield(db_field, request, **kwargs)
 		if db_field.name == "livslop_status":
@@ -667,6 +662,7 @@ class SystemAdmin(SimpleHistoryAdmin):
 			'description': 'Disse feltene må fylles ut for å lagre systemet.',
 			'fields': (
 				('systemnavn', 'driftsmodell_foreignkey'),
+				# 2026-12-10: Keep personer in this fieldset for visibility, but do not require them.
 				('systemforvalter', 'systemforvalter_kontaktpersoner_referanse'),
 				'livslop_status',
 			),
