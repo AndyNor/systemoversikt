@@ -1,4 +1,5 @@
 {# 2026-07-08: Optional two_columns – wrap each contact for multi-column grid layouts. #}
+{# 2026-12-10: Non-ordinary org virksomhet → "ikke relevant" (italic) instead of red Mangler. #}
 {% for ansvarlig in ansvarlige %}
 	{% if two_columns %}<div class="ansvarlig-kontakt-item">{% endif %}
 	{% url 'bruker_detaljer' pk=ansvarlig.brukernavn.pk as url_ansvarlig %}
@@ -7,5 +8,9 @@
 	{{ ansvarlig.brukernavn.email }}<br>
 	{% if two_columns %}</div>{% endif %}
 {% empty %}
-	<span style="background-color: #ffacac">Mangler</span><br>
+	{% if org_virksomhet and not org_virksomhet.ordinar_virksomhet %}
+		<em>ikke relevant</em><br>
+	{% else %}
+		<span style="background-color: #ffacac">Mangler</span><br>
+	{% endif %}
 {% endfor %}

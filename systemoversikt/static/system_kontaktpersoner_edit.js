@@ -1,4 +1,5 @@
 // Change log:
+// 2026-12-10: Empty contact list → "ikke relevant" when org virksomhet is non-ordinary.
 // 2026-11-01: Person/seksjon search across virksomheter (prefer draft virksomhet_id when set).
 // 2026-11-01: Also edit seksjon (HRorg) and forvaltning_epost on systemdetaljer eierskap.
 // 2026-11-01: Also edit organizational Systemeier/Systemforvalter (virksomhet pickers).
@@ -41,8 +42,15 @@
     );
   }
 
-  function renderAnsvarligView(ansvarlige, twoColumns) {
+  function isNonOrdinaryVirksomhet(virksomhet) {
+    return !!(virksomhet && virksomhet.ordinar_virksomhet === false);
+  }
+
+  function renderAnsvarligView(ansvarlige, twoColumns, orgVirksomhet) {
     if (!ansvarlige || !ansvarlige.length) {
+      if (isNonOrdinaryVirksomhet(orgVirksomhet)) {
+        return '<em>ikke relevant</em><br>';
+      }
       return '<span style="background-color: #ffacac">Mangler</span><br>';
     }
     return ansvarlige
@@ -275,13 +283,15 @@
       if (eierEl) {
         eierEl.innerHTML = renderAnsvarligView(
           data.systemeier_kontaktpersoner_referanse,
-          false
+          false,
+          data.systemeier
         );
       }
       if (forvEl) {
         forvEl.innerHTML = renderAnsvarligView(
           data.systemforvalter_kontaktpersoner_referanse,
-          true
+          true,
+          data.systemforvalter
         );
       }
     }

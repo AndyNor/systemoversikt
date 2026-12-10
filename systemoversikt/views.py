@@ -8889,6 +8889,7 @@ def _system_ansvarlig_display(ansvarlig):
 
 def _system_virksomhet_display(virksomhet):
 	# 2026-11-01: JSON for organizational Systemeier/Systemforvalter pickers.
+	# 2026-12-10: Include ordinar_virksomhet – UI shows "ikke relevant" for missing persons when False.
 	if virksomhet is None:
 		return None
 	return {
@@ -8896,6 +8897,7 @@ def _system_virksomhet_display(virksomhet):
 		'label': str(virksomhet),
 		'forkortelse': virksomhet.virksomhetsforkortelse or '',
 		'url': reverse('virksomhet', kwargs={'pk': virksomhet.pk}),
+		'ordinar_virksomhet': bool(virksomhet.ordinar_virksomhet),
 	}
 
 

@@ -112,13 +112,14 @@
 			Systemeier:
 			{% url "virksomhet" system.systemeier.pk as url_systemeier %}
 			<b><a href="{{ url_systemeier }}">{{ system.systemeier.virksomhetsforkortelse|default:"-" }}</a></b><br>
-			{% include "ansvarlig_include_vis.html" with ansvarlige=system.systemeier_kontaktpersoner_referanse.all %}
+			{# 2026-12-10: Non-ordinary org virksomhet → "ikke relevant" for missing persons. #}
+			{% include "ansvarlig_include_vis.html" with ansvarlige=system.systemeier_kontaktpersoner_referanse.all org_virksomhet=system.systemeier %}
 
 			<br>
 			Systemforvalter:
 			{% url "virksomhet" system.systemforvalter.pk as url_systemforvalter %}
 			<b><a href="{{ url_systemforvalter }}">{{ system.systemforvalter.virksomhetsforkortelse|default:"-" }}</a> {% if system.systemforvalter_avdeling_referanse%} <br>{{ system.systemforvalter_avdeling_referanse }} {% endif %}</b><br>
-			{% include "ansvarlig_include_vis.html" with ansvarlige=system.systemforvalter_kontaktpersoner_referanse.all %}
+			{% include "ansvarlig_include_vis.html" with ansvarlige=system.systemforvalter_kontaktpersoner_referanse.all org_virksomhet=system.systemforvalter %}
 		</td>
 
 		<td>{{ system.get_livslop_status_display|default:"" }}</td>

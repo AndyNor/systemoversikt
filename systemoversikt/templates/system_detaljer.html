@@ -815,7 +815,7 @@
 	<script src="{% static 'informasjonskategori_edit.js' %}?v=20260915" nonce="{{request.csp_nonce}}"></script>
 	<script src="{% static 'godkjent_elektronisk_arkiv_edit.js' %}?v=20261104" nonce="{{request.csp_nonce}}"></script>
 	{% if can_change_system %}
-	<script src="{% static 'system_kontaktpersoner_edit.js' %}?v=20261101d" nonce="{{request.csp_nonce}}"></script>
+	<script src="{% static 'system_kontaktpersoner_edit.js' %}?v=20261210a" nonce="{{request.csp_nonce}}"></script>
 	{% endif %}
 	<script src="{% static 'system_detaljer_scrollspy.js' %}?v=20261207e" nonce="{{request.csp_nonce}}"></script>
 
@@ -1213,7 +1213,8 @@
 						{% endif %}
 						</div>
 						<div class="kontaktliste" id="sk-view-systemeier_kontaktpersoner_referanse">
-							{% include "ansvarlig_include_vis_epost.html" with ansvarlige=systemdetaljer.systemeier_kontaktpersoner_referanse.all %}
+							{# 2026-12-10: Pass org virksomhet so non-ordinary shows "ikke relevant". #}
+							{% include "ansvarlig_include_vis_epost.html" with ansvarlige=systemdetaljer.systemeier_kontaktpersoner_referanse.all org_virksomhet=systemdetaljer.systemeier %}
 						</div>
 					</div>
 
@@ -1234,7 +1235,8 @@
 							{% endif %}
 						</div>
 						<div class="kontaktliste kontaktliste--cols-2" id="sk-view-systemforvalter_kontaktpersoner_referanse">
-							{% include "ansvarlig_include_vis_epost.html" with ansvarlige=systemdetaljer.systemforvalter_kontaktpersoner_referanse.all two_columns=True %}
+							{# 2026-12-10: Pass org virksomhet so non-ordinary shows "ikke relevant". #}
+							{% include "ansvarlig_include_vis_epost.html" with ansvarlige=systemdetaljer.systemforvalter_kontaktpersoner_referanse.all two_columns=True org_virksomhet=systemdetaljer.systemforvalter %}
 						</div>
 						<div id="sk-view-forvaltning_epost" class="small mt-1"{% if not systemdetaljer.forvaltning_epost %} hidden{% endif %}>
 							{% if systemdetaljer.forvaltning_epost %}

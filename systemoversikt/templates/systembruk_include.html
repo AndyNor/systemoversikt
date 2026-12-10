@@ -2,6 +2,7 @@
 {# 2026-10-15: Edit button → bruksdetaljer (inline edit); drop duplicate “Flere detaljer”. #}
 {# 2026-09-14: Show tatt_i_bruk/avsluttet in bruksinformasjon for archive usage period. #}
 {# 2026-12-04: export_label from parent – i bruk vs avviklet; append «for» virksomhet when present. #}
+{# 2026-12-10: Non-ordinary org systemeier/forvalter → "ikke relevant" for missing contact persons. #}
 
 	<table class="tablesorter excel" data-export-label="{{ export_label|default:'systembruk' }}{% if virksomhet %} for {{ virksomhet.virksomhetsforkortelse }}{% endif %}">
 	<thead>
@@ -39,12 +40,12 @@
 			Systemeier:
 			{% url "virksomhet" bruk.system.systemeier.pk as url_systemeier %}
 			<b><a href="{{ url_systemeier }}">{{ bruk.system.systemeier.virksomhetsforkortelse|default:"-" }}</a></b><br>
-			{% include "ansvarlig_include_vis.html" with ansvarlige=bruk.system.systemeier_kontaktpersoner_referanse.all %}
+			{% include "ansvarlig_include_vis.html" with ansvarlige=bruk.system.systemeier_kontaktpersoner_referanse.all org_virksomhet=bruk.system.systemeier %}
 
 			<br>Systemforvalter:
 			{% url "virksomhet" bruk.system.systemforvalter.pk as url_systemforvalter %}
 			<b><a href="{{ url_systemforvalter }}">{{ bruk.system.systemforvalter.virksomhetsforkortelse|default:"-" }}</a> {% if bruk.system.systemforvalter_avdeling_referanse%} <br>{{ bruk.system.systemforvalter_avdeling_referanse }} {% endif %}</b><br>
-			{% include "ansvarlig_include_vis.html" with ansvarlige=bruk.system.systemforvalter_kontaktpersoner_referanse.all %}
+			{% include "ansvarlig_include_vis.html" with ansvarlige=bruk.system.systemforvalter_kontaktpersoner_referanse.all org_virksomhet=bruk.system.systemforvalter %}
 		</td>
 
 		<td>
