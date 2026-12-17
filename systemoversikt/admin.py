@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 # Change log:
+# 2026-12-17: System admin add – intro text; systembruk link + nightly AD usage job.
 # 2026-12-17: System admin add – intro text on what a system is and how to register.
 # 2026-12-17: Allow assigning non-ordinary virksomhet as systemforvalter without Superbruker/root.
 # 2026-12-10: System admin – systemforvalter (personer) stays in Obligatoriske but is not required.
@@ -634,7 +635,14 @@ class SystemAdmin(SimpleHistoryAdmin):
 		if obj is None and fieldsets:
 			name, options = fieldsets[0]
 			options = dict(options)
-			options['description'] = self.SYSTEM_ADD_INTRO_HTML
+			# Prefill brukergruppe when opened with ?systemeier= from virksomhet pages.
+			virksomhet_pk = request.GET.get('systemeier')
+			systembruk_url = '/admin/systemoversikt/systembruk/add/'
+			if virksomhet_pk and virksomhet_pk.isdigit():
+				systembruk_url = '%s?brukergruppe=%s' % (systembruk_url, virksomhet_pk)
+			options['description'] = self.SYSTEM_ADD_INTRO_HTML.format(
+				systembruk_url=systembruk_url,
+			)
 			fieldsets[0] = (name, options)
 		return fieldsets
 
@@ -669,11 +677,12 @@ class SystemAdmin(SimpleHistoryAdmin):
 	)
 
 	# 2026-12-17: Shown only on add – guides registration (system vs programvare, search, instance).
+	# 2026-12-17: Mentions nightly AD-based systembruk job; link to systembruk/add.
 	SYSTEM_ADD_INTRO_HTML = """
 	<p><strong>Hva er et system?</strong><br>
 	Et system er en tjeneste eller løsning virksomheten bruker eller forvalter – også nettbaserte/SaaS-løsninger der dere har kjøpt tilgang og logger inn via nettleser, selv om dere ikke drifter dem selv. Programvare som kjører på klient registreres som programvare, ikke som system. Leverandører er ikke systemer.</p>
 	<p><strong>Før du registrerer</strong><br>
-	Søk først i Kartoteket. Samme løsning er ofte allerede registrert – noen ganger flere ganger. Avklar om dere bruker <em>samme instans</em> som det som allerede ligger inne (da skal dere ikke opprette på nytt, men knytte virksomheten via <em>systembruk</em>), eller om det er en <em>ny/egen instans</em> som skal registreres som eget system.</p>
+	Søk først i Kartoteket. Samme løsning er ofte allerede registrert – noen ganger flere ganger. Avklar om dere bruker <em>samme instans</em> som det som allerede ligger inne (da skal dere ikke opprette på nytt, men knytte virksomheten via <a href="{systembruk_url}">systembruk</a>), eller om det er en <em>ny/egen instans</em> som skal registreres som eget system.</p>
 	<p><strong>Sentral informasjon ved nyregistrering</strong></p>
 	<ul>
 		<li><strong>Systemnavn</strong> – bruk gjenkjennelig navn; tidligere navn under alias</li>
@@ -681,7 +690,7 @@ class SystemAdmin(SimpleHistoryAdmin):
 		<li><strong>Organisatorisk systemforvalter</strong> – den virksomheten som bør eie/fullføre registreringen. Er forvaltningen utenfor kommunen: <em>utenfor kommunen (EKSTERN)</em>. Er du usikker på hvem som forvalter: sett den du mener er mest sannsynlig; forvalter kan rette og fullføre detaljene senere</li>
 	</ul>
 	<p><strong>Etter lagring</strong><br>
-	Registrer at virksomheten <em>bruker</em> systemet (systembruk). Det er viktigere å få systemet inn med riktig forvalter enn at alle detaljer er komplette fra første lagring.</p>
+	Registrer at virksomheten <em>bruker</em> systemet via <a href="{systembruk_url}">systembruk</a>. Har systemet tilhørende AD-tilgangsgrupper, oppdateres hvilke virksomheter som er brukere automatisk i en nattlig jobb basert på gruppemedlemskap. Det er viktigere å få systemet inn med riktig forvalter enn at alle detaljer er komplette fra første lagring.</p>
 	<p>Disse feltene må fylles ut for å lagre systemet.</p>
 	""".strip()
 
