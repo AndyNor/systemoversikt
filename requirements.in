@@ -1,12 +1,13 @@
 # Direct dependencies for systemoversikt
 # Compile with: pip-compile requirements.in --output-file requirements.txt
 # Change log:
+# 2026-12-17: Security upgrade – Django 5.2.19.
 # 2026-11-01: Security upgrades – Django 5.2.18, OIDC 5.0.2, azure-identity 1.27, simple-history 3.8, python-ldap 3.4.8.
 
 azure-identity==1.27.0
 beautifulsoup4==4.11.2
 deepdiff==8.6.2
-Django==5.2.18
+Django==5.2.19
 django-csp==3.7
 django-dbbackup==4.2.1
 django-debug-permissions==1.0.0

@@ -1,4 +1,5 @@
 # Change log:
+# 2026-12-17: Security upgrade – Django 5.2.19.
 # 2026-11-01: Security upgrades – Django 5.2.18, OIDC 5.0.2, crypto/PyJWT/sqlparse/soupsieve/urllib3, python-ldap 3.4.8.
 # Compiled from requirements.in (manual sync of transitive pins after local TEST smoke checks).
 
@@ -21,7 +22,7 @@ cobble==0.1.4
 colorama==0.4.6
 cryptography==50.0.2
 deepdiff==8.6.2
-Django==5.2.18
+Django==5.2.19
 django-csp==3.7
 django-dbbackup==4.2.1
 django-debug-permissions==1.0.0
