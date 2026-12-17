@@ -1,5 +1,5 @@
 # Change log:
-# 2026-12-17: Security upgrades – Django 5.2.19, PyJWT 2.15.0.
+# 2026-12-17: Security upgrades – Django 5.2.19, PyJWT 2.15.0, soupsieve 2.10.0.
 # 2026-11-01: Security upgrades – Django 5.2.18, OIDC 5.0.2, crypto/PyJWT/sqlparse/soupsieve/urllib3, python-ldap 3.4.8.
 # Compiled from requirements.in (manual sync of transitive pins after local TEST smoke checks).
 
@@ -59,7 +59,7 @@ rdflib==7.0.0
 requests==2.33.0
 simplejson==3.18.3
 six==1.17.0
-soupsieve==2.9.1
+soupsieve==2.10.0
 sqlparse==0.6.0
 typing_extensions==4.15.0
 tzdata==2026.2
