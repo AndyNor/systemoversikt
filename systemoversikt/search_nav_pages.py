@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 # Change log:
+# 2026-12-17: Systeminformasjon – root-only admin sidemeny (Django/Python/pip modules).
 # 2026-11-25: Uønskede hendelser nav search – matches sikkerhet sidemeny under Risikovurderinger.
 # 2026-11-25: Mine tiltak nav search – matches sikkerhet sidemeny after Risikotiltak.
 # 2026-11-11: Godkjente digitale arkiv keywords – drop er_arkiv (legacy System field removed).
@@ -224,6 +225,12 @@ NAV_PAGES = [
 	_entry(
 		'Last inn OKA', 'oka_last_inn', 'Administrasjon',
 		['oka', 'last inn oka', 'informasjonskategorier import', 'klassifikasjon excel'],
+		permissions=[],
+		url_for_user=_url_kwargs_superuser_only,
+	),
+	_entry(
+		'Systeminformasjon', 'debug_info', 'Administrasjon',
+		['systeminformasjon', 'debug', 'django', 'python', 'pip', 'moduler', 'pakker'],
 		permissions=[],
 		url_for_user=_url_kwargs_superuser_only,
 	),

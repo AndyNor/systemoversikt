@@ -1,4 +1,5 @@
 {% extends "index.html" %}
+{# 2026-12-17: Systeminformasjon – root-only link to debug_info (Django/Python/pip modules). #}
 {# 2026-09-15: Last inn OKA – systemadministrator-only menu item under Kategorier. #}
 
 {% block sidemeny %}
@@ -37,6 +38,10 @@
 
 	{% url 'rapport_cmdb_status' as url_rapport_cmdb_status %}
 	<a href="{{ url_rapport_cmdb_status }}" class="btn btn-sm btn-link {% if url_rapport_cmdb_status in request.path %}fremhev{% endif %}">📖 Status integrasjoner</a><br>
+	{% if user.is_superuser %}
+	{% url 'debug_info' as url_debug_info %}
+	<a href="{{ url_debug_info }}" class="btn btn-sm btn-link {% if url_debug_info in request.path %}fremhev{% endif %}">📖 Systeminformasjon</a><br>
+	{% endif %}
 
 
 

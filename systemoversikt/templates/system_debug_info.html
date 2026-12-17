@@ -1,5 +1,5 @@
 {% extends "admin_index.html" %}
-
+{# 2026-12-17: Cleaner layout – runtime/DB summary tables + sortable pip package list. #}
 
 {% block overskrift %}
 	Systeminformasjon
@@ -8,18 +8,90 @@
 
 {% block hovedinnhold %}
 
-{{ db_info }}<br>
-{{ python_info }}<br>
-{{ django_info }}<br>
+<p>
+	Oversikt over runtime-miljøet: Python, Django, databasekobling og installerte pip-pakker.
+	Kun synlig for root.
+</p>
 
+<h5 class="mt-4">Runtime</h5>
+<table class="table table-sm table-bordered" style="max-width: 56rem;">
+	<tbody>
+		<tr>
+			<th scope="row" style="width: 12rem;">Python</th>
+			<td>
+				<code>{{ runtime_info.python_version }}</code>
+				<span class="text-muted">{{ runtime_info.python_version_full }}</span>
+			</td>
+		</tr>
+		<tr>
+			<th scope="row">Python executable</th>
+			<td><code>{{ runtime_info.python_executable }}</code></td>
+		</tr>
+		<tr>
+			<th scope="row">Django</th>
+			<td><code>{{ runtime_info.django_version }}</code></td>
+		</tr>
+		<tr>
+			<th scope="row">Django path</th>
+			<td><code>{{ runtime_info.django_path }}</code></td>
+		</tr>
+	</tbody>
+</table>
 
-<hr>
+<h5 class="mt-4">Database</h5>
+{% if db_info.error %}
+	<p class="text-danger">Kunne ikke hente databaseinfo: {{ db_info.error }}</p>
+{% else %}
+<table class="table table-sm table-bordered" style="max-width: 56rem;">
+	<tbody>
+		<tr>
+			<th scope="row" style="width: 12rem;">Engine</th>
+			<td><code>{{ db_info.engine }}</code></td>
+		</tr>
+		<tr>
+			<th scope="row">Name</th>
+			<td><code>{{ db_info.name }}</code></td>
+		</tr>
+		<tr>
+			<th scope="row">User</th>
+			<td><code>{{ db_info.user }}</code></td>
+		</tr>
+		<tr>
+			<th scope="row">Host</th>
+			<td><code>{{ db_info.host }}{% if db_info.port %}:{{ db_info.port }}{% endif %}</code></td>
+		</tr>
+		<tr>
+			<th scope="row">Server version</th>
+			<td><code>{{ db_info.server_version }}</code></td>
+		</tr>
+	</tbody>
+</table>
+{% endif %}
 
-<h2>Pip packages</h2>
-<ul>
-  {% for pkg in pip_modules %}
-    <li><code>{{ pkg }}</code></li>
-  {% endfor %}
-</ul>
+<h5 class="mt-4">Pip-pakker ({{ pip_modules|length }})</h5>
+{% if pip_error %}
+	<p class="text-danger">Kunne ikke liste pip-pakker: {{ pip_error }}</p>
+{% else %}
+<table class="table table-sm tablesorter excel" data-export-label="pip-pakker">
+	<thead>
+		<tr>
+			<th>Pakke</th>
+			<th>Versjon</th>
+		</tr>
+	</thead>
+	<tbody>
+	{% for pkg in pip_modules %}
+		<tr>
+			<td><code>{{ pkg.name }}</code></td>
+			<td><code>{{ pkg.version }}</code></td>
+		</tr>
+	{% empty %}
+		<tr>
+			<td colspan="2" class="text-muted">Ingen pakker funnet.</td>
+		</tr>
+	{% endfor %}
+	</tbody>
+</table>
+{% endif %}
 
 {% endblock hovedinnhold %}

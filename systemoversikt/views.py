@@ -1464,16 +1464,21 @@ def tools_index(request):
 def debug_info(request):
 	"""
 	Denne funksjonen viser debug-informasjon ifm. feilsøking av bibliotek og moduler
-	Tilgjengelig for personer som kan se logger
+	Kun for root (is_superuser)
 	"""
+	# 2026-12-17: Restrict to root – module/runtime status under Administrasjon.
 	# 2026-10-21: Fix permission auth.view_logentry → admin.view_logentry (LogEntry lives in admin).
-	required_permissions = ['admin.view_logentry']
-	if not any(map(request.user.has_perm, required_permissions)):
+	required_permissions = ['root']
+	if not request.user.is_superuser:
 		return render_access_denied(request, required_permissions)
 
 
-	# --- PostgreSQL / database info ---
+	# 2026-12-17: Structured runtime context for cleaner Systeminformasjon UI.
+	import sys
+	import subprocess
+	import django
 	from django.db import connection
+
 	try:
 		with connection.cursor() as cursor:
 			cursor.execute("SELECT version()")
@@ -1491,36 +1496,42 @@ def debug_info(request):
 	except Exception as e:
 		db_info = {"error": str(e)}
 
+	runtime_info = {
+		"python_version": sys.version.split()[0],
+		"python_version_full": sys.version,
+		"python_executable": sys.executable,
+		"django_version": django.get_version(),
+		"django_path": ", ".join(django.__path__),
+	}
 
-	#import sqlite3
-	#sqlite_info = "SQLite: %s %s" % (sqlite3.version, sqlite3.__path__)
-
-	import sys
-	python_info = "Python: %s %s" % (sys.version, sys.executable)
-
-	import django
-	django_info = "Django: %s %s" % (django.VERSION, django.__path__)
-
-	# --- NEW: pip modules ---
-	import subprocess
-
+	pip_modules = []
+	pip_error = None
 	try:
 		pip_output = subprocess.check_output(
 			[sys.executable, "-m", "pip", "freeze"],
-			text=True
+			text=True,
 		)
-		pip_modules = pip_output.splitlines()
+		for line in pip_output.splitlines():
+			line = line.strip()
+			if not line:
+				continue
+			if "==" in line:
+				name, version = line.split("==", 1)
+			elif " @ " in line:
+				name, version = line.split(" @ ", 1)
+			else:
+				name, version = line, ""
+			pip_modules.append({"name": name, "version": version, "raw": line})
 	except Exception as e:
-		pip_modules = ["Could not list pip packages: %s" % e]
+		pip_error = str(e)
 
 	return render(request, 'system_debug_info.html', {
 		'request': request,
 		'required_permissions': formater_permissions(required_permissions),
-		#'sqlite_info': sqlite_info,
 		'db_info': db_info,
-		'python_info': python_info,
-		'django_info': django_info,
+		'runtime_info': runtime_info,
 		'pip_modules': pip_modules,
+		'pip_error': pip_error,
 	})
 
 
