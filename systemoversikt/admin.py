@@ -688,6 +688,7 @@ class SystemAdmin(SimpleHistoryAdmin):
 		<li><strong>Systemnavn</strong> – bruk gjenkjennelig navn; tidligere navn under alias</li>
 		<li><strong>Driftsplattform</strong> – for generiske nettjenester: <em>generisk SaaS</em></li>
 		<li><strong>Organisatorisk systemforvalter</strong> – den virksomheten som bør eie/fullføre registreringen. Er forvaltningen utenfor kommunen: <em>utenfor kommunen (EKSTERN)</em>. Er du usikker på hvem som forvalter: sett den du mener er mest sannsynlig; forvalter kan rette og fullføre detaljene senere</li>
+		<li><strong>Livsløpsstatus</strong> – om systemet er under innføring, i normal drift, eller på vei til å bli utfaset</li>
 	</ul>
 	<p><strong>Etter lagring</strong><br>
 	Registrer at virksomheten <em>bruker</em> systemet via <a href="{systembruk_url}">systembruk</a>. Har systemet tilhørende AD-tilgangsgrupper, oppdateres hvilke virksomheter som er brukere automatisk i en nattlig jobb basert på gruppemedlemskap. Det er viktigere å få systemet inn med riktig forvalter enn at alle detaljer er komplette fra første lagring.</p>
