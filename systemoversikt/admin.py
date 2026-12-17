@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 # Change log:
+# 2026-12-17: System admin add – intro text on what a system is and how to register.
 # 2026-12-17: Allow assigning non-ordinary virksomhet as systemforvalter without Superbruker/root.
 # 2026-12-10: System admin – systemforvalter (personer) stays in Obligatoriske but is not required.
 # 2026-11-26: Driftsmodell.avviklet in admin; System FK dropdown excludes avviklede (keeps current).
@@ -627,6 +628,16 @@ class SystemAdmin(SimpleHistoryAdmin):
 	def get_ordering(self, request):
 		return ['systemnavn']
 
+	def get_fieldsets(self, request, obj=None):
+		# 2026-12-17: Full registration guidance only on add; keep short required-fields note on change.
+		fieldsets = list(super().get_fieldsets(request, obj))
+		if obj is None and fieldsets:
+			name, options = fieldsets[0]
+			options = dict(options)
+			options['description'] = self.SYSTEM_ADD_INTRO_HTML
+			fieldsets[0] = (name, options)
+		return fieldsets
+
 	filter_horizontal = ('systemkategorier', 'informasjonsklassifisering', 'kritisk_kapabilitet', 'LOSref', 'service_offerings', 'citrix_publications',)
 	autocomplete_fields = (
 		'systemeier',
@@ -656,6 +667,23 @@ class SystemAdmin(SimpleHistoryAdmin):
 		'tilgangsgrupper_ad',
 		'informasjonskategorier',
 	)
+
+	# 2026-12-17: Shown only on add – guides registration (system vs programvare, search, instance).
+	SYSTEM_ADD_INTRO_HTML = """
+	<p><strong>Hva er et system?</strong><br>
+	Et system er en tjeneste eller løsning virksomheten bruker eller forvalter – også nettbaserte/SaaS-løsninger der dere har kjøpt tilgang og logger inn via nettleser, selv om dere ikke drifter dem selv. Programvare som kjører på klient registreres som programvare, ikke som system. Leverandører er ikke systemer.</p>
+	<p><strong>Før du registrerer</strong><br>
+	Søk først i Kartoteket. Samme løsning er ofte allerede registrert – noen ganger flere ganger. Avklar om dere bruker <em>samme instans</em> som det som allerede ligger inne (da skal dere ikke opprette på nytt, men knytte virksomheten via <em>systembruk</em>), eller om det er en <em>ny/egen instans</em> som skal registreres som eget system.</p>
+	<p><strong>Sentral informasjon ved nyregistrering</strong></p>
+	<ul>
+		<li><strong>Systemnavn</strong> – bruk gjenkjennelig navn; tidligere navn under alias</li>
+		<li><strong>Driftsplattform</strong> – for generiske nettjenester: <em>generisk SaaS</em></li>
+		<li><strong>Organisatorisk systemforvalter</strong> – den virksomheten som bør eie/fullføre registreringen. Er forvaltningen utenfor kommunen: <em>utenfor kommunen (EKSTERN)</em>. Er du usikker på hvem som forvalter: sett den du mener er mest sannsynlig; forvalter kan rette og fullføre detaljene senere</li>
+	</ul>
+	<p><strong>Etter lagring</strong><br>
+	Registrer at virksomheten <em>bruker</em> systemet (systembruk). Det er viktigere å få systemet inn med riktig forvalter enn at alle detaljer er komplette fra første lagring.</p>
+	<p>Disse feltene må fylles ut for å lagre systemet.</p>
+	""".strip()
 
 	fieldsets = (
 		# 2026-11-11: Required fields at top; risikovurdering_behovsvurdering prefilled → Grunnleggende.
