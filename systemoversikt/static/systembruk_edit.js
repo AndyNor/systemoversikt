@@ -1,4 +1,5 @@
 // Change log:
+// 2026-12-17: Move SystemBruk to another System (search + confirm) on bruksdetaljer.
 // 2026-10-15: Toggle labels Rediger/Avbryt for button-style edit controls.
 // 2026-10-15: Inline editors for SystemBruk Initiell registrering and Vurderinger on bruksdetaljer.
 
@@ -548,5 +549,144 @@
       });
     }
 
+    const flyttPanel = document.getElementById('sb-flytt-panel');
+    const flyttToggle = document.getElementById('sb-flytt-toggle');
+    if (flyttPanel && flyttToggle && config.urlSystemSearch && config.urlFlyttSystem) {
+      let flyttSearchTimer = null;
+      let valgtSystemId = null;
+
+      function closeFlyttPanel() {
+        flyttPanel.hidden = true;
+        flyttToggle.textContent = 'Flytt til annet system';
+        document.getElementById('sb-flytt-sok').value = '';
+        document.getElementById('sb-flytt-treff').innerHTML = '';
+        document.getElementById('sb-flytt-valgt').hidden = true;
+        document.getElementById('sb-flytt-valgt-label').textContent = '';
+        document.getElementById('sb-flytt-lagre').disabled = true;
+        valgtSystemId = null;
+        setStatus(document.getElementById('sb-flytt-status'), '');
+      }
+
+      function openFlyttPanel() {
+        flyttPanel.hidden = false;
+        flyttToggle.textContent = 'Avbryt flytting';
+        document.getElementById('sb-flytt-sok').focus();
+      }
+
+      flyttToggle.addEventListener('click', function () {
+        if (flyttPanel.hidden) {
+          openFlyttPanel();
+        } else {
+          closeFlyttPanel();
+        }
+      });
+      document.getElementById('sb-flytt-avbryt').addEventListener('click', closeFlyttPanel);
+
+      document.getElementById('sb-flytt-treff').addEventListener('click', function (event) {
+        const btn = event.target.closest('.sb-flytt-pick');
+        if (!btn) {
+          return;
+        }
+        valgtSystemId = parseInt(btn.getAttribute('data-id'), 10);
+        document.getElementById('sb-flytt-valgt-label').textContent =
+          btn.getAttribute('data-label') || '';
+        document.getElementById('sb-flytt-valgt').hidden = false;
+        document.getElementById('sb-flytt-lagre').disabled = !valgtSystemId;
+        document.getElementById('sb-flytt-treff').innerHTML = '';
+        document.getElementById('sb-flytt-sok').value = '';
+        setStatus(document.getElementById('sb-flytt-status'), '');
+      });
+
+      document.getElementById('sb-flytt-sok').addEventListener('input', function () {
+        const hits = document.getElementById('sb-flytt-treff');
+        const q = this.value.trim();
+        clearTimeout(flyttSearchTimer);
+        if (q.length < 2) {
+          hits.innerHTML = '';
+          return;
+        }
+        flyttSearchTimer = setTimeout(function () {
+          hits.innerHTML = '<span class="text-muted small">Søker…</span>';
+          fetch(config.urlSystemSearch + '?q=' + encodeURIComponent(q), {
+            credentials: 'same-origin',
+            headers: { Accept: 'application/json' },
+          })
+            .then(function (response) {
+              return response.json();
+            })
+            .then(function (data) {
+              const results = (data && data.results) || [];
+              if (!results.length) {
+                hits.innerHTML = '<span class="text-muted small">Ingen treff</span>';
+                return;
+              }
+              hits.innerHTML = results
+                .map(function (item) {
+                  return (
+                    '<button type="button" class="btn btn-link btn-sm sb-flytt-pick" data-id="' +
+                    item.id +
+                    '" data-label="' +
+                    escapeHtml(item.label) +
+                    '">' +
+                    escapeHtml(item.label) +
+                    '</button>'
+                  );
+                })
+                .join('');
+            })
+            .catch(function () {
+              hits.innerHTML = '<span class="text-danger small">Søk feilet</span>';
+            });
+        }, 250);
+      });
+
+      document.getElementById('sb-flytt-lagre').addEventListener('click', function () {
+        const statusEl = document.getElementById('sb-flytt-status');
+        if (!valgtSystemId) {
+          setStatus(statusEl, 'Velg et system først', true);
+          return;
+        }
+        const label =
+          document.getElementById('sb-flytt-valgt-label').textContent || 'valgt system';
+        if (
+          !window.confirm(
+            'Flytte denne bruken til «' + label + '»? Handlingen lagres i redigeringsloggen.'
+          )
+        ) {
+          return;
+        }
+        setStatus(statusEl, 'Flytter…');
+        document.getElementById('sb-flytt-lagre').disabled = true;
+        fetch(config.urlFlyttSystem, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrf,
+          },
+          body: JSON.stringify({ system_id: valgtSystemId }),
+        })
+          .then(function (response) {
+            return response.json().then(function (data) {
+              return { ok: response.ok, data: data };
+            });
+          })
+          .then(function (result) {
+            if (!result.ok || !result.data.ok) {
+              throw new Error(
+                (result.data && result.data.message) ||
+                  (result.data && result.data.error) ||
+                  'Flytting feilet'
+              );
+            }
+            setStatus(statusEl, 'Flyttet – laster siden på nytt…');
+            window.location.href = result.data.redirect || window.location.href;
+          })
+          .catch(function (err) {
+            setStatus(statusEl, err.message || 'Flytting feilet', true);
+            document.getElementById('sb-flytt-lagre').disabled = !valgtSystemId;
+          });
+      });
+    }
   };
 })();

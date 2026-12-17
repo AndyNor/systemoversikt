@@ -10,6 +10,7 @@ The `urlpatterns` list routes URLs to views. For more information please see:
 # 2026-11-04: Godkjente digitale arkiv moved to /systemer/; new Arkiv-rapport overview.
 # 2026-11-01: POST dismiss for forvalter Azure key expiry banner (session until X).
 # 2026-11-01: System detaljer – inline edit routes for Systemeier/Systemforvalter (virksomhet + persons).
+# 2026-12-17: SystemBruk move-to-another-system routes on /systemer/bruk/<pk>/.
 # 2026-10-15: SystemBruk inline edit save/search routes on /systemer/bruk/<pk>/.
 # 2026-10-12: Tool listing systems with old electronic-archive fields (migration checklist).
 # 2026-10-12: Inline save for GodkjentElektroniskArkiv on systemdetaljer.
@@ -360,10 +361,13 @@ urlpatterns = [
 	re_path(r'^systemer/bruk/(?P<pk>\d{1,8})/$', views.bruksdetaljer, name='bruksdetaljer'),
 	re_path(r'^systemer/bruk/(?P<pk>\d{1,8})/informasjonskategorier/$', views_informasjonskategori.systembruk_lagre_informasjonskategorier, name='systembruk_lagre_informasjonskategorier'),
 	# 2026-10-15: Inline edit save/search for SystemBruk Initiell + Vurderinger on bruksdetaljer.
+	# 2026-12-17: Move SystemBruk to another System (search + save) on bruksdetaljer.
 	re_path(r'^systemer/bruk/(?P<pk>\d{1,8})/lagre-initiell/$', views.systembruk_lagre_initiell, name='systembruk_lagre_initiell'),
 	re_path(r'^systemer/bruk/(?P<pk>\d{1,8})/lagre-vurderinger/$', views.systembruk_lagre_vurderinger, name='systembruk_lagre_vurderinger'),
 	re_path(r'^systemer/bruk/(?P<pk>\d{1,8})/ansvarlig-sok/$', views.systembruk_ansvarlig_sok, name='systembruk_ansvarlig_sok'),
 	re_path(r'^systemer/bruk/(?P<pk>\d{1,8})/ansvarlig-opprett/$', views.systembruk_ansvarlig_opprett, name='systembruk_ansvarlig_opprett'),
+	re_path(r'^systemer/bruk/(?P<pk>\d{1,8})/system-sok/$', views.systembruk_system_sok, name='systembruk_system_sok'),
+	re_path(r'^systemer/bruk/(?P<pk>\d{1,8})/flytt-system/$', views.systembruk_flytt_system, name='systembruk_flytt_system'),
 	re_path(r'^systemer/bruk/registrer_bruk/(?P<system>\d{1,8})/$', views.registrer_bruk, name='registrer_bruk'),
 	# 2026-09-15: Arkivoverføring – bulk from system details; edit/delete single row.
 	# 2026-11-01: Optional systembruk API for mottatt-retning create form.

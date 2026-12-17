@@ -1,3 +1,4 @@
+{# 2026-12-17: Flytt bruk to another system (search + confirm) for users with change rights. #}
 {# 2026-12-07: Read-only paginated AD users for this virksomhet from verified tilgangsgrupper. #}
 {# 2026-10-15: Virksomhet sidemeny; nav buttons instead of title links; drop admin edit link. #}
 {# 2026-10-15: Bootstrap two-column layout – use horizontal space for related blocks. #}
@@ -113,7 +114,7 @@
 {% block ekstrajavascript %}
 <script src="{% static 'informasjonskategori_edit.js' %}?v=20260915" nonce="{{request.csp_nonce}}"></script>
 {% if can_change_systembruk %}
-<script src="{% static 'systembruk_edit.js' %}?v=20261015b" nonce="{{request.csp_nonce}}"></script>
+<script src="{% static 'systembruk_edit.js' %}?v=20261217" nonce="{{request.csp_nonce}}"></script>
 {% endif %}
 {% endblock ekstrajavascript %}
 
@@ -125,7 +126,30 @@
 	{% url "all_bruk_for_virksomhet" bruk.brukergruppe.pk as url_all_bruk_for_virksomhet %}
 	<a class="btn btn-sm btn-outline-secondary" href="{{ url_systemdetaljer }}">Systemdetaljer for {{ bruk.system }}</a>
 	<a class="btn btn-sm btn-secondary" href="{{ url_all_bruk_for_virksomhet }}">All systembruk for {{ bruk.brukergruppe }}</a>
+	{% if can_change_systembruk %}
+	<button type="button" class="btn btn-sm btn-outline-primary" id="sb-flytt-toggle">Flytt til annet system</button>
+	{% endif %}
 </p>
+{% if can_change_systembruk %}
+{# 2026-12-17: Reassign this SystemBruk to another System (wrong-system corrections). #}
+<div id="sb-flytt-panel" class="border rounded p-3 mb-3" hidden>
+	<p class="small text-muted mb-2">
+		Flytter denne virksomhetens bruk (kontaktpersoner, vurderinger, informasjonskategorier m.m.) over til et annet system.
+		Systemer der {{ bruk.brukergruppe.virksomhetsforkortelse }} allerede har registrert bruk vises ikke.
+	</p>
+	<span id="sb-flytt-status" class="sb-status small"></span>
+	<label class="sb-felt-label" for="sb-flytt-sok">Søk etter nytt system</label>
+	<input type="search" class="form-control form-control-sm mb-1" id="sb-flytt-sok" placeholder="Systemnavn eller alias…" autocomplete="off">
+	<div id="sb-flytt-treff" class="sb-sok-treff mb-2"></div>
+	<div id="sb-flytt-valgt" class="small mb-2" hidden>
+		Valgt: <strong id="sb-flytt-valgt-label"></strong>
+	</div>
+	<p class="mb-0">
+		<button type="button" id="sb-flytt-lagre" class="btn btn-primary btn-sm" disabled>Flytt bruken</button>
+		<button type="button" id="sb-flytt-avbryt" class="btn btn-secondary btn-sm">Avbryt</button>
+	</p>
+</div>
+{% endif %}
 {# 2026-10-15: Short intro – what SystemBruk is, person picker scope, edit perms, vs. systemdetaljer. #}
 <p class="text-muted small mb-3">
 	Her registrerer {{ bruk.brukergruppe.virksomhetsforkortelse }} egen bruk av systemet: om det er i bruk, lokale kontaktpersoner, vurderinger og informasjonskategorier.
@@ -686,6 +710,8 @@ document.addEventListener('DOMContentLoaded', function () {
 		urlSaveVurderinger: "{% url 'systembruk_lagre_vurderinger' bruk.pk %}",
 		urlSearch: "{% url 'systembruk_ansvarlig_sok' bruk.pk %}",
 		urlCreate: "{% url 'systembruk_ansvarlig_opprett' bruk.pk %}",
+		urlSystemSearch: "{% url 'systembruk_system_sok' bruk.pk %}",
+		urlFlyttSystem: "{% url 'systembruk_flytt_system' bruk.pk %}",
 		canAddAnsvarlig: {{ perms.systemoversikt.add_ansvarlig|yesno:"true,false" }},
 		initiell: JSON.parse(document.getElementById('sbInitiellData').textContent),
 		vurderinger: JSON.parse(document.getElementById('sbVurderingerData').textContent),

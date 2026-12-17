@@ -8472,8 +8472,9 @@ def _systembruk_parse_datetime_local(value):
 
 
 def _systembruk_get_writable(request, pk):
+	# 2026-12-17: Also select system – needed when moving SystemBruk to another System.
 	bruk = get_object_or_404(
-		SystemBruk.objects.select_related('brukergruppe'),
+		SystemBruk.objects.select_related('brukergruppe', 'system', 'system__systemforvalter'),
 		pk=pk,
 	)
 	if not user_can_change_systembruk(request.user, bruk):
@@ -8808,6 +8809,118 @@ def systembruk_ansvarlig_opprett(request, pk):
 		return JsonResponse({'ok': False, 'error': 'wrong_virksomhet'}, status=400)
 	ansvarlig, _created = Ansvarlig.objects.get_or_create(brukernavn=user)
 	return JsonResponse(_ansvarlig_display_list(ansvarlig))
+
+
+def systembruk_system_sok(request, pk):
+	# 2026-12-17: Search systems when reassigning SystemBruk.system on bruksdetaljer.
+	bruk, err = _systembruk_get_writable(request, pk)
+	if err:
+		return err
+
+	q = (request.GET.get('q') or '').strip()
+	if len(q) < 2:
+		return JsonResponse({'ok': True, 'results': []})
+
+	opptatte_system_ider = SystemBruk.objects.filter(
+		brukergruppe_id=bruk.brukergruppe_id,
+	).values_list('system_id', flat=True)
+
+	qs = (
+		System.objects.filter(Q(systemnavn__icontains=q) | Q(alias__icontains=q))
+		.exclude(pk__in=opptatte_system_ider)
+		.select_related('systemforvalter')
+		.order_by(Lower('systemnavn'))
+	)
+
+	results = []
+	for system in qs[:20]:
+		results.append({
+			'id': system.pk,
+			'label': _arkivoverforing_system_label(system),
+			'url': reverse('systemdetaljer', args=[system.pk]),
+		})
+	return JsonResponse({'ok': True, 'results': results})
+
+
+@require_POST
+def systembruk_flytt_system(request, pk):
+	# 2026-12-17: Reassign SystemBruk to another System; keep arkivoverføring avsender in sync.
+	bruk, err = _systembruk_get_writable(request, pk)
+	if err:
+		return err
+
+	try:
+		data = json.loads(request.body.decode('utf-8'))
+	except (ValueError, UnicodeDecodeError, json.JSONDecodeError):
+		return JsonResponse({'ok': False, 'error': 'invalid_json'}, status=400)
+
+	raw_system_id = data.get('system_id')
+	try:
+		system_id = int(raw_system_id)
+	except (TypeError, ValueError):
+		return JsonResponse({
+			'ok': False,
+			'error': 'invalid_system',
+			'message': 'Ugyldig system-id.',
+		}, status=400)
+
+	if system_id == bruk.system_id:
+		return JsonResponse({
+			'ok': False,
+			'error': 'same_system',
+			'message': 'Bruken er allerede knyttet til dette systemet.',
+		}, status=400)
+
+	nytt_system = get_object_or_404(
+		System.objects.select_related('systemforvalter'),
+		pk=system_id,
+	)
+	if SystemBruk.objects.filter(
+		system_id=nytt_system.pk,
+		brukergruppe_id=bruk.brukergruppe_id,
+	).exists():
+		return JsonResponse({
+			'ok': False,
+			'error': 'target_exists',
+			'message': (
+				'%s har allerede registrert bruk av %s. '
+				'Flytting er ikke mulig uten å slå sammen eller slette den eksisterende bruken.'
+			) % (bruk.brukergruppe.virksomhetsforkortelse, nytt_system),
+		}, status=400)
+
+	gammelt_system = bruk.system
+	try:
+		with transaction.atomic():
+			bruk.system = nytt_system
+			bruk.save()
+			arkiv_oppdatert = (
+				ArkivOverforing.objects
+				.filter(avsender_bruk=bruk)
+				.update(avsender_system_id=nytt_system.pk)
+			)
+	except IntegrityError:
+		return JsonResponse({
+			'ok': False,
+			'error': 'target_exists',
+			'message': (
+				'%s har allerede registrert bruk av %s.'
+			) % (bruk.brukergruppe.virksomhetsforkortelse, nytt_system),
+		}, status=400)
+
+	log_message = 'Flyttet bruk fra %s til %s' % (gammelt_system, nytt_system)
+	if arkiv_oppdatert:
+		log_message += ' (oppdaterte %s arkivoverføring(er))' % arkiv_oppdatert
+	log_object_change(request.user, bruk, log_message)
+
+	return JsonResponse({
+		'ok': True,
+		'redirect': reverse('bruksdetaljer', args=[bruk.pk]),
+		'system': {
+			'id': nytt_system.pk,
+			'label': str(nytt_system),
+			'url': reverse('systemdetaljer', args=[nytt_system.pk]),
+		},
+	})
 
 
 def _parse_optional_date(value):
