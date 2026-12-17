@@ -1,4 +1,5 @@
 // Change log:
+// 2026-12-17: Clearer error when systemforvalter may not be assigned (ordinary other virksomhet).
 // 2026-12-10: Empty contact list → "ikke relevant" when org virksomhet is non-ordinary.
 // 2026-11-01: Person/seksjon search across virksomheter (prefer draft virksomhet_id when set).
 // 2026-11-01: Also edit seksjon (HRorg) and forvaltning_epost on systemdetaljer eierskap.
@@ -689,6 +690,11 @@
               const err = result.body.error || 'Lagring feilet';
               if (err === 'invalid_email') {
                 throw new Error('Ugyldig e-postadresse');
+              }
+              if (err === 'forbidden_systemforvalter') {
+                throw new Error(
+                  'Organisatorisk systemforvalter kan bare settes til egen virksomhet eller en ikke-ordinær virksomhet. Kun superbrukere kan overføre til andre ordinære virksomheter.'
+                );
               }
               throw new Error(err);
             }

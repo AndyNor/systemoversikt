@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 # Change log:
+# 2026-12-17: Allow assigning non-ordinary virksomhet as systemforvalter without Superbruker/root.
 # 2026-11-11: Drop System.er_arkiv – godkjente-digitale-arkiv, integrasjon, arkivplan and import/export use GodkjentElektroniskArkiv only.
 # 2026-11-04: rapport_arkiv – system archive overview (OKA, approval, migrations, virksomhetsbruk).
 # 2026-11-04: Godkjente digitale arkiv – URL under /systemer/ (was /tools/).
@@ -776,6 +777,28 @@ def user_can_change_system(user, system):
 			return user.profile.virksomhet_id == system.systemforvalter_id
 		except AttributeError:
 			return False
+	return False
+
+
+def user_can_assign_systemforvalter(user, virksomhet):
+	# 2026-12-17: Non-admins may assign own virksomhet or a non-ordinary one (not other ordinary).
+	if not user.is_authenticated:
+		return False
+	if user.is_superuser:
+		return True
+	if user.groups.filter(name="/DS-SYSTEMOVERSIKT_ADMINISTRATOR_ADMINISTRATOR").exists():
+		return True
+	if virksomhet is None:
+		return False
+	try:
+		own_id = user.profile.virksomhet_id
+	except AttributeError:
+		return False
+	if virksomhet.pk == own_id:
+		return True
+	# Non-ordinary virksomhet may be chosen without Superbruker/root.
+	if not virksomhet.ordinar_virksomhet:
+		return True
 	return False
 
 def sharepoint_get_file(filename):
@@ -9086,6 +9109,13 @@ def system_lagre_eierskap(request, pk):
 	}
 	new_systemeier = found.get(systemeier_id)
 	new_systemforvalter = found[systemforvalter_id]
+
+	# 2026-12-17: Same rule as SystemAdmin.save_model – non-ordinary forvalter OK without Superbruker.
+	if not user_can_assign_systemforvalter(request.user, new_systemforvalter):
+		return JsonResponse(
+			{'ok': False, 'error': 'forbidden_systemforvalter'},
+			status=403,
+		)
 
 	with transaction.atomic():
 		system.systemeier = new_systemeier

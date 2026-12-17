@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 # Change log:
+# 2026-12-17: Allow assigning non-ordinary virksomhet as systemforvalter without Superbruker/root.
 # 2026-12-10: System admin – systemforvalter (personer) stays in Obligatoriske but is not required.
 # 2026-11-26: Driftsmodell.avviklet in admin; System FK dropdown excludes avviklede (keeps current).
 # 2026-11-25: DriftsmodellAdmin – forvalter_kontaktpersoner_referanse (Ansvarlig M2M) in fieldset + autocomplete.
@@ -784,11 +785,16 @@ class SystemAdmin(SimpleHistoryAdmin):
 	)
 
 	def save_model(self, request, obj, form, change):
-		# vi ønsker å begrense tilgang til å opprette system mot andre virksomheter
-		if not (request.user.is_superuser or is_admin(request)):
-			if obj.systemforvalter != request.user.profile.virksomhet:
-				messages.warning(request, f"Du har ikke rettigheter til å registrere systemer for andre virksomheter. Du tilhører {request.user.profile.virksomhet}.")
-				return HttpResponseRedirect(request.path)
+		# 2026-12-17: Non-ordinary virksomhet may be set as systemforvalter without Superbruker/root.
+		from systemoversikt.views import user_can_assign_systemforvalter
+		if not user_can_assign_systemforvalter(request.user, obj.systemforvalter):
+			messages.warning(
+				request,
+				f'Du har ikke rettigheter til å registrere systemer for andre ordinære virksomheter. '
+				f'Du tilhører {request.user.profile.virksomhet}. '
+				f'Overføring til en ikke-ordinær virksomhet er tillatt.',
+			)
+			return HttpResponseRedirect(request.path)
 		super().save_model(request, obj, form, change)
 
 
