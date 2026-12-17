@@ -1150,7 +1150,8 @@
 							{% empty %}
 								<span class="text-muted">–</span>
 							{% endfor %}
-							<span class="text-muted"> · Behov for DBA: {{ systemdetaljer.applikasjonsdrift_behov_databehandleravtale|yesno:"Ja,Nei" }}</span>
+							{# 2026-12-17: Third yesno value for None – field may be unset ("ikke vurdert"). #}
+							<span class="text-muted"> · Behov for DBA: {{ systemdetaljer.applikasjonsdrift_behov_databehandleravtale|yesno:"Ja,Nei,Ikke vurdert" }}</span>
 						</div>
 						<div class="system-detalj-leverandor-linje">
 							<span class="system-detalj-leverandor-label">Driftsplattformleverandør</span>

@@ -6217,10 +6217,13 @@ class System(models.Model):
 			blank=True,
 			help_text=u"Leverandør som sørger for at systemet fungerer på plattformen. For SaaS er dette typisk tjenesteleverandøren.",
 			)
+	# 2026-12-17: Allow None ("ikke vurdert") – default True falsely implied a DBA assessment on new systems.
 	applikasjonsdrift_behov_databehandleravtale = models.BooleanField(
 			verbose_name="Behov for (egen) DBA mot applikasjonsdriftsleverandør?",
-			default=True,
-			help_text=u"Kryss av når egen databehandleravtale trengs mot applikasjonsdriftsleverandør. Ofte ikke nødvendig ved SaaS dersom DBA allerede finnes.",
+			default=None,
+			null=True,
+			blank=True,
+			help_text=u"Ja/Nei når det er vurdert. Tom/ukjent betyr ikke vurdert. Ofte ikke nødvendig ved SaaS dersom DBA allerede finnes.",
 			)
 	datamodell_url = models.URLField(
 			verbose_name="Datamodell",

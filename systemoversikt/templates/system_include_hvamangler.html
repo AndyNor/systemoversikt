@@ -128,7 +128,10 @@
 				{% endif %}
 			</td>
 			<td>
-				{% if system.applikasjonsdrift_behov_databehandleravtale %}
+				{# 2026-12-17: Distinguish None (ikke vurdert) from False (ingen DBA-behov). #}
+				{% if system.applikasjonsdrift_behov_databehandleravtale is None %}
+					Ikke vurdert
+				{% elif system.applikasjonsdrift_behov_databehandleravtale %}
 					{% if system.databehandleravtaler_system %}
 					<span style="color: green; font-size: 18px;">✓</span> Ja
 					{% else %}
