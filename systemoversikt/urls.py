@@ -2,6 +2,7 @@
 The `urlpatterns` list routes URLs to views. For more information please see:
 	https://docs.djangoproject.com/en/1.11/topics/http/urls/
 """
+# 2026-12-18: /virksomhet/systemer/<pk>/ – combined bruk/forvalter/drifter overview.
 # 2026-11-25: /sikkerhet/risiko/mine-tiltak/ – tiltak assigned to logged-in user.
 # 2026-11-16: epost on /api/kiprotokoll/search/ again = personal systemforvalter only (not virksomhet-wide).
 # 2026-11-11: Removed GET /api/kiprotokoll/ and /api/klientside/kiprotokoll/ – only POST search remains.
@@ -444,6 +445,9 @@ urlpatterns = [
 	#re_path(r'^virksomhet/tilgangsgrupper/$', views.virksomhet_adgruppe_detaljer, name='virksomhet_adgruppe_detaljer'),
 	re_path(r'^virksomhet/systemer/forvalter/sikkerhetsvurderinger/$', views.virksomhet_forvalter_isk, name='virksomhet_forvalter_isk'),
 	re_path(r'^virksomhet/systemer/forvalter/sikkerhetsvurderinger/(?P<pk>\d{1,8})/$', views.virksomhet_forvalter_isk, name='virksomhet_forvalter_isk'),
+	# 2026-12-18: Combined bruk/forvalter/drifter overview (after more specific systemer/forvalter routes).
+	re_path(r'^virksomhet/systemer/$', views.virksomhet_systemer_oversikt, name='virksomhet_systemer_oversikt'),
+	re_path(r'^virksomhet/systemer/(?P<pk>\d{1,8})/$', views.virksomhet_systemer_oversikt, name='virksomhet_systemer_oversikt'),
 	re_path(r'^virksomhet/drift/prioriteringer/$', views.drift_beredskap_redirect, name='drift_beredskap_redirect'),
 	re_path(r'^virksomhet/drift/prioriteringer/(?P<pk>\d{1,8})/$', views.drift_beredskap, name='drift_beredskap'),
 	#re_path(r'^virksomhet/drift/prioriteringer/(?P<pk>\d{1,8})/(?P<eier>\d{1,8})$', views.drift_beredskap, name='drift_beredskap_for_eier'),

@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 # Change log:
+# 2026-12-18: virksomhet_systemer_oversikt – combined bruk/forvalter/drifter systems with role tags.
 # 2026-12-17: Allow assigning non-ordinary virksomhet as systemforvalter without Superbruker/root.
 # 2026-11-11: Drop System.er_arkiv – godkjente-digitale-arkiv, integrasjon, arkivplan and import/export use GodkjentElektroniskArkiv only.
 # 2026-11-04: rapport_arkiv – system archive overview (OKA, approval, migrations, virksomhetsbruk).
@@ -11431,6 +11432,77 @@ def systemer_virksomhet_ansvarlig_for(request, pk=None):
 		'unike_ansvarlige_forvaltere': list(unike_ansvarlige_forvaltere),
 	})
 
+
+def virksomhet_systemer_oversikt(request, pk=None):
+	# 2026-12-18: Combined virksomhet systems (bruk + forvalter + drifter) with one row per system and role tags.
+	if pk is None:
+		try:
+			brukers_virksomhet = request.user.profile.virksomhet_forkortelse
+			pk = Virksomhet.objects.get(virksomhetsforkortelse=brukers_virksomhet).pk
+			return redirect('virksomhet_systemer_oversikt', pk)
+		except Exception:
+			messages.warning(request, 'Din bruker er ikke tilknyttet en virksomhet')
+			return redirect('alle_virksomheter')
+
+	required_permissions = ['systemoversikt.view_system']
+	if not any(map(request.user.has_perm, required_permissions)):
+		return render_access_denied(request, required_permissions)
+
+	virksomhet = Virksomhet.objects.get(pk=pk)
+
+	# Same membership rules as the three source pages (systembruk / forvalter / drifter).
+	bruker_pks = set(
+		SystemBruk.objects.filter(brukergruppe=pk, ibruk=True)
+		.exclude(system__livslop_status__in=[6, 7])
+		.values_list('system_id', flat=True)
+	)
+	forvalter_pks = set(
+		System.objects.filter(~Q(ibruk=False))
+		.filter(Q(systemeier=pk) | Q(systemforvalter=pk))
+		.values_list('pk', flat=True)
+	)
+	drifter_pks = set(
+		System.objects.filter(driftsmodell_foreignkey__ansvarlig_virksomhet=virksomhet)
+		.filter(~Q(ibruk=False))
+		.values_list('pk', flat=True)
+	)
+	alle_pks = bruker_pks | forvalter_pks | drifter_pks
+
+	systemer = (
+		System.objects.filter(pk__in=alle_pks)
+		.select_related('systemforvalter', 'systemeier', 'driftsmodell_foreignkey')
+		.prefetch_related(
+			'systemeier_kontaktpersoner_referanse',
+			'systemforvalter_kontaktpersoner_referanse',
+			'systemleverandor',
+			'basisdriftleverandor',
+			'applikasjonsdriftleverandor',
+			'service_offerings',
+			'kritisk_kapabilitet',
+		)
+		.order_by(Lower('systemnavn'))
+	)
+
+	bruk_by_system = {
+		b.system_id: b
+		for b in SystemBruk.objects.filter(brukergruppe=pk, system_id__in=bruker_pks)
+	}
+
+	systemer_liste = []
+	for system in systemer:
+		system.prioritet_poeng = system.systemprioritet_poeng()
+		system.rolle_bruker = system.pk in bruker_pks
+		system.rolle_forvalter = system.pk in forvalter_pks
+		system.rolle_drifter = system.pk in drifter_pks
+		system.lokal_bruk = bruk_by_system.get(system.pk)
+		systemer_liste.append(system)
+
+	return render(request, 'virksomhet_systemer_oversikt.html', {
+		'request': request,
+		'required_permissions': formater_permissions(required_permissions),
+		'virksomhet': virksomhet,
+		'systemer': systemer_liste,
+	})
 
 
 def virksomhet_forvalter_isk(request, pk=None):

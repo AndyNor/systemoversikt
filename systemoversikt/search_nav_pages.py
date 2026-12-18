@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 # Change log:
+# 2026-12-18: Våre systemer – combined virksomhet bruk/forvalter/drifter overview in nav search.
 # 2026-12-17: Systeminformasjon – root-only admin sidemeny (Django/Python/pip modules).
 # 2026-11-25: Uønskede hendelser nav search – matches sikkerhet sidemeny under Risikovurderinger.
 # 2026-11-25: Mine tiltak nav search – matches sikkerhet sidemeny after Risikotiltak.
@@ -85,6 +86,12 @@ NAV_PAGES = [
 	_entry(
 		'Vår systembruk', 'all_bruk_for_virksomhet', 'System',
 		['vår systembruk', 'var systembruk', 'systembruk virksomhet'],
+		url_for_user=_url_kwargs_var_systembruk,
+		test_url_kwargs={'pk': 1},
+	),
+	_entry(
+		'Våre systemer', 'virksomhet_systemer_oversikt', 'System',
+		['våre systemer', 'vare systemer', 'bruk forvalter drifter', 'systemoversikt virksomhet'],
 		url_for_user=_url_kwargs_var_systembruk,
 		test_url_kwargs={'pk': 1},
 	),
