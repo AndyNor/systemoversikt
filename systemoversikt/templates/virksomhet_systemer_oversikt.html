@@ -1,5 +1,6 @@
 {% extends "virksomhet_index.html" %}
 {# 2026-12-18: Combined virksomhet systems – bruk/forvalter/drifter with role tags and priority total only. #}
+{# 2026-12-18: Ansvarlige as name+(rolle); leverandør tags + legend; drop lokale vurderinger. #}
 {% load static %}
 
 {% block ekstrameny %}
@@ -16,13 +17,13 @@
 		Samlet oversikt over systemer {{ virksomhet }} enten bruker, forvalter (eier/forvalter) eller
 		drifter. Hvert system vises én gang. Kolonnen <em>Rolle</em> viser hvilke roller som gjelder.
 		<em>Prioritet</em> viser bare totalsummen (lavest poengsum = høyest prioritet).
-		<em>Lokale vurderinger</em> kommer fra registrert systembruk når virksomheten er bruker.
 	</p>
 
 	<p>Viser {{ systemer|length }} systemer.</p>
 
 	<style nonce="{{ request.csp_nonce }}">
-		.rolle-tag {
+		.rolle-tag,
+		.lev-tag {
 			display: inline-block;
 			font-size: 0.75rem;
 			font-weight: 600;
@@ -35,7 +36,26 @@
 		.rolle-tag-bruker { background-color: #2c7bb6; }
 		.rolle-tag-forvalter { background-color: #1a9850; }
 		.rolle-tag-drifter { background-color: #d95f0e; }
+		.lev-tag a { color: #fff; text-decoration: underline; }
+		.lev-tag a:hover { color: #fff; opacity: 0.9; }
+		.lev-tag-utvikling { background-color: #6a3d9a; }
+		.lev-tag-appdrift { background-color: #1b9e77; }
+		.lev-tag-basis { background-color: #7570b3; }
+		.lev-legend {
+			font-size: 0.85rem;
+			margin: 0.5rem 0 1rem 0;
+		}
+		.lev-legend .lev-tag {
+			margin-right: 0.35rem;
+		}
 	</style>
+
+	<p class="lev-legend">
+		Leverandørtyper:
+		<span class="lev-tag lev-tag-utvikling">Utvikling</span>
+		<span class="lev-tag lev-tag-appdrift">Appdrift</span>
+		<span class="lev-tag lev-tag-basis">Basis</span>
+	</p>
 
 	<table id="systemer-oversikt" class="tablesorter excel" data-export-label="systemer oversikt for {{ virksomhet.virksomhetsforkortelse }}">
 		<thead>
@@ -49,7 +69,6 @@
 				<th>Livsløpsstatus</th>
 				<th>Driftsmodell</th>
 				<th>Leverandører</th>
-				<th>Lokale vurderinger</th>
 				<th class="filter-false" data-sorter="digit">Prioritet</th>
 			</tr>
 		</thead>
@@ -80,11 +99,16 @@
 				</td>
 
 				<td>
-					Systemeiere:
-					{% include "ansvarlig_include_vis.html" with ansvarlige=system.systemeier_kontaktpersoner_referanse.all org_virksomhet=system.systemeier forvalter_virksomhet=system.systemforvalter %}
-					<br>
-					Systemforvaltere:
-					{% include "ansvarlig_include_vis.html" with ansvarlige=system.systemforvalter_kontaktpersoner_referanse.all org_virksomhet=system.systemforvalter %}
+					{% for ansvarlig in system.systemeier_kontaktpersoner_referanse.all %}
+						{% url 'bruker_detaljer' pk=ansvarlig.brukernavn.pk as url_ansvarlig %}
+						<a href="{{ url_ansvarlig }}" style="{% if ansvarlig.brukernavn.profile.accountdisable %}text-decoration: line-through;{% endif %}">{{ ansvarlig }}</a> (eier){% if not forloop.last %}<br>{% endif %}
+					{% endfor %}
+					{% if system.systemeier_kontaktpersoner_referanse.all and system.systemforvalter_kontaktpersoner_referanse.all %}<br>{% endif %}
+					{% for ansvarlig in system.systemforvalter_kontaktpersoner_referanse.all %}
+						{% url 'bruker_detaljer' pk=ansvarlig.brukernavn.pk as url_ansvarlig %}
+						<a href="{{ url_ansvarlig }}" style="{% if ansvarlig.brukernavn.profile.accountdisable %}text-decoration: line-through;{% endif %}">{{ ansvarlig }}</a> (forvalter){% if not forloop.last %}<br>{% endif %}
+					{% endfor %}
+					{% if not system.systemeier_kontaktpersoner_referanse.all and not system.systemforvalter_kontaktpersoner_referanse.all %}-{% endif %}
 				</td>
 
 				<td>{{ system.get_livslop_status_display|default:"-" }}</td>
@@ -99,37 +123,19 @@
 				</td>
 
 				<td>
-					Utvikling:
 					{% for lev in system.systemleverandor.all %}
 						{% url "leverandor" lev.pk as url_leverandor %}
-						<li><a href="{{ url_leverandor }}">{{ lev }}</a></li>
-					{% empty %}
-						<li>-</li>
+						<span class="lev-tag lev-tag-utvikling"><a href="{{ url_leverandor }}">{{ lev }}</a></span>
 					{% endfor %}
-					Appdrift:
 					{% for lev in system.applikasjonsdriftleverandor.all %}
 						{% url "leverandor" lev.pk as url_leverandor %}
-						<li><a href="{{ url_leverandor }}">{{ lev }}</a></li>
-					{% empty %}
-						<li>-</li>
+						<span class="lev-tag lev-tag-appdrift"><a href="{{ url_leverandor }}">{{ lev }}</a></span>
 					{% endfor %}
-					Basis:
 					{% for lev in system.basisdriftleverandor.all %}
 						{% url "leverandor" lev.pk as url_leverandor %}
-						<li><a href="{{ url_leverandor }}">{{ lev }}</a></li>
-					{% empty %}
-						<li>-</li>
+						<span class="lev-tag lev-tag-basis"><a href="{{ url_leverandor }}">{{ lev }}</a></span>
 					{% endfor %}
-				</td>
-
-				<td>
-					{% if system.lokal_bruk %}
-						T: {{ system.lokal_bruk.get_teknisk_egnethet_display|default:"-" }}<br>
-						S: {{ system.lokal_bruk.get_strategisk_egnethet_display|default:"-" }}<br>
-						F: {{ system.lokal_bruk.get_funksjonell_egnethet_display|default:"-" }}
-					{% else %}
-						-
-					{% endif %}
+					{% if not system.systemleverandor.all and not system.applikasjonsdriftleverandor.all and not system.basisdriftleverandor.all %}-{% endif %}
 				</td>
 
 				<td data-text="{{ system.prioritet_poeng }}">
