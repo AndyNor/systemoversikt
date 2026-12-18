@@ -11437,6 +11437,7 @@ def systemer_virksomhet_ansvarlig_for(request, pk=None):
 def virksomhet_systemer_oversikt(request, pk=None):
 	# 2026-12-18: Combined virksomhet systems (bruk + forvalter + drifter) with one row per system and role tags.
 	# 2026-12-18: Dropped lokale vurderinger / SystemBruk hydrate – column removed from the overview.
+	# 2026-12-18: Dropped prioritet; select_related systemforvalter_avdeling for forvalter column.
 	if pk is None:
 		try:
 			brukers_virksomhet = request.user.profile.virksomhet_forkortelse
@@ -11473,15 +11474,18 @@ def virksomhet_systemer_oversikt(request, pk=None):
 	# 2026-12-18: Count distinct virksomheter with active SystemBruk for this system instance.
 	systemer = (
 		System.objects.filter(pk__in=alle_pks)
-		.select_related('systemforvalter', 'systemeier', 'driftsmodell_foreignkey')
+		.select_related(
+			'systemforvalter',
+			'systemforvalter_avdeling_referanse',
+			'systemeier',
+			'driftsmodell_foreignkey',
+		)
 		.prefetch_related(
 			'systemeier_kontaktpersoner_referanse__brukernavn__profile',
 			'systemforvalter_kontaktpersoner_referanse__brukernavn__profile',
 			'systemleverandor',
 			'basisdriftleverandor',
 			'applikasjonsdriftleverandor',
-			'service_offerings',
-			'kritisk_kapabilitet',
 		)
 		.annotate(
 			antall_virksomheter_bruker=Count(
@@ -11495,7 +11499,6 @@ def virksomhet_systemer_oversikt(request, pk=None):
 
 	systemer_liste = []
 	for system in systemer:
-		system.prioritet_poeng = system.systemprioritet_poeng()
 		system.rolle_bruker = system.pk in bruker_pks
 		system.rolle_forvalter = system.pk in forvalter_pks
 		system.rolle_drifter = system.pk in drifter_pks
