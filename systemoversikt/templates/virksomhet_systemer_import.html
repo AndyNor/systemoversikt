@@ -1,6 +1,7 @@
 {% extends "virksomhet_index.html" %}
 {# 2026-12-18: UDE Excel import of system catalogue fields with post-upload report. #}
 {# 2026-12-18: Failure summary section listing all rows that failed or had problems. #}
+{# 2026-12-18: Document each imported column and UDE-forvalter-only scope on the page. #}
 {% load static %}
 
 {% block ekstrameny %}
@@ -14,16 +15,27 @@
 {% block hovedinnhold %}
 
 <p>
-	Last opp et Excel-dokument (.xlsx) med kolonnene
-	<em>Systemid</em>, <em>Systembeskrivelse</em>, <em>Systemeier</em>,
-	<em>Funksjonell systemansvarlig</em>, <em>Teknisk systemansvarlig</em>,
-	<em>Systemleverandør</em>, <em>Driftsoperatør</em>, <em>Kommentar</em> og
-	<em>Egenutvikling</em>.
+	Last opp et Excel-dokument (.xlsx). Første ark med kolonnen <em>Systemid</em> brukes.
+	Rader matches på <em>lokal unik nøkkel</em>. Kun systemer der
+	<strong>{{ virksomhet.virksomhetsforkortelse }}</strong> er organisatorisk systemforvalter
+	kan endres — andre treff avvises. Ekstra kolonner i filen ignoreres.
+	Tomme celler endrer ikke eksisterende verdier.
 </p>
+
+<p>Kolonner som leses inn:</p>
+<ul>
+	<li><em>Systemid</em> (obligatorisk) — oppslag på lokal unik nøkkel, begrenset til systemer UDE forvalter.</li>
+	<li><em>Systembeskrivelse</em> — overskriver systembeskrivelsen når feltet er fylt ut.</li>
+	<li><em>Kommentar</em> — overskriver kommentarfeltet når feltet er fylt ut.</li>
+	<li><em>Egenutvikling</em> — setter «Er egenutviklet?»: tom = ingen endring, «nei» = Nei, alt annet = Ja.</li>
+	<li><em>Systemeier</em> — legger til personer som systemeier-kontaktpersoner (additive; flere navn skilles med komma eller semikolon). Matcher aktive brukere i alle virksomheter.</li>
+	<li><em>Funksjonell systemansvarlig</em> og <em>Teknisk systemansvarlig</em> — begge legges til som systemforvalter-kontaktpersoner (additive). Matcher kun aktive brukere i UDE.</li>
+	<li><em>Systemleverandør</em> — legger til som programvareleverandør (additive). Opprettes hvis leverandøren mangler.</li>
+	<li><em>Driftsoperatør</em> — legges til både som basisdrift- og applikasjonsdriftsleverandør (additive). Opprettes hvis leverandøren mangler.</li>
+</ul>
 <p>
-	Kun systemer der {{ virksomhet.virksomhetsforkortelse }} er organisatorisk systemforvalter
-	kan oppdateres. Tomme celler endrer ikke eksisterende verdier. Personer og leverandører
-	legges til (eksisterende verdier fjernes ikke). Ekstra kolonner i filen ignoreres.
+	Person- og leverandørfelter fjerner aldri eksisterende verdier — de bare legger til.
+	Endringer logges i redigeringsloggen.
 </p>
 <p>
 	{% url 'virksomhet_systemer_oversikt' pk=virksomhet.pk as url_oversikt %}
