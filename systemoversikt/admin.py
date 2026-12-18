@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 # Change log:
+# 2026-12-18: System admin – driftsplattform as autocomplete; only platforms with overordnet_plattform.
 # 2026-12-17: System admin add – intro text; systembruk link + nightly AD usage job.
 # 2026-12-17: System admin add – intro text on what a system is and how to register.
 # 2026-12-17: Allow assigning non-ordinary virksomhet as systemforvalter without Superbruker/root.
@@ -589,15 +590,18 @@ class SystemAdmin(SimpleHistoryAdmin):
 
 	def formfield_for_foreignkey(self, db_field, request, **kwargs):
 		if db_field.name == "driftsmodell_foreignkey":
+			# 2026-12-18: Autocomplete + only platforms with overordnet_plattform; keep current if already set.
 			# 2026-11-26: Hide avviklede platforms from assignment dropdown; keep current if already set.
-			qs = Driftsmodell.objects.filter(avviklet=False)
+			qs = Driftsmodell.objects.filter(avviklet=False, overordnet_plattform__isnull=False)
 			obj_id = getattr(request.resolver_match, 'kwargs', {}).get('object_id') if request.resolver_match else None
 			if obj_id:
 				current = System.objects.filter(pk=obj_id).values_list(
 					'driftsmodell_foreignkey_id', flat=True
 				).first()
 				if current:
-					qs = Driftsmodell.objects.filter(Q(avviklet=False) | Q(pk=current))
+					qs = Driftsmodell.objects.filter(
+						Q(avviklet=False, overordnet_plattform__isnull=False) | Q(pk=current)
+					)
 			kwargs["queryset"] = qs.order_by('navn')
 			# 2026-06-23: Required in admin only – model still allows null for legacy data.
 			kwargs["required"] = True
@@ -649,6 +653,8 @@ class SystemAdmin(SimpleHistoryAdmin):
 
 	filter_horizontal = ('systemkategorier', 'informasjonsklassifisering', 'kritisk_kapabilitet', 'LOSref', 'service_offerings', 'citrix_publications',)
 	autocomplete_fields = (
+		# 2026-12-18: Dynamic search for driftsplattform instead of long select list.
+		'driftsmodell_foreignkey',
 		'systemeier',
 		'programvarer',
 		'systemforvalter',
@@ -1512,6 +1518,15 @@ class DriftsmodellAdmin(SimpleHistoryAdmin):
 	filter_horizontal = ('leverandor', 'underleverandorer', 'avtaler')
 	# 2026-11-25: Person forvalter via Ansvarlig autocomplete (same as System).
 	autocomplete_fields = ('ansvarlig_virksomhet', 'forvalter_kontaktpersoner_referanse', 'leverandor', 'applikasjonsdriftleverandor',)
+
+	def get_search_results(self, request, queryset, search_term):
+		queryset, may_have_duplicates = super().get_search_results(request, queryset, search_term)
+		# 2026-12-18: System driftsplattform picker – active platforms that have a parent only.
+		related = (request.GET.get('model_name') or '').lower()
+		field_name = request.GET.get('field_name') or ''
+		if related == 'system' and field_name == 'driftsmodell_foreignkey':
+			queryset = queryset.filter(avviklet=False, overordnet_plattform__isnull=False)
+		return queryset, may_have_duplicates
 
 	def response_add(self, request, obj, post_url_continue=None):
 		if not any(header in ('_addanother', '_continue', '_popup') for header in request.POST):
