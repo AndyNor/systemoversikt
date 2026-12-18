@@ -15,7 +15,7 @@
 	{# 2026-12-18: Renamed to Vår systemoversikt with Ny-marker; indented sub-links; spacing before Systemprioriteringer. #}
 	{# 2026-12-18: Combined bruk/forvalter/drifter overview first under Systemrelatert. #}
 	{% url 'virksomhet_systemer_oversikt' pk=virksomhet.pk as url_virksomhet_systemer_oversikt %}
-		<a href="{{ url_virksomhet_systemer_oversikt }}" class="btn btn-sm btn-link {% if request.path == url_virksomhet_systemer_oversikt %}fremhev{% endif %}">🆕 Vår systemoversikt</a><br>
+		<a href="{{ url_virksomhet_systemer_oversikt }}" class="btn btn-sm btn-link {% if request.path == url_virksomhet_systemer_oversikt %}fremhev{% endif %}">✨ Vår systemoversikt</a><br>
 	{% url 'all_bruk_for_virksomhet' pk=virksomhet.pk as url_all_bruk_for_virksomhet %}
 		{# 2026-10-15: Also highlight on systembruk detail (bruksdetaljer). #}
 		<a href="{{ url_all_bruk_for_virksomhet }}" class="btn btn-sm btn-link ml-3 {% if request.path == url_all_bruk_for_virksomhet or request.resolver_match.url_name == 'bruksdetaljer' %}fremhev{% endif %}">Vår bruk</a><br>
