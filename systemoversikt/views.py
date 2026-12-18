@@ -11438,6 +11438,7 @@ def virksomhet_systemer_oversikt(request, pk=None):
 	# 2026-12-18: Combined virksomhet systems (bruk + forvalter + drifter) with one row per system and role tags.
 	# 2026-12-18: Dropped lokale vurderinger / SystemBruk hydrate – column removed from the overview.
 	# 2026-12-18: Dropped prioritet; select_related systemforvalter_avdeling for forvalter column.
+	# 2026-12-18: UDE-only import button on this overview.
 	if pk is None:
 		try:
 			brukers_virksomhet = request.user.profile.virksomhet_forkortelse
@@ -11504,11 +11505,65 @@ def virksomhet_systemer_oversikt(request, pk=None):
 		system.rolle_drifter = system.pk in drifter_pks
 		systemer_liste.append(system)
 
+	# 2026-12-18: Excel import only for UDE (prod pk 162); gate by forkortelse.
+	show_ude_import = (
+		(virksomhet.virksomhetsforkortelse or '').upper() == 'UDE'
+		and request.user.has_perm('systemoversikt.change_system')
+	)
+
 	return render(request, 'virksomhet_systemer_oversikt.html', {
 		'request': request,
 		'required_permissions': formater_permissions(required_permissions),
 		'virksomhet': virksomhet,
 		'systemer': systemer_liste,
+		'show_ude_import': show_ude_import,
+	})
+
+
+def virksomhet_systemer_import(request, pk):
+	# 2026-12-18: UDE-only Excel import of system catalogue fields (lokal_unik_nokkel keyed).
+	from systemoversikt.ude_system_import import (
+		MAX_UPLOAD_BYTES,
+		UdeSystemImportError,
+		import_ude_workbook,
+	)
+
+	required_permissions = ['systemoversikt.change_system']
+	if not any(map(request.user.has_perm, required_permissions)):
+		return render_access_denied(request, required_permissions)
+
+	virksomhet = Virksomhet.objects.get(pk=pk)
+	if (virksomhet.virksomhetsforkortelse or '').upper() != 'UDE':
+		messages.error(request, 'Excel-import er foreløpig kun tilgjengelig for UDE.')
+		return redirect('virksomhet_systemer_oversikt', pk=pk)
+
+	report = None
+	if request.method == 'POST':
+		upload = request.FILES.get('systemfil')
+		if not upload:
+			messages.error(request, 'Velg en Excel-fil (.xlsx) å laste opp.')
+		elif not upload.name.lower().endswith(('.xlsx', '.xlsm')):
+			messages.error(request, 'Kun .xlsx/.xlsm-filer støttes.')
+		elif upload.size and upload.size > MAX_UPLOAD_BYTES:
+			messages.error(request, 'Filen er for stor (maks 15 MB).')
+		else:
+			try:
+				report = import_ude_workbook(upload, request.user, virksomhet)
+				messages.success(
+					request,
+					'Import ferdig: %d endret, %d delvis, %d med feil/hoppet over.'
+					% (report.changed_count, report.partial_count, report.error_count),
+				)
+			except UdeSystemImportError as exc:
+				messages.error(request, 'Import feilet: %s' % exc)
+			except Exception as exc:
+				messages.error(request, 'Import feilet: %s' % exc)
+
+	return render(request, 'virksomhet_systemer_import.html', {
+		'request': request,
+		'required_permissions': formater_permissions(required_permissions),
+		'virksomhet': virksomhet,
+		'report': report,
 	})
 
 

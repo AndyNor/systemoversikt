@@ -1,0 +1,106 @@
+{% extends "virksomhet_index.html" %}
+{# 2026-12-18: UDE Excel import of system catalogue fields with post-upload report. #}
+{% load static %}
+
+{% block ekstrameny %}
+	{% include 'virksomhet_detaljer_ekstrameny.html' %}
+{% endblock ekstrameny %}
+
+{% block overskrift %}
+	Importer systemdata for {{ virksomhet.virksomhetsforkortelse }}
+{% endblock overskrift %}
+
+{% block hovedinnhold %}
+
+<p>
+	Last opp et Excel-dokument (.xlsx) med kolonnene
+	<em>Systemid</em>, <em>Systembeskrivelse</em>, <em>Systemeier</em>,
+	<em>Funksjonell systemansvarlig</em>, <em>Teknisk systemansvarlig</em>,
+	<em>Systemleverandør</em>, <em>Driftsoperatør</em>, <em>Kommentar</em> og
+	<em>Egenutvikling</em>.
+</p>
+<p>
+	Kun systemer der {{ virksomhet.virksomhetsforkortelse }} er organisatorisk systemforvalter
+	kan oppdateres. Tomme celler endrer ikke eksisterende verdier. Personer og leverandører
+	legges til (eksisterende verdier fjernes ikke).
+</p>
+<p>
+	{% url 'virksomhet_systemer_oversikt' pk=virksomhet.pk as url_oversikt %}
+	<a href="{{ url_oversikt }}">Tilbake til systemoversikten</a>
+</p>
+
+<form method="post" enctype="multipart/form-data" class="mb-4">
+	{% csrf_token %}
+	<div class="form-group">
+		<label for="systemfil">Excel-fil (.xlsx)</label>
+		<input type="file" name="systemfil" id="systemfil" class="form-control-file" accept=".xlsx,.xlsm" required>
+	</div>
+	<button type="submit" class="btn btn-primary btn-sm">Last opp og importer</button>
+</form>
+
+{% if report %}
+	<h4>Rapport</h4>
+	<p>
+		Endret: {{ report.changed_count }},
+		delvis: {{ report.partial_count }},
+		feil/hoppet over: {{ report.error_count }}.
+		{% if report.created_leverandorer %}
+			Nye leverandører: {{ report.created_leverandorer|join:", " }}.
+		{% endif %}
+	</p>
+	<table class="table table-sm tablesorter">
+		<thead>
+			<tr>
+				<th data-sorter="digit">Rad</th>
+				<th>Systemid</th>
+				<th>System</th>
+				<th>Status</th>
+				<th>Endringer</th>
+				<th>Meldinger</th>
+			</tr>
+		</thead>
+		<tbody>
+		{% for row in report.rows %}
+			<tr>
+				<td>{{ row.row_number }}</td>
+				<td>{{ row.systemid }}</td>
+				<td>
+					{% if row.system %}
+						{% url 'systemdetaljer' pk=row.system.pk as url_system %}
+						<a href="{{ url_system }}">{{ row.system }}</a>
+					{% else %}
+						–
+					{% endif %}
+				</td>
+				<td>{{ row.status }}</td>
+				<td>
+					{% if row.changes %}
+						<ul class="mb-0 pl-3">
+						{% for change in row.changes %}
+							<li>{{ change }}</li>
+						{% endfor %}
+						</ul>
+					{% else %}
+						–
+					{% endif %}
+				</td>
+				<td>
+					{% if row.messages %}
+						<ul class="mb-0 pl-3">
+						{% for msg in row.messages %}
+							<li>{{ msg }}</li>
+						{% endfor %}
+						</ul>
+					{% else %}
+						–
+					{% endif %}
+				</td>
+			</tr>
+		{% empty %}
+			<tr><td colspan="6">Ingen datarader i filen.</td></tr>
+		{% endfor %}
+		</tbody>
+	</table>
+{% endif %}
+
+{% endblock hovedinnhold %}

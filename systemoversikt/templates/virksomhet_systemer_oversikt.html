@@ -3,6 +3,7 @@
 {# 2026-12-18: Ansvarlige as name+(rolle); leverandør tags + legend; drop lokale vurderinger. #}
 {# 2026-12-18: Column for antall virksomheter with active SystemBruk on this instance. #}
 {# 2026-12-18: Drop prioritet; add truncated beskrivelse/kommentar; forvalter-avdeling; egenutviklet tag. #}
+{# 2026-12-18: UDE-only Import-knapp linking to Excel system import. #}
 {% load static %}
 
 {% block ekstrameny %}
@@ -21,6 +22,13 @@
 	</p>
 
 	<p>Viser {{ systemer|length }} systemer.</p>
+
+	{% if show_ude_import %}
+		<p>
+			{% url 'virksomhet_systemer_import' pk=virksomhet.pk as url_ude_import %}
+			<a href="{{ url_ude_import }}" class="btn btn-sm btn-primary">Importer fra Excel</a>
+		</p>
+	{% endif %}
 
 	{# 2026-12-18: Soft pastel tags – shared light green/yellow between forvalter↔appdrift and drifter↔basis. #}
 	<style nonce="{{ request.csp_nonce }}">
