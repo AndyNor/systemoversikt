@@ -862,6 +862,12 @@
 			Alias{% for alias in systemdetaljer.alias_oppdelt %} <span class="badge badge-light">{{ alias }}</span>{% endfor %}
 		</div>
 	{% endif %}
+	{# 2026-12-18: Show optional local catalogue key when set. #}
+	{% if systemdetaljer.lokal_unik_nokkel %}
+		<div class="system-detalj-alias">
+			Lokal unik nøkkel <span class="badge badge-light">{{ systemdetaljer.lokal_unik_nokkel }}</span>
+		</div>
+	{% endif %}
 
 	<div class="system-detalj-kort">
 		<div class="system-detalj-badges">

@@ -6,6 +6,7 @@
 # 2026-12-10: System admin – systemforvalter (personer) stays in Obligatoriske but is not required.
 # 2026-11-26: Driftsmodell.avviklet in admin; System FK dropdown excludes avviklede (keeps current).
 # 2026-11-25: DriftsmodellAdmin – forvalter_kontaktpersoner_referanse (Ansvarlig M2M) in fieldset + autocomplete.
+# 2026-12-18: System admin – lokal_unik_nokkel beside alias; searchable.
 # 2026-11-11: System admin – driftsplattform beside systemnavn; risikovurdering under Grunnleggende.
 # 2026-11-11: System admin – required fields in top fieldset «Obligatoriske opplysninger».
 # 2026-11-11: Remove System.er_arkiv / dato from admin – electronic-archive approval only on GodkjentElektroniskArkiv.
@@ -610,8 +611,8 @@ class SystemAdmin(SimpleHistoryAdmin):
 		return formfield
 
 	actions = [export_as_csv_action("CSV Eksport")]
-	list_display = ('systemnavn', 'alias', 'kvalitetssikret', 'systemeierskapsmodell', 'livslop_status', 'systemeier', 'systemforvalter', 'driftsmodell_foreignkey')
-	search_fields = ('systemnavn', 'alias',)
+	list_display = ('systemnavn', 'alias', 'lokal_unik_nokkel', 'kvalitetssikret', 'systemeierskapsmodell', 'livslop_status', 'systemeier', 'systemforvalter', 'driftsmodell_foreignkey')
+	search_fields = ('systemnavn', 'alias', 'lokal_unik_nokkel',)
 	list_filter = ('autentiseringsteknologi', 'autentiseringsalternativer', 'database_in_use', 'database_supported', 'systemeier', 'systemforvalter', 'sikkerhetsnivaa', 'systemtyper', 'livslop_status', 'driftsmodell_foreignkey', 'systemeierskapsmodell', 'strategisk_egnethet', 'funksjonell_egnethet', 'teknisk_egnethet', 'isolert_drift', 'er_egenutviklet')
 
 	#readonly_fields = ['inv_konklusjon', 'inv_konklusjon_beskrivelse']
@@ -710,7 +711,8 @@ class SystemAdmin(SimpleHistoryAdmin):
 			'description': '',
 			'fields': (
 				# 2026-09-21: Alias beside systemnavn; programvarer on its own row; forvalter personer/e-post regrouped.
-				'alias',
+				# 2026-12-18: lokal_unik_nokkel beside alias – optional key from virksomhet local catalogue.
+				('alias', 'lokal_unik_nokkel'),
 				# 2026-10-30: Systemklassifisering + Grensesnitt directly under systemnavn/alias for quicker initial fill-in.
 				('systemeierskapsmodell', 'systemtyper'),
 				'programvarer',

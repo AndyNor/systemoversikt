@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 # Change log:
+# 2026-12-18: System.lokal_unik_nokkel – optional short key from virksomhet local catalogue (not DB-unique).
 # 2026-11-25: Driftsmodell.forvalter_kontaktpersoner_referanse – M2M to Ansvarlig (person forvalter), same pattern as System.
 # 2026-11-11: Remove System.er_arkiv / dato_godkjent_elektronisk_arkiv – approval lives only on GodkjentElektroniskArkiv.
 # 2026-11-10: IntegrasjonKonfigurasjon – Service Now sources yellow after 2 days, red after 4; menu uses freshness.
@@ -6006,6 +6007,14 @@ class System(models.Model):
 			blank=True,
 			null=True,
 			help_text=u"Alternative navn på systemet for å avhjelpe søk. Kun enkeltord. Du kan skrive inn flere alias, gjerne separert med komma eller på hver sin linje. Disse alias brukes også for å søke opp tilgangsgrupper tilhørende systemet.",
+			)
+	# 2026-12-18: Optional local catalogue key (e.g. UDE); not enforced unique; alphanumeric/text up to 10 chars.
+	lokal_unik_nokkel = models.CharField(
+			verbose_name="Lokal unik nøkkel",
+			max_length=10,
+			blank=True,
+			null=True,
+			help_text=u"Valgfri nøkkel fra virksomhetens lokale systemoversikt. Kan være tall, tekst eller kombinasjon. Feltet er ikke tvunget unikt på tvers av systemer.",
 			)
 	systembeskrivelse = models.TextField(
 			verbose_name="Systembeskrivelse",
