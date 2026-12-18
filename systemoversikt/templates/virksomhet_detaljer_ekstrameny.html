@@ -12,16 +12,18 @@
 
 	<hr><p style="color: grey;">Systemrelatert</p>
 
+	{# 2026-12-18: Renamed to Vår systemoversikt with Ny-marker; indented sub-links; spacing before Systemprioriteringer. #}
 	{# 2026-12-18: Combined bruk/forvalter/drifter overview first under Systemrelatert. #}
 	{% url 'virksomhet_systemer_oversikt' pk=virksomhet.pk as url_virksomhet_systemer_oversikt %}
-		<a href="{{ url_virksomhet_systemer_oversikt }}" class="btn btn-sm btn-link {% if request.path == url_virksomhet_systemer_oversikt %}fremhev{% endif %}">Våre systemer</a><br>
+		<a href="{{ url_virksomhet_systemer_oversikt }}" class="btn btn-sm btn-link {% if request.path == url_virksomhet_systemer_oversikt %}fremhev{% endif %}">🆕 Vår systemoversikt</a><br>
 	{% url 'all_bruk_for_virksomhet' pk=virksomhet.pk as url_all_bruk_for_virksomhet %}
 		{# 2026-10-15: Also highlight on systembruk detail (bruksdetaljer). #}
-		<a href="{{ url_all_bruk_for_virksomhet }}" class="btn btn-sm btn-link {% if request.path == url_all_bruk_for_virksomhet or request.resolver_match.url_name == 'bruksdetaljer' %}fremhev{% endif %}">Vår bruk</a><br>
+		<a href="{{ url_all_bruk_for_virksomhet }}" class="btn btn-sm btn-link ml-3 {% if request.path == url_all_bruk_for_virksomhet or request.resolver_match.url_name == 'bruksdetaljer' %}fremhev{% endif %}">Vår bruk</a><br>
 	{% url 'systemer_virksomhet_ansvarlig_for' pk=virksomhet.pk as url_systemer_virksomhet_ansvarlig_for %}
-		<a href="{{ url_systemer_virksomhet_ansvarlig_for }}" class="btn btn-sm btn-link {% if request.path == url_systemer_virksomhet_ansvarlig_for %}fremhev{% endif %}">Vi forvalter</a><br>
+		<a href="{{ url_systemer_virksomhet_ansvarlig_for }}" class="btn btn-sm btn-link ml-3 {% if request.path == url_systemer_virksomhet_ansvarlig_for %}fremhev{% endif %}">Vi forvalter</a><br>
 	{% url 'driftsmodell_virksomhet' pk=virksomhet.pk as url_detaljer_virksomhet %}
-		<a href="{{ url_detaljer_virksomhet }}" class="btn btn-sm btn-link {% if request.path == url_detaljer_virksomhet %}fremhev{% endif %}">Vi drifter</a><br>
+		<a href="{{ url_detaljer_virksomhet }}" class="btn btn-sm btn-link ml-3 {% if request.path == url_detaljer_virksomhet %}fremhev{% endif %}">Vi drifter</a><br>
+	<div class="mt-2"></div>
 	{% url 'drift_beredskap' pk=virksomhet.pk as url_drift_beredskap %}
 		<a href="{{ url_drift_beredskap }}" class="btn btn-sm btn-link {% if request.path == url_drift_beredskap %}fremhev{% endif %}">Systemprioriteringer</a><br>
 	{% url 'vulnstats_virksomhet' pk=virksomhet.pk as url_vulnstats_virksomhet %}
