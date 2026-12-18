@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 # Change log:
+# 2026-12-18: LeverandorAdmin – show id/opprettet in list; orgnummer before kontaktpersoner.
 # 2026-12-18: System admin – driftsplattform autocomplete; hide ikke_for_systemregistrering (+ avviklet).
 # 2026-12-17: System admin add – intro text; systembruk link + nightly AD usage job.
 # 2026-12-17: System admin add – intro text on what a system is and how to register.
@@ -1057,7 +1058,8 @@ class RapportGruppemedlemskaperAdmin(admin.ModelAdmin):
 @admin.register(Leverandor)
 class LeverandorAdmin(SimpleHistoryAdmin):
 	actions = [export_as_csv_action("CSV Eksport")]
-	list_display = ('leverandor_navn', 'land', 'kontaktpersoner', 'orgnummer')
+	# 2026-12-18: id/opprettet for sorting newest; orgnummer before adresse (kontaktpersoner).
+	list_display = ('id', 'leverandor_navn', 'orgnummer', 'land', 'kontaktpersoner', 'opprettet')
 	list_filter = ('land',)
 	search_fields = ('leverandor_navn', 'orgnummer', 'notater')
 
