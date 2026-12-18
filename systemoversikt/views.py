@@ -3042,50 +3042,105 @@ def tool_systemimport(request):
 				if system_old.systemforvalter == innlogget_som or system_old.systemeier == innlogget_som:
 
 					try:
+						# 2026-12-18: Log successful systemimport changes to Redigeringslogg (before/after).
+						diff_parts = []
+
 						if 'systemnavn' in system_new:
+							old_val = system_old.systemnavn
 							system_old.systemnavn = system_new['systemnavn']
+							part = _systembruk_format_scalar_diff('Systemnavn', old_val, system_old.systemnavn)
+							if part:
+								diff_parts.append(part)
 							import_data_result += f"- oppdaterte systemnavn\n"
 
 						if 'alias' in system_new:
+							old_val = system_old.alias
 							system_old.alias = system_new['alias']
+							part = _systembruk_format_scalar_diff('Alias', old_val, system_old.alias)
+							if part:
+								diff_parts.append(part)
 							import_data_result += f"- oppdaterte alias\n"
 
 						if 'antall_brukere' in system_new:
+							old_val = system_old.antall_brukere
 							system_old.antall_brukere = system_new['antall_brukere']
+							part = _systembruk_format_scalar_diff('Antall brukere', old_val, system_old.antall_brukere)
+							if part:
+								diff_parts.append(part)
 							import_data_result += f"- oppdaterte antall_brukere\n"
 
 						if 'livslop_status' in system_new:
+							old_display = _systembruk_choice_display(LIVSLOEP_VALG, system_old.livslop_status)
 							system_old.livslop_status = system_new['livslop_status']
+							new_display = _systembruk_choice_display(LIVSLOEP_VALG, system_old.livslop_status)
+							part = _systembruk_format_scalar_diff('Livsløpstatus', old_display, new_display)
+							if part:
+								diff_parts.append(part)
 							import_data_result += f"- oppdaterte livslop_status\n"
 
 						if 'url_risikovurdering' in system_new:
+							old_val = system_old.url_risikovurdering
 							system_old.url_risikovurdering = system_new['url_risikovurdering']
+							part = _systembruk_format_scalar_diff('Risikovurdering (URL)', old_val, system_old.url_risikovurdering)
+							if part:
+								diff_parts.append(part)
 							import_data_result += f"- oppdaterte url_risikovurdering\n"
 
 						if 'systembeskrivelse' in system_new:
+							old_val = system_old.systembeskrivelse
 							system_old.systembeskrivelse = system_new['systembeskrivelse']
+							part = _systembruk_format_scalar_diff('Systembeskrivelse', old_val, system_old.systembeskrivelse)
+							if part:
+								diff_parts.append(part)
 							import_data_result += f"- oppdaterte systembeskrivelse\n"
 
 						if 'konfidensialitetsvurdering' in system_new:
+							old_display = _systembruk_choice_display(VURDERINGER_SIKKERHET_VALG, system_old.konfidensialitetsvurdering)
 							system_old.konfidensialitetsvurdering = system_new['konfidensialitetsvurdering']
+							new_display = _systembruk_choice_display(VURDERINGER_SIKKERHET_VALG, system_old.konfidensialitetsvurdering)
+							part = _systembruk_format_scalar_diff('Konfidensialitetsvurdering', old_display, new_display)
+							if part:
+								diff_parts.append(part)
 							import_data_result += f"- oppdaterte konfidensialitetsvurdering\n"
 
 						if 'tilgjengelighetsvurdering' in system_new:
+							old_display = _systembruk_choice_display(VURDERINGER_SIKKERHET_VALG, system_old.tilgjengelighetsvurdering)
 							system_old.tilgjengelighetsvurdering = system_new['tilgjengelighetsvurdering']
+							new_display = _systembruk_choice_display(VURDERINGER_SIKKERHET_VALG, system_old.tilgjengelighetsvurdering)
+							part = _systembruk_format_scalar_diff('Tilgjengelighetsvurdering', old_display, new_display)
+							if part:
+								diff_parts.append(part)
 							import_data_result += f"- oppdaterte tilgjengelighetsvurdering\n"
 
 						if 'driftsmodell_foreignkey' in system_new:
+							old_dm = system_old.driftsmodell_foreignkey
+							old_repr = str(old_dm) if old_dm else ''
 							system_old.driftsmodell_foreignkey.pk = system_new['driftsmodell_foreignkey']
+							new_dm = system_old.driftsmodell_foreignkey
+							new_repr = str(new_dm) if new_dm else ''
+							part = _systembruk_format_scalar_diff('Driftsplattform', old_repr, new_repr)
+							if part:
+								diff_parts.append(part)
 							import_data_result += f"- oppdaterte driftsmodell_foreignkey\n"
 
 						if 'forvaltning_epost' in system_new:
+							old_val = system_old.forvaltning_epost
 							system_old.forvaltning_epost = system_new['forvaltning_epost']
+							part = _systembruk_format_scalar_diff('E-post til forvaltergruppen', old_val, system_old.forvaltning_epost)
+							if part:
+								diff_parts.append(part)
 							import_data_result += f"- oppdaterte forvaltning_epost\n"
 
 						if 'kritisk_kapabilitet' in system_new:
+							old_items = list(system_old.kritisk_kapabilitet.all())
 							system_old.kritisk_kapabilitet.clear()
-							for kapabilitet in system_new['kritisk_kapabilitet']:
+							new_ids = system_new['kritisk_kapabilitet']
+							for kapabilitet in new_ids:
 								system_old.kritisk_kapabilitet.add(kapabilitet)
+							new_items = list(KritiskKapabilitet.objects.filter(pk__in=new_ids))
+							part = format_m2m_diff('Kritisk kapabilitet', old_items, new_items)
+							if part:
+								diff_parts.append(part)
 							import_data_result += f"- oppdaterte kritisk_kapabilitet\n"
 
 						"""
@@ -3097,11 +3152,23 @@ def tool_systemimport(request):
 						"""
 
 						if 'dato_sist_ros' in system_new:
-							system_old.dato_sist_ros = datetime.datetime.strptime(system_new['dato_sist_ros'], '%Y-%m-%d')
+							old_ros = system_old.dato_sist_ros
+							old_ros_s = old_ros.strftime('%Y-%m-%d') if old_ros else ''
+							if system_new['dato_sist_ros']:
+								system_old.dato_sist_ros = datetime.datetime.strptime(system_new['dato_sist_ros'], '%Y-%m-%d')
+							else:
+								system_old.dato_sist_ros = None
+							new_ros = system_old.dato_sist_ros
+							new_ros_s = new_ros.strftime('%Y-%m-%d') if new_ros else ''
+							part = _systembruk_format_scalar_diff('Dato sist ROS', old_ros_s, new_ros_s)
+							if part:
+								diff_parts.append(part)
 							import_data_result += f"- oppdaterte dato_sist_ros\n"
 
 						# 2026-12-18: Import systemeier_kontaktpersoner_referanse same way as forvalter contacts.
 						if 'systemeier_kontaktpersoner_referanse' in system_new:
+							old_items = list(system_old.systemeier_kontaktpersoner_referanse.all())
+							new_items = []
 							system_old.systemeier_kontaktpersoner_referanse.clear()
 							for email in system_new['systemeier_kontaktpersoner_referanse']:
 								try:
@@ -3117,9 +3184,15 @@ def tool_systemimport(request):
 									import_data_result += f"{user} opprettet som ansvarlig.\n"
 
 								system_old.systemeier_kontaktpersoner_referanse.add(ansvarlig)
+								new_items.append(ansvarlig)
+							part = format_m2m_diff('Systemeier (personer)', old_items, new_items)
+							if part:
+								diff_parts.append(part)
 							import_data_result += f"- oppdaterte systemeier_kontaktpersoner_referanse\n"
 
 						if 'systemforvalter_kontaktpersoner_referanse' in system_new:
+							old_items = list(system_old.systemforvalter_kontaktpersoner_referanse.all())
+							new_items = []
 							system_old.systemforvalter_kontaktpersoner_referanse.clear()
 							for email in system_new['systemforvalter_kontaktpersoner_referanse']:
 								try:
@@ -3135,11 +3208,23 @@ def tool_systemimport(request):
 									import_data_result += f"{user} opprettet som ansvarlig.\n"
 
 								system_old.systemforvalter_kontaktpersoner_referanse.add(ansvarlig)
+								new_items.append(ansvarlig)
+							part = format_m2m_diff('Systemforvalter (personer)', old_items, new_items)
+							if part:
+								diff_parts.append(part)
 							import_data_result += f"- oppdaterte systemforvalter_kontaktpersoner_referanse\n"
 
 						system_old.save()
-						import_data_result += f"Ferdig med {system_old}\n"
-						oppdatert += 1
+						if diff_parts:
+							log_object_change(
+								request.user,
+								system_old,
+								'Systemimport: %s' % '; '.join(diff_parts),
+							)
+							oppdatert += 1
+							import_data_result += f"Ferdig med {system_old}\n"
+						else:
+							import_data_result += f"Ingen endringer for {system_old}\n"
 
 					except Exception as e:
 						import_data_result += f"Feilet for {system_old} med: {e}\n"
