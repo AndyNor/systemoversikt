@@ -1,5 +1,6 @@
 {% extends "virksomhet_index.html" %}
 {# 2026-12-18: UDE Excel import of system catalogue fields with post-upload report. #}
+{# 2026-12-18: Failure summary section listing all rows that failed or had problems. #}
 {% load static %}
 
 {% block ekstrameny %}
@@ -22,7 +23,7 @@
 <p>
 	Kun systemer der {{ virksomhet.virksomhetsforkortelse }} er organisatorisk systemforvalter
 	kan oppdateres. Tomme celler endrer ikke eksisterende verdier. Personer og leverandører
-	legges til (eksisterende verdier fjernes ikke).
+	legges til (eksisterende verdier fjernes ikke). Ekstra kolonner i filen ignoreres.
 </p>
 <p>
 	{% url 'virksomhet_systemer_oversikt' pk=virksomhet.pk as url_oversikt %}
@@ -101,6 +102,27 @@
 		{% endfor %}
 		</tbody>
 	</table>
+
+	<h4 class="mt-4">Oppsummering: det som feilet</h4>
+	{% if report.failed_rows %}
+		<p>{{ report.failed_rows|length }} rad{{ report.failed_rows|length|pluralize:"er" }} med feil eller delvise problemer:</p>
+		<ul>
+		{% for row in report.failed_rows %}
+			<li>
+				Rad {{ row.row_number }}
+				(Systemid {{ row.systemid }}{% if row.system %}, {{ row.system }}{% endif %},
+				status: {{ row.status }}):
+				{% if row.messages %}
+					{{ row.messages|join:"; " }}
+				{% else %}
+					ukjent feil
+				{% endif %}
+			</li>
+		{% endfor %}
+		</ul>
+	{% else %}
+		<p>Ingen feil – alle rader ble behandlet uten problemer.</p>
+	{% endif %}
 {% endif %}
 
 {% endblock hovedinnhold %}

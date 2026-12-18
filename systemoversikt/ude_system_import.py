@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 # Change log:
+# 2026-12-18: Expand CSV-style single-cell rows (all columns in A) so Systemid is found.
 # 2026-12-18: Strip HTML tags/entities from Excel cell text before apply/lookup.
 # 2026-12-18: UDE Excel system import – update systems UDE forvalter via lokal_unik_nokkel.
 
@@ -10,6 +11,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from difflib import SequenceMatcher
 from html import unescape
+import csv
+import io
 import re
 
 from django.contrib.auth.models import User
@@ -72,6 +75,21 @@ class ImportReport:
 	def error_count(self) -> int:
 		return sum(1 for r in self.rows if r.status in ('error', 'skipped') and r.messages)
 
+	@property
+	def failed_rows(self) -> list[RowResult]:
+		# 2026-12-18: End summary of rows that failed or had lookup/apply problems.
+		failed = []
+		for row in self.rows:
+			if row.status in ('error', 'partial'):
+				failed.append(row)
+				continue
+			if row.status == 'skipped' and row.messages:
+				# Ignore pure no-op rows («Ingen endringer»).
+				meaningful = [m for m in row.messages if m != 'Ingen endringer']
+				if meaningful:
+					failed.append(row)
+		return failed
+
 
 def _cell_text(value) -> str:
 	if value is None:
@@ -90,9 +108,54 @@ def _cell_text(value) -> str:
 def _normalize_header(raw) -> str:
 	if raw is None:
 		return ''
-	text = str(raw).strip().lower()
+	text = str(raw).strip().strip('"').strip("'").strip()
+	text = text.lower()
 	text = text.replace('ø', 'o').replace('æ', 'ae').replace('å', 'a')
 	return re.sub(r'[^a-z0-9]+', '', text)
+
+
+def _nonempty_cells(row) -> list:
+	if row is None:
+		return []
+	return [c for c in row if c is not None and str(c).strip() != '']
+
+
+def _looks_like_csv_line(text: str) -> bool:
+	# 2026-12-18: Detect catalogue exports pasted/saved with all columns in one cell.
+	if not text or ',' not in text:
+		return False
+	lower = text.lower()
+	return 'systemid' in lower or '"' in text
+
+
+def _parse_csv_line(text: str) -> tuple:
+	reader = csv.reader(io.StringIO(text))
+	try:
+		parsed = next(reader)
+	except StopIteration:
+		return (text,)
+	return tuple(parsed)
+
+
+def _expand_row_cells(row) -> tuple:
+	"""Return row values; split CSV-style content when the sheet has one wide column A."""
+	if row is None:
+		return ()
+	cells = tuple(row)
+	nonempty = _nonempty_cells(cells)
+	if len(nonempty) == 1 and _looks_like_csv_line(str(nonempty[0])):
+		return _parse_csv_line(str(nonempty[0]).strip())
+	# Strip surrounding quotes on each cell (Excel sometimes keeps them).
+	cleaned = []
+	for cell in cells:
+		if cell is None:
+			cleaned.append(None)
+			continue
+		if isinstance(cell, str):
+			cleaned.append(cell.strip().strip('"').strip("'"))
+		else:
+			cleaned.append(cell)
+	return tuple(cleaned)
 
 
 def _header_map(header_row) -> dict[str, int]:
@@ -105,6 +168,15 @@ def _header_map(header_row) -> dict[str, int]:
 		if logical and logical not in mapping:
 			mapping[logical] = idx
 	return mapping
+
+
+def _header_labels_for_error(header_row) -> str:
+	labels = []
+	for cell in header_row:
+		text = _cell_text(cell) if cell is not None else ''
+		if text:
+			labels.append(text)
+	return ', '.join(labels) if labels else '(ingen)'
 
 
 def _normalize_name(value: str) -> str:
@@ -267,19 +339,31 @@ def import_ude_workbook(upload, user, ude: Virksomhet) -> ImportReport:
 	except Exception as exc:
 		raise UdeSystemImportError('Kunne ikke lese Excel-filen: %s' % exc) from exc
 
-	ws = wb.active
-	rows_iter = ws.iter_rows(values_only=True)
-	try:
-		header_row = next(rows_iter)
-	except StopIteration:
-		raise UdeSystemImportError('Filen er tom.')
+	# 2026-12-18: Prefer sheet whose first row has Systemid; allow extra columns / CSV-in-A.
+	header_row = None
+	headers = None
+	rows_iter = None
+	last_labels = '(ingen)'
+	for sheet_name in wb.sheetnames:
+		ws = wb[sheet_name]
+		candidate_iter = ws.iter_rows(values_only=True)
+		try:
+			raw_header = next(candidate_iter)
+		except StopIteration:
+			continue
+		expanded = _expand_row_cells(raw_header)
+		mapped = _header_map(expanded)
+		last_labels = _header_labels_for_error(expanded)
+		if 'systemid' in mapped:
+			header_row = expanded
+			headers = mapped
+			rows_iter = candidate_iter
+			break
 
-	headers = _header_map(header_row)
-	missing = [h for h in REQUIRED_HEADERS if h not in headers]
-	if missing:
+	if headers is None or rows_iter is None:
 		raise UdeSystemImportError(
-			'Mangler obligatorisk kolonne: Systemid. Fant: %s'
-			% ', '.join(str(c) for c in header_row if c)
+			'Mangler obligatorisk kolonne: Systemid. Fant kolonner: %s'
+			% last_labels
 		)
 
 	ude_candidates = _build_person_candidates(ude)
@@ -287,8 +371,9 @@ def import_ude_workbook(upload, user, ude: Virksomhet) -> ImportReport:
 
 	report = ImportReport()
 
-	for excel_row_number, row in enumerate(rows_iter, start=2):
-		if row is None or all(c is None or str(c).strip() == '' for c in row):
+	for excel_row_number, raw_row in enumerate(rows_iter, start=2):
+		row = _expand_row_cells(raw_row)
+		if not row or all(c is None or str(c).strip() == '' for c in row):
 			continue
 
 		systemid = _row_value(row, headers, 'systemid')
