@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 # Change log:
+# 2026-12-18: Speed up person matching – avoid SequenceMatcher against all users (Gunicorn timeout).
 # 2026-12-18: Expand CSV-style single-cell rows (all columns in A) so Systemid is found.
 # 2026-12-18: Strip HTML tags/entities from Excel cell text before apply/lookup.
 # 2026-12-18: UDE Excel system import – update systems UDE forvalter via lokal_unik_nokkel.
@@ -25,6 +26,8 @@ from systemoversikt.object_change_log import format_m2m_diff, log_object_change
 
 MAX_UPLOAD_BYTES = 15 * 1024 * 1024
 FUZZY_NAME_THRESHOLD = 0.86
+# 2026-12-18: Max length delta for last-name typo bucket (keeps fuzzy pool small).
+_FUZZY_LAST_LEN_SLACK = 2
 
 # Normalized header key → logical column id
 _HEADER_ALIASES = {
@@ -226,18 +229,58 @@ def _scalar_diff(label: str, old, new) -> str:
 	return '%s: «%s» → «%s»' % (label, old_s, new_s)
 
 
-def _build_person_candidates(virksomhet: Virksomhet | None = None) -> list[tuple[User, str, list[str]]]:
+@dataclass
+class PersonCandidateIndex:
+	"""Indexed active users for fast exact + bounded fuzzy name matching."""
+
+	# 2026-12-18: Indexes avoid O(users × names) SequenceMatcher during UDE import.
+	by_full: dict[str, list[User]] = field(default_factory=dict)
+	by_token: dict[str, list[tuple[User, str, list[str]]]] = field(default_factory=dict)
+	by_initials: dict[tuple[str, str], list[tuple[User, str, list[str]]]] = field(default_factory=dict)
+
+
+def _build_person_candidates(virksomhet: Virksomhet | None = None) -> PersonCandidateIndex:
 	# Match against active users; Ansvarlig is created on successful match if missing.
 	qs = User.objects.filter(is_active=True).select_related('profile')
 	if virksomhet is not None:
 		qs = qs.filter(profile__virksomhet=virksomhet)
-	candidates = []
+	index = PersonCandidateIndex()
 	for user in qs:
 		full = _normalize_name(_person_full_name(user))
 		if not full:
 			continue
-		candidates.append((user, full, _name_tokens(full)))
-	return candidates
+		toks = _name_tokens(full)
+		entry = (user, full, toks)
+		index.by_full.setdefault(full, []).append(user)
+		for tok in set(toks):
+			index.by_token.setdefault(tok, []).append(entry)
+		if toks:
+			initials = (toks[0][0], toks[-1][0])
+			index.by_initials.setdefault(initials, []).append(entry)
+	return index
+
+
+def _fuzzy_candidate_pool(
+	q_tokens: list[str],
+	index: PersonCandidateIndex,
+) -> list[tuple[User, str, list[str]]]:
+	"""Small subset of users worth running heuristics / SequenceMatcher against."""
+	pool: dict[int, tuple[User, str, list[str]]] = {}
+	for tok in q_tokens:
+		for entry in index.by_token.get(tok, ()):
+			pool[entry[0].pk] = entry
+	# Typo rescue when no shared exact token (e.g. Nordmann ↔ Nordman).
+	if q_tokens:
+		initials = (q_tokens[0][0], q_tokens[-1][0])
+		q_last = q_tokens[-1]
+		for entry in index.by_initials.get(initials, ()):
+			toks = entry[2]
+			if not toks:
+				continue
+			if abs(len(toks[-1]) - len(q_last)) > _FUZZY_LAST_LEN_SLACK:
+				continue
+			pool[entry[0].pk] = entry
+	return list(pool.values())
 
 
 def _ansvarlig_for_user(user: User) -> Ansvarlig:
@@ -247,7 +290,7 @@ def _ansvarlig_for_user(user: User) -> Ansvarlig:
 
 def match_person_by_name(
 	query_name: str,
-	candidates: list[tuple[User, str, list[str]]],
+	candidates: PersonCandidateIndex,
 ) -> tuple[Ansvarlig | None, str | None]:
 	"""Return (ansvarlig, warning_note) or (None, error_message)."""
 	q_norm = _normalize_name(query_name)
@@ -255,41 +298,43 @@ def match_person_by_name(
 	if not q_tokens:
 		return None, 'tomt personnavn'
 
-	exact: list[User] = []
-	scored: list[tuple[float, User]] = []
-
-	for user, full, toks in candidates:
-		if full == q_norm:
-			exact.append(user)
-			continue
-
-		score = 0.0
-		if len(q_tokens) >= 2 and len(toks) >= 2 and q_tokens[0] == toks[0] and q_tokens[-1] == toks[-1]:
-			score = max(score, 0.97)
-		elif q_tokens and set(q_tokens).issubset(set(toks)):
-			score = max(score, 0.94)
-		elif toks and set(toks).issubset(set(q_tokens)) and len(toks) >= 2:
-			score = max(score, 0.92)
-
-		ratio = SequenceMatcher(None, q_norm, full).ratio()
-		if len(q_tokens) >= 2 and len(toks) >= 2:
-			fl_q = '%s %s' % (q_tokens[0], q_tokens[-1])
-			fl_p = '%s %s' % (toks[0], toks[-1])
-			ratio = max(ratio, SequenceMatcher(None, fl_q, fl_p).ratio())
-		if ratio >= FUZZY_NAME_THRESHOLD:
-			score = max(score, ratio)
-
-		if score >= FUZZY_NAME_THRESHOLD:
-			scored.append((score, user))
-
 	def _label(u: User) -> str:
 		return _person_full_name(u) or u.username
 
+	exact = list(candidates.by_full.get(q_norm, ()))
 	if len(exact) == 1:
 		return _ansvarlig_for_user(exact[0]), None
 	if len(exact) > 1:
 		labels = ', '.join(_label(u) for u in exact[:5])
 		return None, 'tvetydig treff for «%s»: %s' % (query_name, labels)
+
+	scored: list[tuple[float, User]] = []
+	q_token_set = set(q_tokens)
+	fl_q = '%s %s' % (q_tokens[0], q_tokens[-1]) if len(q_tokens) >= 2 else q_norm
+
+	for user, full, toks in _fuzzy_candidate_pool(q_tokens, candidates):
+		score = 0.0
+		tok_set = set(toks)
+		if len(q_tokens) >= 2 and len(toks) >= 2 and q_tokens[0] == toks[0] and q_tokens[-1] == toks[-1]:
+			score = max(score, 0.97)
+		elif q_tokens and q_token_set.issubset(tok_set):
+			score = max(score, 0.94)
+		elif toks and tok_set.issubset(q_token_set) and len(toks) >= 2:
+			score = max(score, 0.92)
+
+		# 2026-12-18: Prefer cheap first+last ratio; full-name only if still below threshold.
+		if score < FUZZY_NAME_THRESHOLD:
+			ratio = 0.0
+			if len(q_tokens) >= 2 and len(toks) >= 2:
+				fl_p = '%s %s' % (toks[0], toks[-1])
+				ratio = SequenceMatcher(None, fl_q, fl_p).ratio()
+			if ratio < FUZZY_NAME_THRESHOLD:
+				ratio = max(ratio, SequenceMatcher(None, q_norm, full).ratio())
+			if ratio >= FUZZY_NAME_THRESHOLD:
+				score = max(score, ratio)
+
+		if score >= FUZZY_NAME_THRESHOLD:
+			scored.append((score, user))
 
 	if not scored:
 		return None, 'fant ikke person «%s»' % query_name
@@ -368,6 +413,14 @@ def import_ude_workbook(upload, user, ude: Virksomhet) -> ImportReport:
 
 	ude_candidates = _build_person_candidates(ude)
 	all_candidates = _build_person_candidates(None)
+	# 2026-12-18: Same person names repeat across rows – cache match results per index.
+	match_cache: dict[tuple[int, str], tuple[Ansvarlig | None, str | None]] = {}
+
+	def _cached_match(name: str, index: PersonCandidateIndex):
+		key = (id(index), _normalize_name(name))
+		if key not in match_cache:
+			match_cache[key] = match_person_by_name(name, index)
+		return match_cache[key]
 
 	report = ImportReport()
 
@@ -470,7 +523,7 @@ def import_ude_workbook(upload, user, ude: Virksomhet) -> ImportReport:
 				if eier_raw:
 					old_items = list(system.systemeier_kontaktpersoner_referanse.all())
 					for name in _split_multi(eier_raw):
-						ansvarlig, note = match_person_by_name(name, all_candidates)
+						ansvarlig, note = _cached_match(name, all_candidates)
 						if ansvarlig is None:
 							field_warnings.append('Systemeier: %s' % note)
 							had_field_error = True
@@ -497,7 +550,7 @@ def import_ude_workbook(upload, user, ude: Virksomhet) -> ImportReport:
 				if forvalter_names:
 					old_items = list(system.systemforvalter_kontaktpersoner_referanse.all())
 					for name, label in forvalter_names:
-						ansvarlig, note = match_person_by_name(name, ude_candidates)
+						ansvarlig, note = _cached_match(name, ude_candidates)
 						if ansvarlig is None:
 							field_warnings.append('%s: %s' % (label, note))
 							had_field_error = True
