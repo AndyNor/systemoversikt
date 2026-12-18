@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 # Change log:
+# 2026-12-18: Phase out organisatorisk systemeier (TEK 2026); eier persons = eier in forvalter org; forvalter labels without system-prefix.
 # 2026-12-18: Driftsmodell.ikke_for_systemregistrering – hide platform from System registration pickers.
 # 2026-12-18: System.lokal_unik_nokkel – optional short key from virksomhet local catalogue (not DB-unique).
 # 2026-11-25: Driftsmodell.forvalter_kontaktpersoner_referanse – M2M to Ansvarlig (person forvalter), same pattern as System.
@@ -6030,6 +6031,7 @@ class System(models.Model):
 			null=True,
 			help_text=u"Tekstlig beskrivelse av hva systemet gjør/brukes til",
 			)
+	# 2026-12-18: TEK-reglementet 2026 phases out the systemeier concept. Organisational FK kept in DB but hidden in admin/UI.
 	systemeier = models.ForeignKey(
 			to=Virksomhet,
 			related_name='systemer_eier',
@@ -6037,28 +6039,28 @@ class System(models.Model):
 			verbose_name="Organisatorisk systemeier",
 			blank=True,
 			null=True,
-			help_text=u"For fellessystemer er dette normalt FIN. For sektorsystemer tilhører de nærmeste byrådsavdeling. For virksomhetssystemer typisk en konkret virksomhet.",
+			help_text=u"Utfases (TEK-reglementet 2026). Feltet er skjult i admin og visninger; data beholdes i databasen.",
 			)
 	systemeier_kontaktpersoner_referanse = models.ManyToManyField(
 			to=Ansvarlig,
 			related_name='system_eier_for',
-			verbose_name="Systemeier (personer)",
+			verbose_name="Eier (personer)",
 			blank=True,
-			help_text=u"Person(er) med operativt systemeierskap. Legg til hovedforvalter. Dersom dere er et forvaltningsteam, kan du angi resten av teamet under \"Godkjente Kompass-bestillere\". Hvis du ikke finner personen du leter etter, kan du legge til med +-tegnet.",
+			help_text=u"Eier i organisasjonen som forvalter. Person(er) med operativt eierskap. Dersom dere er et forvaltningsteam, kan du angi resten av teamet under \"Godkjente Kompass-bestillere\". Hvis du ikke finner personen du leter etter, kan du legge til med +-tegnet.",
 			)
 	systemforvalter = models.ForeignKey(
 			to=Virksomhet,
 			related_name='systemer_systemforvalter',
 			on_delete=models.PROTECT,
-			verbose_name="Organisatorisk systemforvalter",
+			verbose_name="Organisatorisk forvalter",
 			blank=False,
 			null=False,
-			help_text=u"Virksomheten som har ansvar for forvaltning av systemet (teknologikomponenten). Normalt er dette en etat underlagt byrådsavdelingen som har systemeierskapet",
+			help_text=u"Virksomheten som har ansvar for forvaltning av systemet (teknologikomponenten).",
 			)
 	systemforvalter_kontaktpersoner_referanse = models.ManyToManyField(
 			to=Ansvarlig,
 			related_name='system_forvalter_for',
-			verbose_name="Systemforvalter (personer)",
+			verbose_name="Forvalter (personer)",
 			blank=True,
 			# 2026-09-21: Mention monthly reminder so admins know listed people get epost_generisk_varsling (UTSENDINGSDAG=10).
 			help_text=u"Person(er) med operativt forvalteransvar. Alle som er listet her får en e-postpåminnelse den 10. i hver måned. Hvis du ikke finner personen du leter etter, kan du legge til med det grønne +-tegnet.",
@@ -6066,7 +6068,7 @@ class System(models.Model):
 	systemforvalter_avdeling_referanse = models.ForeignKey(
 			to='HRorg',
 			related_name='system_systemforvalter_avdeling_referanse',
-			verbose_name="Systemforvalter (avdeling)",
+			verbose_name="Forvalter (avdeling)",
 			blank=True,
 			null=True,
 			on_delete=models.SET_NULL,

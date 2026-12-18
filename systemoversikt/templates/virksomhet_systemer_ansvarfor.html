@@ -1,4 +1,5 @@
 {% extends "virksomhet_index.html" %}
+{# 2026-12-18: Hide org systemeier; show Eier persons only (TEK 2026 phase-out). #}
 {# 2026-09-21: Prioritet column – same calculated recovery score as /virksomhet/drift/prioriteringer/. #}
 {% load static %}
 {% load templatetags %}
@@ -15,7 +16,7 @@
 
 {% block hovedinnhold %}
 
-	<p>Systemer {{ virksomhet }} er systemeier eller systemforvalter for. Her vises basisinformasjon på tabellform samlet slik at IKT-hovedkontakt får komplett oversikt. Kolonnen <em>Prioritet</em> viser samme beregning som på siden for systemgjenoppretting: <strong>lavest poengsum betyr høyest prioritet</strong>.</p>
+	<p>Systemer {{ virksomhet }} er eier eller forvalter for. Her vises basisinformasjon på tabellform samlet slik at IKT-hovedkontakt får komplett oversikt. Kolonnen <em>Prioritet</em> viser samme beregning som på siden for systemgjenoppretting: <strong>lavest poengsum betyr høyest prioritet</strong>.</p>
 
 		{% url 'virksomhet_forvalter_isk' pk=virksomhet.pk as url_virksomhet_forvalter_isk %}
 		<a href="{{ url_virksomhet_forvalter_isk }}" class="btn btn-sm btn-link {% if url_virksomhet_forvalter_isk in request.path %}fremhev{% endif %}">Se detaljerte sikkerhetsvurderinger samlet</a><br>
@@ -109,14 +110,12 @@
 		</td>
 
 		<td>
-			Systemeier:
-			{% url "virksomhet" system.systemeier.pk as url_systemeier %}
-			<b><a href="{{ url_systemeier }}">{{ system.systemeier.virksomhetsforkortelse|default:"-" }}</a></b><br>
-			{# 2026-12-10: Non-ordinary org virksomhet → "ikke relevant" for missing persons. #}
-			{% include "ansvarlig_include_vis.html" with ansvarlige=system.systemeier_kontaktpersoner_referanse.all org_virksomhet=system.systemeier forvalter_virksomhet=system.systemforvalter %}
+			Eier:<br>
+			{# 2026-12-18: Eier persons in forvalter org; non-ordinary forvalter → "ikke relevant". #}
+			{% include "ansvarlig_include_vis.html" with ansvarlige=system.systemeier_kontaktpersoner_referanse.all forvalter_virksomhet=system.systemforvalter %}
 
 			<br>
-			Systemforvalter:
+			Forvalter:
 			{% url "virksomhet" system.systemforvalter.pk as url_systemforvalter %}
 			<b><a href="{{ url_systemforvalter }}">{{ system.systemforvalter.virksomhetsforkortelse|default:"-" }}</a> {% if system.systemforvalter_avdeling_referanse%} <br>{{ system.systemforvalter_avdeling_referanse }} {% endif %}</b><br>
 			{% include "ansvarlig_include_vis.html" with ansvarlige=system.systemforvalter_kontaktpersoner_referanse.all org_virksomhet=system.systemforvalter %}

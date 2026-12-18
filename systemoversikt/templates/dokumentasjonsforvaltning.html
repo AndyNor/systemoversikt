@@ -99,7 +99,7 @@ table.dokforv-tabell th {
 		<div class="dokforv-begrep">
 			<dt>System</dt>
 			<dd>
-				Selve IKT-løsningen, slik den er registrert én gang for kommunen. Systemeier og systemforvalter beskriver hva systemet er ment å dekke, teknisk oppsett, leverandør og felles føringer. Datoene <em>Dato systemet ble tatt i bruk</em> og <em>Dato systemet skal fases ut eller ble faset ut</em> gjelder løsningen i kommunen — ikke den enkelte virksomhetens innholdsperiode.
+				Selve IKT-løsningen, slik den er registrert én gang for kommunen. Eier og forvalter beskriver hva systemet er ment å dekke, teknisk oppsett, leverandør og felles føringer. Datoene <em>Dato systemet ble tatt i bruk</em> og <em>Dato systemet skal fases ut eller ble faset ut</em> gjelder løsningen i kommunen — ikke den enkelte virksomhetens innholdsperiode.
 			</dd>
 		</div>
 		<div class="dokforv-begrep">
@@ -111,7 +111,7 @@ table.dokforv-tabell th {
 		<div class="dokforv-begrep">
 			<dt>Tjenesteområde</dt>
 			<dd>
-				I Kartoteket er en tjeneste et <em>overbygg</em> over systemer: den har navn og beskrivelse, og den peker på systemene tjenesten består av (kalt systemkomponenter). Det finnes ikke et prosessledd imellom. Tjenesteeier og tjenesteforvalter vises på tjenestesiden, men de er hentet fra systemene under — systemeier og systemforvalter der. De lagres ikke som egne opplysninger på tjenesten. Informasjonskategoriene som vises på tjenesten er alle OKA-kodene som er satt på disse systemene, samlet uten gjentakelser. Tillegg og unntak en virksomhet har gjort på sin systembruk, vises ikke på tjenesten.
+				I Kartoteket er en tjeneste et <em>overbygg</em> over systemer: den har navn og beskrivelse, og den peker på systemene tjenesten består av (kalt systemkomponenter). Det finnes ikke et prosessledd imellom. Tjenesteeier og tjenesteforvalter vises på tjenestesiden, men de er hentet fra systemene under — eier og forvalter der. De lagres ikke som egne opplysninger på tjenesten. Informasjonskategoriene som vises på tjenesten er alle OKA-kodene som er satt på disse systemene, samlet uten gjentakelser. Tillegg og unntak en virksomhet har gjort på sin systembruk, vises ikke på tjenesten.
 			</dd>
 		</div>
 		<div class="dokforv-begrep">
@@ -152,11 +152,11 @@ table.dokforv-tabell th {
 		Arbeidsarket hadde Byarkivets forståelse av rollene. Kartoteket har knyttet eksisterende opplysninger til den forståelsen:
 	</p>
 	<ul>
-		<li><strong>Systemeier</strong> (på systemet) — ansvar for funksjonsområdet løsningen er ment å dekke, og for felles føringer. Begrepet er på vei ut i nytt IKT-reglement, men opplysningen finnes og brukes fortsatt.</li>
-		<li><strong>Systemforvalter</strong> (på systemet) — teknisk informasjon om løsningen, inkludert godkjenning som elektronisk arkiv, produksjonsformater og OKA-kodene som gjelder systemet.</li>
+		<li><strong>Eier (personer)</strong> (på systemet) — eier i organisasjonen som forvalter. Organisatorisk systemeier er utfaset i TEK-reglementet 2026 og skjules i Kartoteket; personfeltet videreføres.</li>
+		<li><strong>Forvalter</strong> (på systemet) — virksomhet og personer med ansvar for forvaltning, inkludert godkjenning som elektronisk arkiv, produksjonsformater og OKA-kodene som gjelder systemet.</li>
 		<li><strong>Lokal informasjonseier</strong> (på systembruk) — de som legger informasjon inn i systemet og er ansvarlig for innholdet lokalt. Skal fylle inn hva systemet er blitt brukt til, og i hvilken periode.</li>
 		<li><strong>Lokal forvalter</strong> (på systembruk) — lokal kontakt for virksomhetens bruk.</li>
-		<li><strong>Tjenesteeier</strong> (på tjenesteområdet) — vises som virksomhet og personer, men er hentet fra systemeier på systemene tjenesten består av. Det er ikke en egen registrering på tjenesten.</li>
+		<li><strong>Tjenesteeier</strong> (på tjenesteområdet) — vises som virksomhet og personer, men er hentet fra eier/forvalter på systemene tjenesten består av. Det er ikke en egen registrering på tjenesten.</li>
 	</ul>
 	<p class="text-muted mb-0">
 		Prosesseier finnes ikke. I Kartoteket går det fra tjenesteområde rett til systemene. Målbildet i Yggdrasil, der tjeneste peker på prosess som igjen peker på system, er et annet oppsett — med et prosessledd Kartoteket ikke har.
@@ -206,7 +206,7 @@ table.dokforv-tabell th {
 
 	<h6>Periode og innhold per virksomhet</h6>
 	<p>
-		På systembruk finnes nå <em>Tatt i bruk</em> og <em>Avsluttet</em>. Det er virksomhetens innholdsperiode — ikke det samme som når løsningen ble tatt i bruk i kommunen eller når den skal fases ut. Det som tidligere het kommentar, vises som <em>Innhold</em>: hva virksomheten faktisk har brukt systemet til, utover det systemeier har beskrevet. Opplysningene vises på bruksdetaljer og i virksomhetens arkivoversikt.
+		På systembruk finnes nå <em>Tatt i bruk</em> og <em>Avsluttet</em>. Det er virksomhetens innholdsperiode — ikke det samme som når løsningen ble tatt i bruk i kommunen eller når den skal fases ut. Det som tidligere het kommentar, vises som <em>Innhold</em>: hva virksomheten faktisk har brukt systemet til, utover det eier har beskrevet. Opplysningene vises på bruksdetaljer og i virksomhetens arkivoversikt.
 	</p>
 
 	{# 2026-11-11: Approval is GodkjentElektroniskArkiv only (legacy System.er_arkiv removed). #}
@@ -284,9 +284,9 @@ table.dokforv-tabell th {
 				<td>Arket ønsket EQS-nummer eller saksnummer fremfor lenke til et område som kan flyttes. Det er ikke eget saksnummerfelt.</td>
 			</tr>
 			<tr>
-				<td>Systemeier, systemforvalter, leverandør</td>
+				<td>Eier, forvalter, leverandør</td>
 				<td>På systemet, som før</td>
-				<td>Informasjonseier er den lokale personen på systembruk, ikke en ny rolle ved siden av systemeier.</td>
+				<td>Informasjonseier er den lokale personen på systembruk, ikke en ny rolle ved siden av eier på systemet.</td>
 			</tr>
 			<tr>
 				<td>Utveksling av data med andre systemer</td>
@@ -360,7 +360,7 @@ table.dokforv-tabell th {
 
 	<h6>Roller og målbilde som ligger utenfor Kartoteket</h6>
 	<ul>
-		<li>Prosesseier. Tjenesteeier vises allerede, men bare som sammendrag av systemeier på systemene under tjenesteområdet.</li>
+		<li>Prosesseier. Tjenesteeier vises allerede, men bare som sammendrag av eier på systemene under tjenesteområdet.</li>
 		<li>Et prosessledd mellom tjeneste og system, slik Yggdrasil skisserer (tjeneste, så prosess, så system). I Kartoteket peker tjenesteområdet rett på systemene.</li>
 	</ul>
 </div>

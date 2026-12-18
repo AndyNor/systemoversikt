@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 # Change log:
+# 2026-12-18: Hide organisatorisk systemeier; show Eier (personer) near forvalter; update forvalter labels (TEK 2026).
 # 2026-12-18: LeverandorAdmin – show id/opprettet in list; orgnummer before kontaktpersoner.
 # 2026-12-18: System admin – driftsplattform autocomplete; hide ikke_for_systemregistrering (+ avviklet).
 # 2026-12-17: System admin add – intro text; systembruk link + nightly AD usage job.
@@ -615,9 +616,10 @@ class SystemAdmin(SimpleHistoryAdmin):
 		return formfield
 
 	actions = [export_as_csv_action("CSV Eksport")]
-	list_display = ('systemnavn', 'alias', 'lokal_unik_nokkel', 'kvalitetssikret', 'systemeierskapsmodell', 'livslop_status', 'systemeier', 'systemforvalter', 'driftsmodell_foreignkey')
+	# 2026-12-18: Drop systemeier from list/filter – organisational owner phased out (TEK 2026).
+	list_display = ('systemnavn', 'alias', 'lokal_unik_nokkel', 'kvalitetssikret', 'systemeierskapsmodell', 'livslop_status', 'systemforvalter', 'driftsmodell_foreignkey')
 	search_fields = ('systemnavn', 'alias', 'lokal_unik_nokkel',)
-	list_filter = ('autentiseringsteknologi', 'autentiseringsalternativer', 'database_in_use', 'database_supported', 'systemeier', 'systemforvalter', 'sikkerhetsnivaa', 'systemtyper', 'livslop_status', 'driftsmodell_foreignkey', 'systemeierskapsmodell', 'strategisk_egnethet', 'funksjonell_egnethet', 'teknisk_egnethet', 'isolert_drift', 'er_egenutviklet')
+	list_filter = ('autentiseringsteknologi', 'autentiseringsalternativer', 'database_in_use', 'database_supported', 'systemforvalter', 'sikkerhetsnivaa', 'systemtyper', 'livslop_status', 'driftsmodell_foreignkey', 'systemeierskapsmodell', 'strategisk_egnethet', 'funksjonell_egnethet', 'teknisk_egnethet', 'isolert_drift', 'er_egenutviklet')
 
 	#readonly_fields = ['inv_konklusjon', 'inv_konklusjon_beskrivelse']
 
@@ -654,8 +656,8 @@ class SystemAdmin(SimpleHistoryAdmin):
 	filter_horizontal = ('systemkategorier', 'informasjonsklassifisering', 'kritisk_kapabilitet', 'LOSref', 'service_offerings', 'citrix_publications',)
 	autocomplete_fields = (
 		# 2026-12-18: Dynamic search for driftsplattform instead of long select list.
+		# 2026-12-18: Drop systemeier autocomplete – field hidden from fieldsets.
 		'driftsmodell_foreignkey',
-		'systemeier',
 		'programvarer',
 		'systemforvalter',
 		#'LOSref',
@@ -694,7 +696,7 @@ class SystemAdmin(SimpleHistoryAdmin):
 	<ul>
 		<li><strong>Systemnavn</strong> – bruk gjenkjennelig navn; tidligere navn under alias</li>
 		<li><strong>Driftsplattform</strong> – for generiske nettjenester: <em>generisk SaaS</em></li>
-		<li><strong>Organisatorisk systemforvalter</strong> – den virksomheten som bør eie/fullføre registreringen. Er forvaltningen utenfor kommunen: <em>utenfor kommunen (EKSTERN)</em>. Er du usikker på hvem som forvalter: sett den du mener er mest sannsynlig; forvalter kan rette og fullføre detaljene senere</li>
+		<li><strong>Organisatorisk forvalter</strong> – den virksomheten som bør eie/fullføre registreringen. Er forvaltningen utenfor kommunen: <em>utenfor kommunen (EKSTERN)</em>. Er du usikker på hvem som forvalter: sett den du mener er mest sannsynlig; forvalter kan rette og fullføre detaljene senere</li>
 		<li><strong>Livsløpsstatus</strong> – om systemet er under innføring, i normal drift, eller på vei til å bli utfaset</li>
 	</ul>
 	<p><strong>Etter lagring</strong><br>
@@ -723,6 +725,8 @@ class SystemAdmin(SimpleHistoryAdmin):
 				('systemeierskapsmodell', 'systemtyper'),
 				'programvarer',
 				('systemforvalter_avdeling_referanse', 'forvaltning_epost'),
+				# 2026-12-18: Eier persons near forvalter; organisatorisk systemeier hidden (TEK 2026).
+				'systemeier_kontaktpersoner_referanse',
 				'godkjente_bestillere',
 				'systembeskrivelse',
 				'er_egenutviklet',
@@ -733,7 +737,6 @@ class SystemAdmin(SimpleHistoryAdmin):
 				'service_offerings',
 				# 2026-09-21: URL alone; dates/citrix/EA moved.
 				'systemurl',
-				('systemeier', 'systemeier_kontaktpersoner_referanse'),
 				'risikovurdering_behovsvurdering',
 			),
 		}),

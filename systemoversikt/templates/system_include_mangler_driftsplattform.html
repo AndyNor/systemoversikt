@@ -8,8 +8,7 @@
 	{% endif %}
 	<th>Systemnavn</th>
 	<th>Brukes av</th>
-	<th>Systemeier</th>
-	<th>Systemforvalter</th>
+	<th>Forvalter</th>
 </tr>
 </thead>
 <tbody>
@@ -37,11 +36,7 @@
 		{% endif %}
 	</td>
 
-	<td>
-		{% url "virksomhet" item.systemeier.pk as url_systemeier %}
-		<b><a href="{{ url_systemeier }}">{{ item.systemeier.virksomhetsforkortelse|default:"?" }}</a></b>
-	</td>
-
+	{# 2026-12-18: Drop org systemeier; show forvalter only (TEK 2026). #}
 	<td>
 		{% url "virksomhet" item.systemforvalter.pk as url_systemforvalter %}
 		<b><a href="{{ url_systemforvalter }}">{{ item.systemforvalter.virksomhetsforkortelse|default:"?" }}</a></b>

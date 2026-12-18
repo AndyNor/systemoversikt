@@ -1,5 +1,6 @@
 {% load humanize %}
 {% load static %}
+{# 2026-12-18: Drop Eier org column – organisatorisk systemeier phased out (TEK 2026); keep Eier persons. #}
 
 <table class="tablesorter">
 	<thead>
@@ -11,8 +12,7 @@
 		<th>Sist oppdatert</th>
 		<th>Sist oppdatert av</th>
 		<th>Grensesnitt</th>
-		<th>Eier org</th>
-		<th>Eier navn</th>
+		<th>Eier</th>
 		<th>Forvalter org</th>
 		<th>Forvalter navn</th>
 		<th>Kategori</th>
@@ -56,13 +56,6 @@
 				{% for type in system.systemtyper.all %}
 					{{ type }}<br>
 				{% endfor %}
-			</td>
-			<td>
-				{% if system.systemeier %}
-				<span style="color: green; font-size: 18px;">✓</span> Ja
-				{% else %}
-				<span style="color: red; font-size: 18px;">⨉</span> Nei
-				{% endif %}
 			</td>
 			<td>
 				{% if system.systemeier_kontaktpersoner_referanse.all %}

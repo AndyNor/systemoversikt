@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 # Change log:
+# 2026-12-18: Log label for eier persons → «Eier (personer)» (TEK 2026; Excel column key unchanged).
 # 2026-12-18: Harden Systemid cleanup – strip broken HTML, canonicalize to int when possible.
 # 2026-12-18: Speed up person matching – avoid SequenceMatcher against all users (Gunicorn timeout).
 # 2026-12-18: Expand CSV-style single-cell rows (all columns in A) so Systemid is found.
@@ -588,21 +589,21 @@ def import_ude_workbook(upload, user, ude: Virksomhet) -> ImportReport:
 						system.er_egenutviklet = egen_val
 						diff_parts.append(part)
 
-				# Systemeier (personer) – additive, alle virksomheter
+				# Eier (personer) – additive, alle virksomheter (Excel column still «Systemeier»)
 				eier_raw = _row_value(row, headers, 'systemeier')
 				if eier_raw:
 					old_items = list(system.systemeier_kontaktpersoner_referanse.all())
 					for name in _split_multi(eier_raw):
 						ansvarlig, note = _cached_match(name, all_candidates)
 						if ansvarlig is None:
-							field_warnings.append('Systemeier: %s' % note)
+							field_warnings.append('Eier: %s' % note)
 							had_field_error = True
 							continue
 						if note:
 							field_warnings.append(note)
 						system.systemeier_kontaktpersoner_referanse.add(ansvarlig)
 					new_items = list(system.systemeier_kontaktpersoner_referanse.all())
-					part = format_m2m_diff('Systemeier (personer)', old_items, new_items)
+					part = format_m2m_diff('Eier (personer)', old_items, new_items)
 					if part:
 						diff_parts.append(part)
 

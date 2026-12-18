@@ -23,8 +23,7 @@
 	<tr>
 		<th>Systemnavn</th>
 		<th>Plattform</th>
-		<th>Systemeier</th>
-		<th>Systemforvalter</th>
+		<th>Forvalter</th>
 	</tr>
 	</thead>
 	<tbody>
@@ -32,7 +31,7 @@
 	<tr>
 		<td><a href="{% url 'systemdetaljer' pk=s.pk %}">{{ s.systemnavn }}</a></td>
 		<td>{{ s.driftsmodell_foreignkey }}</td>
-		<td>{{ s.systemeier|default:"?" }}</td>
+		{# 2026-12-18: Drop org systemeier column; show forvalter only (TEK 2026). #}
 		<td>{{ s.systemforvalter|default:"?" }}</td>
 	</tr>
 	{% endfor %}

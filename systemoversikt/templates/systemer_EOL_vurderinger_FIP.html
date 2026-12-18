@@ -58,7 +58,6 @@
 	<th>Systemnavn</th>
 	<th>Plattform</th>
 	<th>Vedlikeholdsavtale?</th>
-	<th>Systemeier</th>
 	<th>Forvalter</th>
 	<th>Livsløpstatus</th>
 	<td>CMDB-referanse</td>
@@ -78,7 +77,7 @@
 	<td><h6>{% include 'system_include_vis.html' with system=system %}</h6></td>
 	<td>{{ system.driftsmodell_foreignkey }}</td>
 	<td>{{ system.systemleverandor_vedlikeholdsavtale|yesno:"Ja, Nei, Vet ikke" }}</td>
-	<td>{{ system.systemeier.virksomhetsforkortelse }}</td>
+	{# 2026-12-18: Drop org systemeier column (TEK 2026). #}
 	<td>{{ system.systemforvalter.virksomhetsforkortelse }}</td>
 	<td>{{ system.get_livslop_status_display|default:"-" }}</td>
 	<td>{% include 'bs_include_vis.html' with bs=system.bs_system_referanse %}
@@ -102,7 +101,6 @@
 <tr>
 	<th>Infrastrukturkomponent</th>
 	<th>Plattform</th>
-	<th>Systemeier</th>
 	<th>Forvalter</th>
 	<th width="20%">Systembeskrivelse</th>
 	<th>Livsløpstatus</th>
@@ -119,7 +117,7 @@
 <tr>
 	<td>{% include 'system_include_vis.html' with system=system %}</td>
 	<td>{{ system.driftsmodell_foreignkey }}</td>
-	<td>{{ system.systemeier.virksomhetsforkortelse }}</td>
+	{# 2026-12-18: Drop org systemeier column (TEK 2026). #}
 	<td>{{ system.systemforvalter.virksomhetsforkortelse }}</td>
 	<td>{{ system.systembeskrivelse }}</td>
 	<td>{{ system.get_livslop_status_display|default:"-" }}</td>

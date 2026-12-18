@@ -197,7 +197,8 @@
 		{% for s in tjeneste.systemer.all %}
 			<tr>
 				<td><a href="{% url 'systemdetaljer' pk=s.pk %}">{{ s }}</a></td>
-				<td>{{ s.systemeier|default:"-" }}</td>
+				{# 2026-12-18: Eier = persons (forvalter org); not organisational systemeier. #}
+				<td>{% for a in s.systemeier_kontaktpersoner_referanse.all %}{{ a }}{% if not forloop.last %}, {% endif %}{% empty %}-{% endfor %}</td>
 				<td>{{ s.systemforvalter|default:"-" }}</td>
 				<td>{{ s.driftsmodell_foreignkey|default:"-" }}</td>
 			</tr>

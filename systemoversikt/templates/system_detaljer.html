@@ -1,3 +1,4 @@
+{# 2026-12-18: Hide organisatorisk systemeier; Eier panel = persons in forvalter org (TEK 2026). #}
 {# 2026-12-07: More space (~100px) between main systemdetaljer sections now that sidemeny Hopp til works. #}
 {# 2026-12-07: Hopp til under Rapporter in sidemeny (sticky when scrolled into view). #}
 {# 2026-12-07: Sticky Hopp til only (not whole sidemeny) – clear header, no menu scrollbar. #}
@@ -815,7 +816,7 @@
 	<script src="{% static 'informasjonskategori_edit.js' %}?v=20260915" nonce="{{request.csp_nonce}}"></script>
 	<script src="{% static 'godkjent_elektronisk_arkiv_edit.js' %}?v=20261104" nonce="{{request.csp_nonce}}"></script>
 	{% if can_change_system %}
-	<script src="{% static 'system_kontaktpersoner_edit.js' %}?v=20261210b" nonce="{{request.csp_nonce}}"></script>
+	<script src="{% static 'system_kontaktpersoner_edit.js' %}?v=20261218" nonce="{{request.csp_nonce}}"></script>
 	{% endif %}
 	<script src="{% static 'system_detaljer_scrollspy.js' %}?v=20261207e" nonce="{{request.csp_nonce}}"></script>
 
@@ -1210,23 +1211,15 @@
 			<div id="system-eierskap-kontakt-view">
 				<div class="system-detalj-eierskap">
 					<div class="system-detalj-eierskap-panel">
-						<h6>Systemeier</h6>
-						<div id="sk-view-systemeier">
-						{% if systemdetaljer.systemeier %}
-							{% url "virksomhet" systemdetaljer.systemeier.pk as url_systemeier %}
-							<a class="virksomhet-lenke" href="{{ url_systemeier }}">{{ systemdetaljer.systemeier }}</a>
-						{% else %}
-							<span class="text-muted">Ikke angitt</span>
-						{% endif %}
-						</div>
+						<h6>Eier</h6>
 						<div class="kontaktliste" id="sk-view-systemeier_kontaktpersoner_referanse">
-							{# 2026-12-10: Pass org virksomhet so non-ordinary shows "ikke relevant". #}
-							{% include "ansvarlig_include_vis_epost.html" with ansvarlige=systemdetaljer.systemeier_kontaktpersoner_referanse.all org_virksomhet=systemdetaljer.systemeier forvalter_virksomhet=systemdetaljer.systemforvalter %}
+							{# 2026-12-18: Eier persons interpreted in forvalter org; non-ordinary → "ikke relevant". #}
+							{% include "ansvarlig_include_vis_epost.html" with ansvarlige=systemdetaljer.systemeier_kontaktpersoner_referanse.all forvalter_virksomhet=systemdetaljer.systemforvalter %}
 						</div>
 					</div>
 
 					<div class="system-detalj-eierskap-panel system-detalj-eierskap-panel--forvalter">
-						<h6>Systemforvalter</h6>
+						<h6>Forvalter</h6>
 						<div id="sk-view-systemforvalter">
 						{% if systemdetaljer.systemforvalter %}
 							{% url "virksomhet" systemdetaljer.systemforvalter.pk as url_systemforvalter %}
@@ -1260,27 +1253,21 @@
 				{# 2026-11-01: Help text – person/seksjon search is cross-virksomhet after ACL change. #}
 				<p class="small text-muted mb-2">
 					Søk virksomhet, seksjon og personer på tvers av virksomheter (egen virksomhet vises først).
-					Systemforvalter (virksomhet) er påkrevd.
+					Forvalter (virksomhet) er påkrevd.
 					Bytter du forvalter til en annen virksomhet enn din egen, mister du redigeringsrettigheten.
 				</p>
 				<div class="system-detalj-eierskap" style="border-top: none; padding-top: 0;">
 					<div class="system-detalj-eierskap-panel">
-						<h6>Systemeier</h6>
-						<div class="sk-virksomhet-edit mb-2" data-field="systemeier">
-							<div class="sk-virksomhet-selected mb-1"></div>
-							<button type="button" class="btn btn-link btn-sm p-0 sk-virksomhet-fjern" hidden>Fjern virksomhet</button>
-							<input type="search" class="form-control form-control-sm sk-virksomhet-sok" placeholder="Søk virksomhet…" autocomplete="off">
-							<div class="sk-virksomhet-treff"></div>
-						</div>
+						<h6>Eier</h6>
 						<div class="sk-m2m-edit" data-field="systemeier_kontaktpersoner_referanse">
-							<div class="small text-muted mb-1">Personer</div>
+							<div class="small text-muted mb-1">Personer (i forvalterorganisasjonen)</div>
 							<div class="sk-ansvarlige-list mb-1"></div>
 							<input type="search" class="form-control form-control-sm sk-ansvarlig-sok" placeholder="Søk navn eller e-post…" autocomplete="off">
 							<div class="sk-ansvarlig-treff"></div>
 						</div>
 					</div>
 					<div class="system-detalj-eierskap-panel system-detalj-eierskap-panel--forvalter">
-						<h6>Systemforvalter</h6>
+						<h6>Forvalter</h6>
 						<div class="sk-virksomhet-edit mb-2" data-field="systemforvalter">
 							<div class="sk-virksomhet-selected mb-1"></div>
 							<input type="search" class="form-control form-control-sm sk-virksomhet-sok" placeholder="Søk virksomhet…" autocomplete="off">
@@ -1678,7 +1665,7 @@
 			{% include "includes/system_risk_overview.html" %}
 			<br><i>(Denne oversikten vises kun for eiere, forvaltere og sikkerhetsanalytiker)</i>
 		{% else %}
-			<i>Risikovurderinger vises kun for systemeier, systemforvalter og sikkerhetsanalytiker</i>
+			<i>Risikovurderinger vises kun for eier, forvalter og sikkerhetsanalytiker</i>
 		{% endif %}
 		</div>
 	</div>
@@ -1693,7 +1680,7 @@
 		<div class="oka-panel" id="oka-system-panel">
 			{# 2026-10-12: Clarifying who fills in OKA categories. #}
 			<h5 class="system-detalj-underblokk-tittel">Standard informasjonskategorier</h5>
-			<p class="small text-muted mb-2">Fylles inn av systemeier/-forvalter</p>
+			<p class="small text-muted mb-2">Fylles inn av eier/forvalter</p>
 			<p class="small text-muted mb-2">
 				Kun underfunksjoner (mest detaljerte OKA-nivå) kan velges.
 				{% include "oka_oversikt_lenke.html" %}
@@ -1827,7 +1814,7 @@
 	{# 2026-09-15: Incoming transfers first; headings “mottatt … fra” / “overlevert … til”. #}
 	<div class="system-detalj-underblokk system-detalj-underblokk--migrering" id="anchor_arkivoverforing">
 		<h5>Migrert informasjonsinnhold fra gammel til ny løsning</h5>
-		<p class="small text-muted mb-2">Fylles inn av systemeier/-forvalter</p>
+		<p class="small text-muted mb-2">Fylles inn av eier/forvalter</p>
 		{% if arkiv_mangler_migrering_advarsel %}
 		<div class="alert alert-warning" role="alert">
 			Systemet er planlagt nedlagt eller ute av bruk, og det er ikke registrert migrering av informasjonsinnhold fra dette systemet.
@@ -2250,7 +2237,7 @@
 			</table>
 		</div>
 		{% else %}
-			Sårbarheter vises kun for systemeier og systemforvalter
+			Sårbarheter vises kun for eier og forvalter
 		{% endif %}
 	</div>
 	</section>

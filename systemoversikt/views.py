@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 # Change log:
+# 2026-12-18: Phase out organisatorisk systemeier in UI; eier persons use forvalter org (TEK 2026).
 # 2026-12-18: api_driftsplattformer – expose bool_ikke_for_systemregistrering (consumers decide).
 # 2026-12-18: virksomhet_systemer_oversikt – combined bruk/forvalter/drifter systems with role tags.
 # 2026-12-17: Allow assigning non-ordinary virksomhet as systemforvalter without Superbruker/root.
@@ -8140,10 +8141,10 @@ def alle_systemer_forvaltere(request):
 		for ansvarlig in eiere + forvaltere:
 			_attach_utledet_leder(ansvarlig)
 
-		# No active contacts → show virksomhetens IKT-hovedkontakt as derived fallback.
+		# 2026-12-18: Eier persons in forvalter org – IKT fallback from forvaltervirksomhet.
 		fallback_eier_ikt = []
-		if not _has_active_ansvarlig(eiere) and system.systemeier_id:
-			fallback_eier_ikt = list(system.systemeier.ikt_kontakt.all())
+		if not _has_active_ansvarlig(eiere) and system.systemforvalter_id:
+			fallback_eier_ikt = list(system.systemforvalter.ikt_kontakt.all())
 			for ansvarlig in fallback_eier_ikt:
 				_attach_utledet_leder(ansvarlig)
 		system.fallback_eier_ikt = fallback_eier_ikt
@@ -9127,9 +9128,10 @@ def system_lagre_godkjent_elektronisk_arkiv(request, pk):
 	})
 
 
+# 2026-12-18: Labels without system-prefix; eier = persons in forvalter org (TEK 2026).
 SYSTEM_KONTAKTPERSONER_M2M_FIELDS = (
-	('systemeier_kontaktpersoner_referanse', 'Systemeier (personer)'),
-	('systemforvalter_kontaktpersoner_referanse', 'Systemforvalter (personer)'),
+	('systemeier_kontaktpersoner_referanse', 'Eier (personer)'),
+	('systemforvalter_kontaktpersoner_referanse', 'Forvalter (personer)'),
 )
 SYSTEM_KONTAKTPERSONER_FIELD_NAMES = frozenset(f for f, _ in SYSTEM_KONTAKTPERSONER_M2M_FIELDS)
 
@@ -9363,18 +9365,19 @@ def system_lagre_eierskap(request, pk):
 			getattr(system, field_name).set(ids)
 
 	diff_parts = []
+	# 2026-12-18: Org systemeier still logged if changed via payload preserve; labels updated.
 	part = _system_format_virksomhet_diff(
 		'Organisatorisk systemeier', old_systemeier, new_systemeier
 	)
 	if part:
 		diff_parts.append(part)
 	part = _system_format_virksomhet_diff(
-		'Organisatorisk systemforvalter', old_systemforvalter, new_systemforvalter
+		'Organisatorisk forvalter', old_systemforvalter, new_systemforvalter
 	)
 	if part:
 		diff_parts.append(part)
 	part = _system_format_virksomhet_diff(
-		'Systemforvalter (avdeling)', old_avdeling, new_avdeling
+		'Forvalter (avdeling)', old_avdeling, new_avdeling
 	)
 	if part:
 		diff_parts.append(part)
@@ -9492,9 +9495,10 @@ def system_ansvarlig_sok(request, pk):
 
 	override_raw = request.GET.get('virksomhet_id', '').strip()
 	preferred_id = int(override_raw) if override_raw.isdigit() else None
+	# 2026-12-18: Eier person search prefers forvalter virksomhet (org systemeier phased out).
 	if preferred_id is None:
 		if field_name == 'systemeier_kontaktpersoner_referanse':
-			preferred_id = system.systemeier_id
+			preferred_id = system.systemforvalter_id
 		elif field_name == 'systemforvalter_kontaktpersoner_referanse':
 			preferred_id = system.systemforvalter_id
 	preferred_ids = _system_prefer_virksomhet_ids(request, preferred_id)

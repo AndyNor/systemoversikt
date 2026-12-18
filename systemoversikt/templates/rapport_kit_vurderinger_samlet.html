@@ -28,7 +28,8 @@
 		<tr>
 			<td><a target="_blank" href="/admin/systemoversikt/system/{{system.pk}}/change/">{{ system }}</a></td>
 			<td>{{ system.driftsmodell_foreignkey.navn }}</td>
-			<td>{{ system.systemeier.virksomhetsforkortelse }}</td>
+			{# 2026-12-18: Eier column shows persons, not org systemeier (TEK 2026). #}
+			<td>{% for a in system.systemeier_kontaktpersoner_referanse.all %}{{ a }}{% if not forloop.last %}, {% endif %}{% empty %}-{% endfor %}</td>
 			<td>{{ system.systemforvalter.virksomhetsforkortelse }}</td>
 			<td>{{ system.vis_konfidensialitet }}</td>
 			<td>{{ system.vis_integritetsvurdering }}</td>

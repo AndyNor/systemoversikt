@@ -1,4 +1,5 @@
 // Change log:
+// 2026-12-18: Hide organisatorisk systemeier picker; eier persons use forvalter org (TEK 2026).
 // 2026-12-17: Clearer error when systemforvalter may not be assigned (ordinary other virksomhet).
 // 2026-12-10: Empty contact list → "ikke relevant" when org virksomhet is non-ordinary.
 // 2026-11-01: Person/seksjon search across virksomheter (prefer draft virksomhet_id when set).
@@ -119,12 +120,12 @@
       'systemeier_kontaktpersoner_referanse',
       'systemforvalter_kontaktpersoner_referanse',
     ];
-    const virksomhetFields = ['systemeier', 'systemforvalter'];
+    // 2026-12-18: Organisatorisk systemeier no longer editable in UI; keep existing value on save.
+    const virksomhetFields = ['systemforvalter'];
 
     let data = config.eierskap || {};
     const m2mCache = {};
     const draftVirksomhet = {
-      systemeier: data.systemeier || null,
       systemforvalter: data.systemforvalter || null,
     };
     let draftEnhet = data.systemforvalter_avdeling_referanse || null;
@@ -163,8 +164,9 @@
     }
 
     function virksomhetFieldForPerson(field) {
+      // 2026-12-18: Eier persons prefer forvalter virksomhet in search ranking.
       if (field === 'systemeier_kontaktpersoner_referanse') {
-        return 'systemeier';
+        return 'systemforvalter';
       }
       if (field === 'systemforvalter_kontaktpersoner_referanse') {
         return 'systemforvalter';
@@ -209,7 +211,6 @@
     }
 
     function fillEditForm() {
-      draftVirksomhet.systemeier = data.systemeier || null;
       draftVirksomhet.systemforvalter = data.systemforvalter || null;
       draftEnhet = data.systemforvalter_avdeling_referanse || null;
       virksomhetFields.forEach(renderVirksomhetPicker);
@@ -246,11 +247,7 @@
     }
 
     function refreshView() {
-      const eierVirksomhet = document.getElementById('sk-view-systemeier');
       const forvVirksomhet = document.getElementById('sk-view-systemforvalter');
-      if (eierVirksomhet) {
-        eierVirksomhet.innerHTML = renderVirksomhetLink(data.systemeier);
-      }
       if (forvVirksomhet) {
         forvVirksomhet.innerHTML = renderVirksomhetLink(data.systemforvalter);
       }
@@ -282,14 +279,11 @@
       const eierEl = document.getElementById('sk-view-systemeier_kontaktpersoner_referanse');
       const forvEl = document.getElementById('sk-view-systemforvalter_kontaktpersoner_referanse');
       if (eierEl) {
-        // 2026-12-10: Systemeier empty state also follows non-ordinary systemforvalter.
-        const eierOrg = isNonOrdinaryVirksomhet(data.systemeier)
-          ? data.systemeier
-          : data.systemforvalter;
+        // 2026-12-18: Eier empty state follows forvalter org (non-ordinary → ikke relevant).
         eierEl.innerHTML = renderAnsvarligView(
           data.systemeier_kontaktpersoner_referanse,
           false,
-          eierOrg
+          data.systemforvalter
         );
       }
       if (forvEl) {
@@ -652,15 +646,14 @@
     if (saveBtn) {
       saveBtn.addEventListener('click', function () {
         if (!draftVirksomhet.systemforvalter || !draftVirksomhet.systemforvalter.id) {
-          setStatus('Systemforvalter (virksomhet) er påkrevd', true);
+          setStatus('Forvalter (virksomhet) er påkrevd', true);
           return;
         }
         setStatus('Lagrer…');
         saveBtn.disabled = true;
         const payload = {
-          systemeier: draftVirksomhet.systemeier
-            ? draftVirksomhet.systemeier.id
-            : null,
+          // 2026-12-18: Preserve existing organisatorisk systemeier (no longer edited in UI).
+          systemeier: data.systemeier ? data.systemeier.id : null,
           systemforvalter: draftVirksomhet.systemforvalter.id,
           systemforvalter_avdeling_referanse: draftEnhet ? draftEnhet.id : null,
           forvaltning_epost: epostInput ? epostInput.value.trim() : '',
@@ -693,7 +686,7 @@
               }
               if (err === 'forbidden_systemforvalter') {
                 throw new Error(
-                  'Organisatorisk systemforvalter kan bare settes til egen virksomhet eller en ikke-ordinær virksomhet. Kun superbrukere kan overføre til andre ordinære virksomheter.'
+                  'Organisatorisk forvalter kan bare settes til egen virksomhet eller en ikke-ordinær virksomhet. Kun superbrukere kan overføre til andre ordinære virksomheter.'
                 );
               }
               throw new Error(err);

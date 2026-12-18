@@ -1,6 +1,7 @@
 {% extends "system_index.html" %}
 {% load static %}
 {# Change log: #}
+{# 2026-12-18: Hide organisatorisk systemeier column; eier persons in forvalter context (TEK 2026). #}
 {# 2026-10-30: IKT-fallback when no active contacts (disabled-only counts as empty); intro on derivation. #}
 {# 2026-10-30: Empty eier/forvalter contacts fall back to virksomhet IKT-hovedkontakt (derived style). #}
 {# 2026-10-30: Show Systemklassifisering and Grensesnitt columns in the results table. #}
@@ -9,14 +10,14 @@
 {# 2026-10-30: Livsløp checkbox filter with auto-apply (same pattern as risiko tiltak). #}
 
 {% block underoverskrift %}
-	Detaljer om systemers eier og forvalter
+	Detaljer om eier og forvalter
 {% endblock underoverskrift %}
 
 {% block main_content %}
 
 	<div class="mb-3">
 		<p class="mb-2">
-			Oversikten viser registrerte systemeiere og forvaltere per system. Personer med deaktivert brukerkonto
+			Oversikten viser registrerte eiere og forvaltere per system. Personer med deaktivert brukerkonto
 			vises overstreket.
 		</p>
 		<p class="mb-2">
@@ -28,9 +29,9 @@
 				(via lederkjeden i HR/AD: <em>min leder</em>, ellers enhetens leder).
 			</li>
 			<li>
-				<strong>(IKT-hovedkontakt)</strong> – når det ikke finnes noen <em>aktive</em> systemeiere eller
+				<strong>(IKT-hovedkontakt)</strong> – når det ikke finnes noen <em>aktive</em> eiere eller
 				forvaltere (feltet er tomt, eller alle oppførte er deaktivert), fylles feltet med IKT-hovedkontakt(er)
-				fra henholdsvis systemeier- eller forvaltervirksomheten.
+				fra forvaltervirksomheten.
 			</li>
 		</ul>
 		<p class="text-muted small mb-0">
@@ -113,9 +114,8 @@
 		<th>Grensesnitt</th>
 		<th>Driftsplattform</th>
 		<td>BS/BSS</td>
-		<th>Organisatorisk systemeier</th>
 		<th>Organisatorisk forvalter</th>
-		<th>Systemeiere</th>
+		<th>Eiere</th>
 		<th>Forvaltere</th>
 	</tr>
 	</thead>
@@ -128,7 +128,6 @@
 		<td>{% for kat in s.systemtyper.all %}{{ kat }}{% if not forloop.last %}<br>{% endif %}{% empty %}Mangler{% endfor %}</td>
 		<td>{{ s.driftsmodell_foreignkey|default:"Ukjent" }}</td>
 		<td>{{ s.bs_system_referanse|default:"Ikke koblet" }}</td>
-		<td>{{ s.systemeier|default:"Ukjent" }}</td>
 		<td>{{ s.systemforvalter|default:"Ukjent" }}</td>
 
 		<td>
