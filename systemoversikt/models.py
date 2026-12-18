@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 # Change log:
+# 2026-12-18: Driftsmodell.ikke_for_systemregistrering – hide platform from System registration pickers.
 # 2026-12-18: System.lokal_unik_nokkel – optional short key from virksomhet local catalogue (not DB-unique).
 # 2026-11-25: Driftsmodell.forvalter_kontaktpersoner_referanse – M2M to Ansvarlig (person forvalter), same pattern as System.
 # 2026-11-11: Remove System.er_arkiv / dato_godkjent_elektronisk_arkiv – approval lives only on GodkjentElektroniskArkiv.
@@ -5308,6 +5309,13 @@ class Driftsmodell(models.Model):
 			blank=True, null=False,
 			default=False,
 			help_text=u"Huk av hvis driftsplattformen ikke lenger er i bruk. Avviklede plattformer skjules i oversikten.",
+			)
+	# 2026-12-18: Hide grouping/parent platforms from System admin registration without soft-retiring them.
+	ikke_for_systemregistrering = models.BooleanField(
+			verbose_name="Ikke ment for systemregistrering",
+			blank=True, null=False,
+			default=False,
+			help_text=u"Huk av hvis plattformen ikke skal kunne velges når man registrerer eller endrer et system (f.eks. overordnede/grupperende plattformer).",
 			)
 	sort_order = models.BigIntegerField(
 			verbose_name="Sorteringsrekkefølge",

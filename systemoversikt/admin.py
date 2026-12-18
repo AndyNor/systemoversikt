@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Change log:
-# 2026-12-18: System admin – driftsplattform as autocomplete; only platforms with overordnet_plattform.
+# 2026-12-18: System admin – driftsplattform autocomplete; hide ikke_for_systemregistrering (+ avviklet).
 # 2026-12-17: System admin add – intro text; systembruk link + nightly AD usage job.
 # 2026-12-17: System admin add – intro text on what a system is and how to register.
 # 2026-12-17: Allow assigning non-ordinary virksomhet as systemforvalter without Superbruker/root.
@@ -590,18 +590,17 @@ class SystemAdmin(SimpleHistoryAdmin):
 
 	def formfield_for_foreignkey(self, db_field, request, **kwargs):
 		if db_field.name == "driftsmodell_foreignkey":
-			# 2026-12-18: Autocomplete + only platforms with overordnet_plattform; keep current if already set.
+			# 2026-12-18: Hide avviklet / ikke_for_systemregistrering; keep current if already set.
 			# 2026-11-26: Hide avviklede platforms from assignment dropdown; keep current if already set.
-			qs = Driftsmodell.objects.filter(avviklet=False, overordnet_plattform__isnull=False)
+			assignable = Q(avviklet=False, ikke_for_systemregistrering=False)
+			qs = Driftsmodell.objects.filter(assignable)
 			obj_id = getattr(request.resolver_match, 'kwargs', {}).get('object_id') if request.resolver_match else None
 			if obj_id:
 				current = System.objects.filter(pk=obj_id).values_list(
 					'driftsmodell_foreignkey_id', flat=True
 				).first()
 				if current:
-					qs = Driftsmodell.objects.filter(
-						Q(avviklet=False, overordnet_plattform__isnull=False) | Q(pk=current)
-					)
+					qs = Driftsmodell.objects.filter(assignable | Q(pk=current))
 			kwargs["queryset"] = qs.order_by('navn')
 			# 2026-06-23: Required in admin only – model still allows null for legacy data.
 			kwargs["required"] = True
@@ -1512,8 +1511,9 @@ class AvtaleAdmin(SimpleHistoryAdmin):
 class DriftsmodellAdmin(SimpleHistoryAdmin):
 	actions = [export_as_csv_action("CSV Eksport")]
 	# 2026-11-26: avviklet in list/filter so soft-retired platforms stay manageable.
-	list_display = ('navn', 'kommentar', 'ansvarlig_virksomhet', 'type_plattform', 'avviklet')
-	list_filter = ('avviklet', 'type_plattform', 'er_saas')
+	# 2026-12-18: ikke_for_systemregistrering in list/filter for platforms excluded from System pickers.
+	list_display = ('navn', 'kommentar', 'ansvarlig_virksomhet', 'type_plattform', 'avviklet', 'ikke_for_systemregistrering')
+	list_filter = ('avviklet', 'ikke_for_systemregistrering', 'type_plattform', 'er_saas')
 	search_fields = ('navn',)
 	filter_horizontal = ('leverandor', 'underleverandorer', 'avtaler')
 	# 2026-11-25: Person forvalter via Ansvarlig autocomplete (same as System).
@@ -1521,11 +1521,11 @@ class DriftsmodellAdmin(SimpleHistoryAdmin):
 
 	def get_search_results(self, request, queryset, search_term):
 		queryset, may_have_duplicates = super().get_search_results(request, queryset, search_term)
-		# 2026-12-18: System driftsplattform picker – active platforms that have a parent only.
+		# 2026-12-18: System driftsplattform picker – exclude avviklet and ikke_for_systemregistrering.
 		related = (request.GET.get('model_name') or '').lower()
 		field_name = request.GET.get('field_name') or ''
 		if related == 'system' and field_name == 'driftsmodell_foreignkey':
-			queryset = queryset.filter(avviklet=False, overordnet_plattform__isnull=False)
+			queryset = queryset.filter(avviklet=False, ikke_for_systemregistrering=False)
 		return queryset, may_have_duplicates
 
 	def response_add(self, request, obj, post_url_continue=None):
@@ -1552,7 +1552,8 @@ class DriftsmodellAdmin(SimpleHistoryAdmin):
 					'applikasjonsdriftleverandor',
 					'overordnet_plattform',
 					'type_plattform',
-					('er_saas', 'utviklingsplattform', 'samarbeidspartner', 'avviklet'),
+					# 2026-12-18: ikke_for_systemregistrering beside other platform flags.
+					('er_saas', 'utviklingsplattform', 'samarbeidspartner', 'avviklet', 'ikke_for_systemregistrering'),
 					'avtaler',
 					'kommentar',
 				),

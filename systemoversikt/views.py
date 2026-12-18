@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 # Change log:
+# 2026-12-18: api_driftsplattformer – expose bool_ikke_for_systemregistrering (consumers decide).
 # 2026-12-18: virksomhet_systemer_oversikt – combined bruk/forvalter/drifter systems with role tags.
 # 2026-12-17: Allow assigning non-ordinary virksomhet as systemforvalter without Superbruker/root.
 # 2026-11-11: Drop System.er_arkiv – godkjente-digitale-arkiv, integrasjon, arkivplan and import/export use GodkjentElektroniskArkiv only.
@@ -16069,6 +16070,7 @@ def api_programvarer(request): #tjeneste- og systemoversikt
 
 
 def api_driftsplattformer(request): #tjeneste- og systemoversikt
+	# 2026-12-18: Expose bool_ikke_for_systemregistrering; do not filter – consumers decide.
 	# 2026-11-26: Expose bool_avviklet; do not filter – consumers decide.
 	# 2026-06-23: Update api_tjeneste_systemoversikt_docs.py when changing /api/driftsplattformer/ or Driftsmodell JSON fields (url name: api_tjeneste_systemoversikt_docs).
 	if not request.method == "GET":
@@ -16099,6 +16101,7 @@ def api_driftsplattformer(request): #tjeneste- og systemoversikt
 		line["bool_samarbeidspartner"] = plattform.samarbeidspartner
 		line["bool_er_saas"] = plattform.er_saas
 		line["bool_avviklet"] = plattform.avviklet
+		line["bool_ikke_for_systemregistrering"] = plattform.ikke_for_systemregistrering
 
 		data.append(line)
 

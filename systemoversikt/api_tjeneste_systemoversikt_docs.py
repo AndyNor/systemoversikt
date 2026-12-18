@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 # Change log:
+# 2026-12-18: Driftsmodell API – bool_ikke_for_systemregistrering for System registration pickers.
 # 2026-11-26: Driftsmodell API – bool_avviklet for soft-retired platforms.
 # 2026-10-15: SystemBruk.kommentar docs – «Kommentar til bruken» (JSON key kommentar unchanged).
 # 2026-09-14: SystemBruk tatt_i_bruk/avsluttet; kommentar docs describe Innhold (JSON key unchanged).
@@ -333,6 +334,7 @@ ENDPOINTS = [
 			_field("bool_samarbeidspartner", "boolean", False, "Er samarbeidspartner"),
 			_field("bool_er_saas", "boolean", False, "Er SaaS"),
 			_field("bool_avviklet", "boolean", False, "Avviklet (ikke lenger i bruk)"),
+			_field("bool_ikke_for_systemregistrering", "boolean", False, "Ikke ment for systemregistrering"),
 		],
 		"references": [
 			"eier_virksomhet → /api/virksomheter/",
@@ -351,7 +353,8 @@ ENDPOINTS = [
       "bool_utviklingsplattform": false,
       "bool_samarbeidspartner": false,
       "bool_er_saas": false,
-      "bool_avviklet": false
+      "bool_avviklet": false,
+      "bool_ikke_for_systemregistrering": false
     }
   ]
 }""",
