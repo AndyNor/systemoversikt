@@ -3100,6 +3100,25 @@ def tool_systemimport(request):
 							system_old.dato_sist_ros = datetime.datetime.strptime(system_new['dato_sist_ros'], '%Y-%m-%d')
 							import_data_result += f"- oppdaterte dato_sist_ros\n"
 
+						# 2026-12-18: Import systemeier_kontaktpersoner_referanse same way as forvalter contacts.
+						if 'systemeier_kontaktpersoner_referanse' in system_new:
+							system_old.systemeier_kontaktpersoner_referanse.clear()
+							for email in system_new['systemeier_kontaktpersoner_referanse']:
+								try:
+									user = User.objects.get(email=email)
+								except:
+									import_data_result += f"Person med e-postadresse {email} finnes ikke.\n"
+									continue
+
+								try:
+									ansvarlig = Ansvarlig.objects.get(brukernavn=user)
+								except:
+									ansvarlig = Ansvarlig.objects.create(brukernavn=user)
+									import_data_result += f"{user} opprettet som ansvarlig.\n"
+
+								system_old.systemeier_kontaktpersoner_referanse.add(ansvarlig)
+							import_data_result += f"- oppdaterte systemeier_kontaktpersoner_referanse\n"
+
 						if 'systemforvalter_kontaktpersoner_referanse' in system_new:
 							system_old.systemforvalter_kontaktpersoner_referanse.clear()
 							for email in system_new['systemforvalter_kontaktpersoner_referanse']:
@@ -3152,6 +3171,7 @@ def tool_systemimport(request):
 					"systembeskrivelse": system.systembeskrivelse,
 					"konfidensialitetsvurdering": system.konfidensialitetsvurdering,
 					"tilgjengelighetsvurdering": system.tilgjengelighetsvurdering,
+					"systemeier_kontaktpersoner_referanse": [ansvarlig.brukernavn.email for ansvarlig in system.systemeier_kontaktpersoner_referanse.all()],
 					"systemforvalter_kontaktpersoner_referanse": [ansvarlig.brukernavn.email for ansvarlig in system.systemforvalter_kontaktpersoner_referanse.all()],
 					"driftsmodell_foreignkey": system.driftsmodell_foreignkey.pk if system.driftsmodell_foreignkey else None,
 					"forvaltning_epost": system.forvaltning_epost,
