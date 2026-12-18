@@ -1,6 +1,7 @@
 {% extends "virksomhet_index.html" %}
 {# 2026-12-18: Combined virksomhet systems – bruk/forvalter/drifter with role tags and priority total only. #}
 {# 2026-12-18: Ansvarlige as name+(rolle); leverandør tags + legend; drop lokale vurderinger. #}
+{# 2026-12-18: Column for antall virksomheter with active SystemBruk on this instance. #}
 {% load static %}
 
 {% block ekstrameny %}
@@ -55,7 +56,7 @@
 		Leverandørtyper:
 		<span class="lev-tag lev-tag-utvikling">Utvikling</span>
 		<span class="lev-tag lev-tag-appdrift">Appdrift</span>
-		<span class="lev-tag lev-tag-basis">Basis</span>
+		<span class="lev-tag lev-tag-basis">Basisdrift</span>
 	</p>
 
 	<table id="systemer-oversikt" class="tablesorter excel" data-export-label="systemer oversikt for {{ virksomhet.virksomhetsforkortelse }}">
@@ -65,6 +66,7 @@
 				<th>Lokal unik nøkkel</th>
 				<th>Systemnavn</th>
 				<th>Rolle</th>
+				<th data-sorter="digit">Virksomheter</th>
 				<th>Systemforvalter</th>
 				<th>Ansvarlige</th>
 				<th>Livsløpsstatus</th>
@@ -89,6 +91,8 @@
 					{% if system.rolle_forvalter %}<span class="rolle-tag rolle-tag-forvalter">forvalter</span>{% endif %}
 					{% if system.rolle_drifter %}<span class="rolle-tag rolle-tag-drifter">drifter</span>{% endif %}
 				</td>
+
+				<td>{{ system.antall_virksomheter_bruker }}</td>
 
 				<td>
 					{% if system.systemforvalter %}

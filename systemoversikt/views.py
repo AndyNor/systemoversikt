@@ -11470,6 +11470,7 @@ def virksomhet_systemer_oversikt(request, pk=None):
 	)
 	alle_pks = bruker_pks | forvalter_pks | drifter_pks
 
+	# 2026-12-18: Count distinct virksomheter with active SystemBruk for this system instance.
 	systemer = (
 		System.objects.filter(pk__in=alle_pks)
 		.select_related('systemforvalter', 'systemeier', 'driftsmodell_foreignkey')
@@ -11481,6 +11482,13 @@ def virksomhet_systemer_oversikt(request, pk=None):
 			'applikasjonsdriftleverandor',
 			'service_offerings',
 			'kritisk_kapabilitet',
+		)
+		.annotate(
+			antall_virksomheter_bruker=Count(
+				'systembruk_system__brukergruppe',
+				filter=Q(systembruk_system__ibruk=True),
+				distinct=True,
+			)
 		)
 		.order_by(Lower('systemnavn'))
 	)
