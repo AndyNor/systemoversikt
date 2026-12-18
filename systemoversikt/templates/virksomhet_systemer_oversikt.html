@@ -92,7 +92,7 @@
 					{% if system.rolle_drifter %}<span class="rolle-tag rolle-tag-drifter">drifter</span>{% endif %}
 				</td>
 
-				<td data-text="{{ system.antall_virksomheter_bruker }}">{{ system.antall_virksomheter_bruker }} virksomheter</td>
+				<td data-text="{{ system.antall_virksomheter_bruker }}">{{ system.antall_virksomheter_bruker }} virksomhet{{ system.antall_virksomheter_bruker|pluralize:"er" }}</td>
 
 				<td>
 					{% if system.systemforvalter %}
