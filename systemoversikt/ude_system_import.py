@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 # Change log:
+# 2026-12-18: Harden Systemid cleanup – strip broken HTML, canonicalize to int when possible.
 # 2026-12-18: Speed up person matching – avoid SequenceMatcher against all users (Gunicorn timeout).
 # 2026-12-18: Expand CSV-style single-cell rows (all columns in A) so Systemid is found.
 # 2026-12-18: Strip HTML tags/entities from Excel cell text before apply/lookup.
@@ -94,17 +95,83 @@ class ImportReport:
 		return failed
 
 
+def _strip_html_messy(text: str) -> str:
+	"""Strip complete and incomplete HTML tags/entities from cell text."""
+	# 2026-12-18: Incomplete tags (e.g. <tr height="51" style="height:) survive strip_tags.
+	text = unescape(text)
+	text = re.sub(r'<[^>]*>?', ' ', text)
+	text = strip_tags(text)
+	text = text.replace('\xa0', ' ')
+	text = re.sub(r'\s+', ' ', text).strip()
+	return text
+
+
+def _as_int_string(text: str) -> str | None:
+	"""Return canonical int string if text is an integer (optionally with .0 / comma)."""
+	compact = (text or '').strip().replace(' ', '')
+	if not compact:
+		return None
+	if not re.fullmatch(r'\d+([.,]\d+)?', compact):
+		return None
+	try:
+		num = float(compact.replace(',', '.'))
+	except ValueError:
+		return None
+	if num != int(num):
+		return None
+	return str(int(num))
+
+
 def _cell_text(value) -> str:
 	if value is None:
 		return ''
+	if isinstance(value, bool):
+		return ''
+	if isinstance(value, int):
+		return str(value)
 	if isinstance(value, float) and value == int(value):
 		return str(int(value))
 	text = str(value).strip()
 	# 2026-12-18: Drop pasted HTML (e.g. <p>…</p>, &nbsp;) before lookup/save.
 	if '<' in text or '&' in text:
-		text = unescape(strip_tags(text))
-		text = text.replace('\xa0', ' ')
-		text = re.sub(r'\s+', ' ', text).strip()
+		text = _strip_html_messy(text)
+	return text
+
+
+def _normalize_systemid(value) -> str:
+	"""Clean Systemid for lokal_unik_nokkel lookup; prefer canonical integer form."""
+	# 2026-12-18: Mangled Excel/HTML cells often need int extraction to match UDE keys.
+	if value is None or isinstance(value, bool):
+		return ''
+	if isinstance(value, int):
+		return str(value)
+	if isinstance(value, float):
+		if value == int(value):
+			return str(int(value))
+		return str(value).strip()
+
+	raw = str(value).strip()
+	if not raw:
+		return ''
+
+	text = raw
+	if '<' in text or '&' in text:
+		text = _strip_html_messy(text)
+	text = text.strip().strip('"').strip("'").strip()
+	text = re.sub(r'\s+', ' ', text).strip()
+
+	as_int = _as_int_string(text)
+	if as_int is not None:
+		return as_int
+
+	# Short clean key (non-numeric lokal_unik_nokkel) – keep as-is.
+	if text and len(text) <= 10 and '<' not in text:
+		return text
+
+	# Last resort: first standalone integer in the original cell (e.g. HTML/CSV junk).
+	m = re.search(r'(?<!\d)(\d{1,10})(?!\d)', raw)
+	if m:
+		return str(int(m.group(1)))
 	return text
 
 
@@ -429,7 +496,10 @@ def import_ude_workbook(upload, user, ude: Virksomhet) -> ImportReport:
 		if not row or all(c is None or str(c).strip() == '' for c in row):
 			continue
 
-		systemid = _row_value(row, headers, 'systemid')
+		# 2026-12-18: Systemid from raw cell – strip HTML junk and canonicalize ints.
+		systemid_idx = headers.get('systemid')
+		raw_systemid = row[systemid_idx] if systemid_idx is not None and systemid_idx < len(row) else None
+		systemid = _normalize_systemid(raw_systemid)
 		result = RowResult(row_number=excel_row_number, systemid=systemid or '(tom)')
 
 		if not systemid:
