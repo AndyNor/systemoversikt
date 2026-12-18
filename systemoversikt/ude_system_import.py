@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 # Change log:
+# 2026-12-18: Strip HTML tags/entities from Excel cell text before apply/lookup.
 # 2026-12-18: UDE Excel system import – update systems UDE forvalter via lokal_unik_nokkel.
 
 """Import System fields from an UDE catalogue Excel workbook."""
@@ -8,10 +9,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from difflib import SequenceMatcher
+from html import unescape
 import re
 
 from django.contrib.auth.models import User
 from django.db import transaction
+from django.utils.html import strip_tags
 
 from systemoversikt.models import Ansvarlig, Leverandor, System, Virksomhet
 from systemoversikt.object_change_log import format_m2m_diff, log_object_change
@@ -75,7 +78,13 @@ def _cell_text(value) -> str:
 		return ''
 	if isinstance(value, float) and value == int(value):
 		return str(int(value))
-	return str(value).strip()
+	text = str(value).strip()
+	# 2026-12-18: Drop pasted HTML (e.g. <p>…</p>, &nbsp;) before lookup/save.
+	if '<' in text or '&' in text:
+		text = unescape(strip_tags(text))
+		text = text.replace('\xa0', ' ')
+		text = re.sub(r'\s+', ' ', text).strip()
+	return text
 
 
 def _normalize_header(raw) -> str:
