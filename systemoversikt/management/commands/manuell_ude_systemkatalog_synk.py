@@ -273,9 +273,11 @@ class Command(BaseCommand):
 					f"forvalter/eier={ude.virksomhetsforkortelse}, "
 					f"livslop={DEFAULT_LIVSLOP_STATUS}, plattform={plattform.pk}"
 				)
+				# 2026-12-18: Dry-run must also show planned SystemBruk for new systems.
 				if dry_run:
 					stats["create_ok"] += 1
-					stats["bruk_ok"] += 1  # planlagt SystemBruk
+					log(f"  SystemBruk OPPRETT UDE for nytt system «{systemnavn}»")
+					stats["bruk_ok"] += 1
 					continue
 
 				try:
