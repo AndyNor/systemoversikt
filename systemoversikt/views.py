@@ -11439,6 +11439,7 @@ def virksomhet_systemer_oversikt(request, pk=None):
 	# 2026-12-18: Dropped lokale vurderinger / SystemBruk hydrate – column removed from the overview.
 	# 2026-12-18: Dropped prioritet; select_related systemforvalter_avdeling for forvalter column.
 	# 2026-12-18: UDE-only import button on this overview.
+	# 2026-12-18: Role checkboxes (bruker/forvalter/drifter) – OR-filter; default all on.
 	if pk is None:
 		try:
 			brukers_virksomhet = request.user.profile.virksomhet_forkortelse
@@ -11470,7 +11471,21 @@ def virksomhet_systemer_oversikt(request, pk=None):
 		.filter(~Q(ibruk=False))
 		.values_list('pk', flat=True)
 	)
-	alle_pks = bruker_pks | forvalter_pks | drifter_pks
+
+	# Role filter: first visit / Nullstill → all roles; explicit submit with none → 0 rows.
+	rolle_choices = ('bruker', 'forvalter', 'drifter')
+	if request.GET.get('filter') == '1':
+		filter_roller = [r for r in request.GET.getlist('rolle') if r in rolle_choices]
+	else:
+		filter_roller = list(rolle_choices)
+
+	alle_pks = set()
+	if 'bruker' in filter_roller:
+		alle_pks |= bruker_pks
+	if 'forvalter' in filter_roller:
+		alle_pks |= forvalter_pks
+	if 'drifter' in filter_roller:
+		alle_pks |= drifter_pks
 
 	# 2026-12-18: Count distinct virksomheter with active SystemBruk for this system instance.
 	systemer = (
@@ -11517,6 +11532,7 @@ def virksomhet_systemer_oversikt(request, pk=None):
 		'virksomhet': virksomhet,
 		'systemer': systemer_liste,
 		'show_ude_import': show_ude_import,
+		'filter_roller': filter_roller,
 	})
 
 

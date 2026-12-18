@@ -4,6 +4,7 @@
 {# 2026-12-18: Column for antall virksomheter with active SystemBruk on this instance. #}
 {# 2026-12-18: Drop prioritet; add truncated beskrivelse/kommentar; forvalter-avdeling; egenutviklet tag. #}
 {# 2026-12-18: UDE-only Import-knapp linking to Excel system import. #}
+{# 2026-12-18: Role checkboxes (bruker/forvalter/drifter) with auto-apply GET filter. #}
 {% load static %}
 
 {% block ekstrameny %}
@@ -20,15 +21,6 @@
 		Samlet oversikt over systemer {{ virksomhet }} enten bruker, forvalter (eier/forvalter) eller
 		drifter. Hvert system vises én gang. Kolonnen <em>Rolle</em> viser hvilke roller som gjelder.
 	</p>
-
-	<p>Viser {{ systemer|length }} systemer.</p>
-
-	{% if show_ude_import %}
-		<p>
-			{% url 'virksomhet_systemer_import' pk=virksomhet.pk as url_ude_import %}
-			<a href="{{ url_ude_import }}" class="btn btn-sm btn-primary">Importer fra Excel</a>
-		</p>
-	{% endif %}
 
 	{# 2026-12-18: Soft pastel tags – shared light green/yellow between forvalter↔appdrift and drifter↔basis. #}
 	<style nonce="{{ request.csp_nonce }}">
@@ -61,6 +53,54 @@
 			margin-right: 0.35rem;
 		}
 	</style>
+
+	<form method="get" id="systemer-rolle-filter-form" class="mb-3 p-3 border rounded bg-light">
+		{# Explicit submit so unchecking all roles can yield 0 rows (vs first visit / Nullstill). #}
+		<input type="hidden" name="filter" value="1">
+		<div class="form-group mb-0">
+			<span class="small mb-1 d-block">Vis roller</span>
+			<div class="d-flex flex-wrap align-items-center">
+				<div class="form-check form-check-inline mr-2 mb-1">
+					<input class="form-check-input" type="checkbox" name="rolle" value="bruker"
+						id="systemer-rolle-bruker"
+						{% if "bruker" in filter_roller %}checked{% endif %}>
+					<label class="form-check-label small" for="systemer-rolle-bruker">
+						<span class="rolle-tag rolle-tag-bruker">bruker</span>
+					</label>
+				</div>
+				<div class="form-check form-check-inline mr-2 mb-1">
+					<input class="form-check-input" type="checkbox" name="rolle" value="forvalter"
+						id="systemer-rolle-forvalter"
+						{% if "forvalter" in filter_roller %}checked{% endif %}>
+					<label class="form-check-label small" for="systemer-rolle-forvalter">
+						<span class="rolle-tag rolle-tag-forvalter">forvalter</span>
+					</label>
+				</div>
+				<div class="form-check form-check-inline mr-2 mb-1">
+					<input class="form-check-input" type="checkbox" name="rolle" value="drifter"
+						id="systemer-rolle-drifter"
+						{% if "drifter" in filter_roller %}checked{% endif %}>
+					<label class="form-check-label small" for="systemer-rolle-drifter">
+						<span class="rolle-tag rolle-tag-drifter">drifter</span>
+					</label>
+				</div>
+				<a class="btn btn-outline-secondary btn-sm mb-1 ml-1"
+					href="{% url 'virksomhet_systemer_oversikt' pk=virksomhet.pk %}">Nullstill</a>
+			</div>
+			<p class="text-muted small mb-0 mt-1">
+				Viser systemer der virksomheten har minst én av de valgte rollene. Ingen huket av gir 0 treff.
+			</p>
+		</div>
+	</form>
+
+	<p>{% if systemer %}Viser {{ systemer|length }} systemer.{% else %}Ingen systemer matcher filtrene.{% endif %}</p>
+
+	{% if show_ude_import %}
+		<p>
+			{% url 'virksomhet_systemer_import' pk=virksomhet.pk as url_ude_import %}
+			<a href="{{ url_ude_import }}" class="btn btn-sm btn-primary">Importer fra Excel</a>
+		</p>
+	{% endif %}
 
 	<p class="lev-legend">
 		Leverandørtyper:
@@ -169,3 +209,28 @@
 	</table>
 
 {% endblock hovedinnhold %}
+
+{% block script_append %}
+<script type="text/javascript" nonce="{{ request.csp_nonce }}">
+(function () {
+	var form = document.getElementById('systemer-rolle-filter-form');
+	if (!form) {
+		return;
+	}
+	var applyTimer = null;
+	// Debounce so several role checkboxes can be toggled before reload.
+	var APPLY_DEBOUNCE_MS = 450;
+
+	function scheduleApply() {
+		clearTimeout(applyTimer);
+		applyTimer = setTimeout(function () {
+			form.submit();
+		}, APPLY_DEBOUNCE_MS);
+	}
+
+	form.querySelectorAll('input[type="checkbox"]').forEach(function (el) {
+		el.addEventListener('change', scheduleApply);
+	});
+})();
+</script>
+{% endblock script_append %}
