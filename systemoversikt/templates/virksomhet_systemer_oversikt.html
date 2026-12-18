@@ -66,7 +66,7 @@
 				<th>Lokal unik nøkkel</th>
 				<th>Systemnavn</th>
 				<th>Rolle</th>
-				<th data-sorter="digit">Virksomheter</th>
+				<th data-sorter="digit">I bruk av</th>
 				<th>Systemforvalter</th>
 				<th>Ansvarlige</th>
 				<th>Livsløpsstatus</th>
@@ -92,7 +92,7 @@
 					{% if system.rolle_drifter %}<span class="rolle-tag rolle-tag-drifter">drifter</span>{% endif %}
 				</td>
 
-				<td>{{ system.antall_virksomheter_bruker }}</td>
+				<td data-text="{{ system.antall_virksomheter_bruker }}">{{ system.antall_virksomheter_bruker }} virksomheter</td>
 
 				<td>
 					{% if system.systemforvalter %}
