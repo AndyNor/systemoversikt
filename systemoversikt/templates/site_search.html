@@ -29,19 +29,40 @@
 			color: #5c5878;
 			font-weight: 600;
 		}
+		.sok-hjelp {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+			gap: 0.75rem;
+			margin-bottom: 0.5rem;
+			font-size: 0.85rem;
+			color: #5c5878;
+		}
+		.sok-hjelp-boks {
+			border: 1px solid #e3e0f0;
+			border-radius: 4px;
+			padding: 0.5rem 0.75rem;
+		}
+		.sok-hjelp-boks strong {
+			display: block;
+			color: #2a2859;
+			margin-bottom: 0.2rem;
+		}
 	</style>
 
-	{# 2026-12-22: Shortened help text and moved secondary tips into a collapsible <details>; fixed grammar and invalid <ol> inside <p> (user feedback). #}
-	<div class="text-muted small mb-2">
-		Søket dekker systemer, programvare, temasider, URL-er, leverandører, brukernavn, tilgangsgrupper, servere, databaser, Entra ID-applikasjoner, service offerings og organisasjonsledd.
-		En virksomhetsforkortelse (tre bokstaver) tar deg rett til virksomhetens side.
-		<details class="mt-1">
-			<summary>Andre måter å søke på</summary>
-			<ul class="mb-0">
-				<li>Enkelte temasider har egne, mer spesialiserte søk, f.eks. <a href="{% url 'bruker_sok' %}">brukersøk</a> (fornavn og etternavn) og <a href="{% url 'vulnstats' %}">sårbarhetsoversikten</a> (CVE-er).</li>
-				<li>Søkefeltet i tabeller filtrerer bare radene som allerede vises, og finner ikke nye data.</li>
-			</ul>
-		</details>
+	{# 2026-12-22: Help text as three compact side-by-side boxes, one per search method, all text visible; fixed grammar and invalid <ol> inside <p> (user feedback). #}
+	<div class="sok-hjelp">
+		<div class="sok-hjelp-boks">
+			<strong>Hovedsøket</strong>
+			Finner systemer, programvare, temasider, URL-er, leverandører, brukernavn, tilgangsgrupper, servere, databaser, Entra ID-applikasjoner, service offerings og organisasjonsledd. En virksomhetsforkortelse tar deg rett til virksomhetens side.
+		</div>
+		<div class="sok-hjelp-boks">
+			<strong>Søk på temasider</strong>
+			Enkelte temasider har egne, mer spesialiserte søk, f.eks. <a href="{% url 'bruker_sok' %}">brukersøk</a> (fornavn og etternavn) og <a href="{% url 'vulnstats' %}">sårbarhetsoversikten</a> (CVE-er).
+		</div>
+		<div class="sok-hjelp-boks">
+			<strong>Filtrering i tabeller</strong>
+			Søkefeltet i tabeller filtrerer bare radene som allerede vises, og finner ikke nye data.
+		</div>
 	</div>
 
 	{% if navigasjonstreff %}
