@@ -342,6 +342,7 @@
 		TableExport.prototype.types.date.assert = function(value){
 			return false;
 		};
+		// 2026-12-22: Optional data-export-preamble prepends header rows (e.g. archive protocol dates).
 		// 2026-12-04: Per-table Excel export labels, dated filenames, top+bottom buttons.
 		// 2026-12-04: Skip export buttons when the table body has no rows.
 		function excelExportSlug(label) {
@@ -361,6 +362,34 @@
 			return y + '-' + m + '-' + d;
 		}
 		var excelExportToday = excelExportDatePrefix();
+		// 2026-12-22: Build title + dt/dd rows from a preamble element so Excel includes page header fields.
+		function excelExportPreambleRows($table) {
+			var sel = $table.attr('data-export-preamble');
+			if (!sel) {
+				return [];
+			}
+			var $root = $(sel);
+			if (!$root.length) {
+				return [];
+			}
+			var rows = [];
+			var heading = $.trim($root.attr('data-export-title') || '');
+			if (heading) {
+				rows.push([{v: heading, t: 's'}]);
+			}
+			$root.find('dt').each(function () {
+				var $dt = $(this);
+				var $dd = $dt.next('dd');
+				rows.push([
+					{v: $.trim($dt.text()), t: 's'},
+					{v: $.trim($dd.text()), t: 's'}
+				]);
+			});
+			if (rows.length) {
+				rows.push([]);
+			}
+			return rows;
+		}
 		// 2026-12-04: Keep payloads in JS – large tables (e.g. systembruk) break when
 		// data-fileblob is cloned onto new buttons; small tables still worked.
 		var excelExportPayloads = {};
@@ -419,6 +448,10 @@
 			$caption.remove();
 			if (!payload || !payload.data) {
 				return;
+			}
+			var preambleRows = excelExportPreambleRows($table);
+			if (preambleRows.length) {
+				payload.data = preambleRows.concat(payload.data);
 			}
 			var exportId = 'excel-export-' + (++excelExportSeq);
 			excelExportPayloads[exportId] = payload;
