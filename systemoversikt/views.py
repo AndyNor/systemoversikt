@@ -12936,6 +12936,215 @@ def virksomhet_arkivplan(request, pk):
 	})
 
 
+def _arkivprotokoll_dato(dato):
+	# 2026-12-22: Archive protocol dates as DD.MM.YYYY for archivists.
+	if not dato:
+		return ''
+	return dato.strftime('%d.%m.%Y')
+
+
+def _arkivprotokoll_personer(ansvarlige):
+	# 2026-12-22: Compact person list for archive protocol contact columns.
+	return ', '.join(str(a) for a in ansvarlige)
+
+
+def _arkivprotokoll_dokumentansvarlig(user):
+	# 2026-12-22: Logged-in user's display name for the protocol header.
+	try:
+		navn = (user.profile.displayName or '').strip()
+		if navn:
+			return navn
+	except Exception:
+		pass
+	full = (user.get_full_name() or '').strip()
+	return full or user.get_username()
+
+
+def _arkivprotokoll_oka_tekst(system, bruk):
+	# 2026-12-22: Effective OKA codes for the virksomhet (defaults minus opt-out plus extras).
+	standard = list(system.informasjonskategorier.all())
+	if bruk is None:
+		kategorier = standard
+	else:
+		koblinger = list(bruk.informasjonskategori_koblinger.all())
+		unntak_ids = {
+			k.kategori_id for k in koblinger
+			if k.status == SYSTEMBRUK_KATEGORI_UNNTAK
+		}
+		tillegg = [
+			k.kategori for k in koblinger
+			if k.status == SYSTEMBRUK_KATEGORI_TILLEGG
+		]
+		kategorier = [k for k in standard if k.pk not in unntak_ids] + tillegg
+		kategorier.sort(key=lambda k: (k.rekkefolge, k.kode_normalisert))
+	parts = []
+	seen = set()
+	for kategori in kategorier:
+		if kategori.pk in seen:
+			continue
+		seen.add(kategori.pk)
+		tekst = '%s %s' % (kategori.kode, kategori.tittel)
+		if kategori.bk_vurdering:
+			tekst += ': %s' % kategori.bk_vurdering
+		parts.append(tekst)
+	return '; '.join(parts)
+
+
+def _arkivprotokoll_overforing_linje(overforing, retning):
+	# 2026-12-22: One migration line with counterpart system, period and description.
+	if retning == 'avgitt':
+		motpart = overforing.mottaker_system.systemnavn if overforing.mottaker_system_id else '?'
+		prefix = 'Avgitt til %s' % motpart
+	else:
+		motpart = overforing.avsender_system.systemnavn if overforing.avsender_system_id else '?'
+		prefix = 'Mottatt fra %s' % motpart
+	periode = _arkiv_rapport_periode(overforing.dato_start, overforing.dato_avsluttet)
+	if periode:
+		prefix = '%s (%s)' % (prefix, periode)
+	beskrivelse = (overforing.beskrivelse or '').strip()
+	if beskrivelse:
+		return '%s: %s' % (prefix, beskrivelse)
+	return prefix
+
+
+def _arkivprotokoll_migrering(system, bruk):
+	# 2026-12-22: Migrations to/from the system; with usage, keep this virksomhet plus system-wide rows.
+	linjer = []
+	for overforing in system.arkivoverforinger_som_avsender_system.all():
+		if bruk is not None and overforing.avsender_bruk_id and overforing.avsender_bruk_id != bruk.pk:
+			continue
+		linjer.append(_arkivprotokoll_overforing_linje(overforing, 'avgitt'))
+	for overforing in system.arkivoverforinger_som_mottaker.all():
+		linjer.append(_arkivprotokoll_overforing_linje(overforing, 'mottatt'))
+	return '; '.join(linjer)
+
+
+def _arkivprotokoll_databaseplattform(system, cmdb_versjoner_per_bss):
+	# 2026-12-22: Same source as System.databaseplattform(), using batched CMDB versions.
+	versjoner = []
+	for bss in system.service_offerings.all():
+		versjoner.extend(cmdb_versjoner_per_bss.get(bss.pk, []))
+	if versjoner:
+		return ', '.join(sorted(set(versjoner)))
+	return ', '.join(db.navn for db in system.database_in_use.all())
+
+
+def virksomhet_arkivprotokoll(request, pk):
+	# 2026-12-22: Archive protocol per virksomhet – systems used (incl. ended) and/or managed.
+	required_permissions = ['systemoversikt.view_system']
+	if not any(map(request.user.has_perm, required_permissions)):
+		return render_access_denied(request, required_permissions)
+
+	virksomhet = get_object_or_404(Virksomhet, pk=pk)
+
+	bruk_qs = (
+		SystemBruk.objects.filter(brukergruppe=virksomhet)
+		.select_related('system')
+		.prefetch_related(
+			'systemforvalter_kontaktpersoner_referanse__brukernavn__profile',
+			'systemeier_kontaktpersoner_referanse__brukernavn__profile',
+			Prefetch(
+				'informasjonskategori_koblinger',
+				queryset=SystemBrukInformasjonsKategori.objects.select_related('kategori'),
+			),
+		)
+	)
+	bruk_per_system = {bruk.system_id: bruk for bruk in bruk_qs}
+
+	system_pks = set(bruk_per_system.keys())
+	system_pks.update(
+		System.objects.filter(systemforvalter=virksomhet).values_list('pk', flat=True)
+	)
+
+	systemer = list(
+		System.objects.filter(pk__in=system_pks)
+		.select_related('systemforvalter')
+		.prefetch_related(
+			'systemeier_kontaktpersoner_referanse__brukernavn__profile',
+			'systemforvalter_kontaktpersoner_referanse__brukernavn__profile',
+			'systemleverandor',
+			'avhengigheter_referanser',
+			'database_in_use',
+			'service_offerings',
+			Prefetch(
+				'informasjonskategorier',
+				queryset=InformasjonsKategori.objects.order_by('rekkefolge', 'kode_normalisert'),
+			),
+			Prefetch(
+				'arkivoverforinger_som_avsender_system',
+				queryset=ArkivOverforing.objects.select_related('mottaker_system'),
+			),
+			Prefetch(
+				'arkivoverforinger_som_mottaker',
+				queryset=ArkivOverforing.objects.select_related('avsender_system'),
+			),
+		)
+		.order_by(Lower('systemnavn'))
+	)
+
+	bss_ids = set()
+	for system in systemer:
+		for bss in system.service_offerings.all():
+			bss_ids.add(bss.pk)
+	cmdb_versjoner_per_bss = defaultdict(list)
+	if bss_ids:
+		for db in CMDBdatabase.objects.filter(sub_name_id__in=bss_ids):
+			if db.db_version:
+				cmdb_versjoner_per_bss[db.sub_name_id].append(db.db_version)
+
+	rader = []
+	for system in systemer:
+		bruk = bruk_per_system.get(system.pk)
+		eier_deler = []
+		eier_personer = _arkivprotokoll_personer(system.systemeier_kontaktpersoner_referanse.all())
+		if eier_personer:
+			eier_deler.append('Eier: %s' % eier_personer)
+		if bruk is not None:
+			lokal_eier = _arkivprotokoll_personer(bruk.systemeier_kontaktpersoner_referanse.all())
+			if lokal_eier:
+				eier_deler.append('Lokal informasjonseier: %s' % lokal_eier)
+		forvalter_deler = []
+		if system.systemforvalter_id:
+			forvalter_deler.append(str(system.systemforvalter.virksomhetsforkortelse or system.systemforvalter))
+		forvalter_personer = _arkivprotokoll_personer(system.systemforvalter_kontaktpersoner_referanse.all())
+		if forvalter_personer:
+			forvalter_deler.append(forvalter_personer)
+		rader.append({
+			'system': system,
+			'bruk': bruk,
+			'ikke_i_bruk': bool(bruk is not None and not bruk.ibruk),
+			'tatt_i_bruk': _arkivprotokoll_dato(bruk.tatt_i_bruk) if bruk else '',
+			'avsluttet': _arkivprotokoll_dato(bruk.avsluttet) if bruk else '',
+			'innhold': (bruk.kommentar or '') if bruk else '',
+			'lokal_forvalter': (
+				_arkivprotokoll_personer(bruk.systemforvalter_kontaktpersoner_referanse.all())
+				if bruk else ''
+			),
+			'systemforvalter': ' – '.join(forvalter_deler),
+			'leverandor': ', '.join(str(lev) for lev in system.systemleverandor.all()),
+			'systemeier': '. '.join(eier_deler),
+			'antall_brukere': bruk.antall_brukere if bruk and bruk.antall_brukere is not None else '',
+			'avhengigheter': ', '.join(
+				avh.systemnavn for avh in system.avhengigheter_referanser.all()
+			),
+			'databaseplattform': _arkivprotokoll_databaseplattform(system, cmdb_versjoner_per_bss),
+			'produksjonsformat': system.get_produksjonsformater_display(),
+			'bevaring': _arkivprotokoll_oka_tekst(system, bruk),
+			'migrering': _arkivprotokoll_migrering(system, bruk),
+		})
+
+	rapport_dato = timezone.localdate()
+	return render(request, 'virksomhet_arkivprotokoll.html', {
+		'request': request,
+		'required_permissions': formater_permissions(required_permissions),
+		'virksomhet': virksomhet,
+		'rader': rader,
+		'antall': len(rader),
+		'rapport_dato': _arkivprotokoll_dato(rapport_dato),
+		'dokumentansvarlig': _arkivprotokoll_dokumentansvarlig(request.user),
+	})
+
+
 
 def leverandor(request, pk):
 	#Vise detaljer for en valgt leverandør

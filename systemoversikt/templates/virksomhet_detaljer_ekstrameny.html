@@ -1,3 +1,4 @@
+	{# 2026-12-22: Link to archive protocol for systems the virksomhet uses and/or manages. #}
 	<hr><p style="color: grey;">Om {{virksomhet.virksomhetsforkortelse}}</p>
 
 	{% url 'virksomhet' pk=virksomhet.pk as url_virksomhet %}
@@ -23,6 +24,8 @@
 		<a href="{{ url_systemer_virksomhet_ansvarlig_for }}" class="btn btn-sm btn-link ml-3 {% if request.path == url_systemer_virksomhet_ansvarlig_for %}fremhev{% endif %}">Vi forvalter</a><br>
 	{% url 'driftsmodell_virksomhet' pk=virksomhet.pk as url_detaljer_virksomhet %}
 		<a href="{{ url_detaljer_virksomhet }}" class="btn btn-sm btn-link ml-3 {% if request.path == url_detaljer_virksomhet %}fremhev{% endif %}">Vi drifter</a><br>
+	{# 2026-12-22: Inline url tag so the menu href cannot fall back to the current virksomhet page. #}
+	<a href="{% url 'virksomhet_arkivprotokoll' pk=virksomhet.pk %}" class="btn btn-sm btn-link {% if request.resolver_match.url_name == 'virksomhet_arkivprotokoll' %}fremhev{% endif %}">Arkivprotokoll</a><br>
 	<div class="mt-2"></div>
 	{% url 'drift_beredskap' pk=virksomhet.pk as url_drift_beredskap %}
 		<a href="{{ url_drift_beredskap }}" class="btn btn-sm btn-link {% if request.path == url_drift_beredskap %}fremhev{% endif %}">Systemprioriteringer</a><br>

@@ -2,6 +2,7 @@
 The `urlpatterns` list routes URLs to views. For more information please see:
 	https://docs.djangoproject.com/en/1.11/topics/http/urls/
 """
+# 2026-12-22: /virksomhet/arkivprotokoll/<pk>/ registered before virksomhet/<pk>/.
 # 2026-12-18: /virksomhet/systemer/<pk>/import/ – UDE Excel system catalogue import.
 # 2026-12-18: /virksomhet/systemer/<pk>/ – combined bruk/forvalter/drifter overview.
 # 2026-11-25: /sikkerhet/risiko/mine-tiltak/ – tiltak assigned to logged-in user.
@@ -408,6 +409,8 @@ urlpatterns = [
 	re_path(r'^virksomhet/kontaktinfo/$', views.alle_virksomheter_kontaktinfo, name='alle_virksomheter_kontaktinfo'),
 	re_path(r'^virksomhet/alle/$', views.alle_virksomheter, name='alle_virksomheter_sidemeny'),
 	# 2026-06-21: Added system_plattform and systembruk_forvalter figur routes.
+	# 2026-12-22: Archive protocol before virksomhet/<pk>/ so the named path is not swallowed.
+	re_path(r'^virksomhet/arkivprotokoll/(?P<pk>\d{1,8})/$', views.virksomhet_arkivprotokoll, name='virksomhet_arkivprotokoll'),
 	# 2026-06-08: Graph/figur routes before virksomhet/<pk>/ – specific paths must match first.
 	re_path(r'^virksomhet/graph_layout/(?P<pk>\d{1,8})/$', views.virksomhet_save_graph_layout, name='virksomhet_save_graph_layout'),
 	re_path(r'^virksomhet/graph_lock/(?P<pk>\d{1,8})/$', views.virksomhet_toggle_graph_lock, name='virksomhet_toggle_graph_lock'),

@@ -1,0 +1,135 @@
+{% extends "virksomhet_index.html" %}
+{% load static %}
+{# 2026-12-22: Archive protocol per virksomhet – systems used (incl. ended) and/or managed. #}
+
+{% block ekstrameny %}
+	{% include 'virksomhet_detaljer_ekstrameny.html' %}
+{% endblock ekstrameny %}
+
+{% block overskrift %}
+	Arkivprotokoll for {{ virksomhet.virksomhetsnavn }}
+{% endblock overskrift %}
+
+{% block ekstrastyle %}
+<style nonce="{{ request.csp_nonce }}">
+.arkivprotokoll-meta {
+	margin-bottom: 1rem;
+}
+.arkivprotokoll-meta dt {
+	font-weight: 600;
+}
+.arkivprotokoll-tabell td {
+	vertical-align: top;
+	max-width: 18rem;
+	white-space: normal;
+}
+.arkivprotokoll-forklaring {
+	margin-top: 1.5rem;
+	padding-top: 1rem;
+	border-top: 1px solid #ddd9e8;
+}
+</style>
+{% endblock ekstrastyle %}
+
+{% block hovedinnhold %}
+
+<dl class="row arkivprotokoll-meta small">
+	<dt class="col-sm-2">Systemoversikt</dt>
+	<dd class="col-sm-10">{{ virksomhet.virksomhetsnavn }}</dd>
+	<dt class="col-sm-2">Dato</dt>
+	<dd class="col-sm-10">{{ rapport_dato }}</dd>
+	<dt class="col-sm-2">Versjon</dt>
+	<dd class="col-sm-10">{{ rapport_dato }}</dd>
+	<dt class="col-sm-2">Dokumentansvarlig</dt>
+	<dd class="col-sm-10">{{ dokumentansvarlig }}</dd>
+</dl>
+
+<p><strong>{{ antall }}</strong> system{{ antall|pluralize:"er" }} i protokollen.</p>
+
+{% if rader %}
+<div class="table-responsive">
+<table class="table table-sm tablesorter excel arkivprotokoll-tabell" data-export-label="arkivprotokoll for {{ virksomhet.virksomhetsforkortelse }}">
+	<thead>
+		<tr>
+			<th>Systemnavn</th>
+			<th>Tatt i bruk dato</th>
+			<th>Avsluttet dato</th>
+			<th>Funksjonsområde</th>
+			<th>Journalføringspliktig</th>
+			<th>Arkivserier/arkivdeler</th>
+			<th>Innhold</th>
+			<th>Lokal systemansvarlig / forvalter</th>
+			<th>Driftsansvarlig (systemforvalter)</th>
+			<th>Leverandør / Utviklingsleverandør</th>
+			<th>Systemeier i Oslo kommune</th>
+			<th>Antall brukere</th>
+			<th>Relasjon til andre system</th>
+			<th>Databaseplattform</th>
+			<th>Produksjonsformat</th>
+			<th>Arkivformat</th>
+			<th>Bevaring og kassasjonsvurdering</th>
+			<th>Migrert informasjonsinnhold</th>
+			<th>Uttrekk/Langtidsbevaring</th>
+			<th>Overføring</th>
+			<th>Metadata</th>
+		</tr>
+	</thead>
+	<tbody>
+	{% for rad in rader %}
+		<tr>
+			<td>
+				{% url "systemdetaljer" pk=rad.system.pk as url_system %}
+				<a href="{{ url_system }}">{{ rad.system.systemnavn }}</a>
+				{% if rad.ikke_i_bruk %}
+					<div class="text-muted small">Ikke i bruk</div>
+				{% endif %}
+			</td>
+			<td>{{ rad.tatt_i_bruk }}</td>
+			<td>{{ rad.avsluttet }}</td>
+			<td></td>
+			<td></td>
+			<td></td>
+			<td>{{ rad.innhold }}</td>
+			<td>{{ rad.lokal_forvalter }}</td>
+			<td>{{ rad.systemforvalter }}</td>
+			<td>{{ rad.leverandor }}</td>
+			<td>{{ rad.systemeier }}</td>
+			<td>{{ rad.antall_brukere }}</td>
+			<td>{{ rad.avhengigheter }}</td>
+			<td>{{ rad.databaseplattform }}</td>
+			<td>{{ rad.produksjonsformat }}</td>
+			<td></td>
+			<td>{{ rad.bevaring }}</td>
+			<td>{{ rad.migrering }}</td>
+			<td></td>
+			<td></td>
+			<td></td>
+		</tr>
+	{% endfor %}
+	</tbody>
+</table>
+</div>
+{% else %}
+<p class="text-muted">Ingen systemer er registrert som brukt eller forvaltet av {{ virksomhet.virksomhetsforkortelse }}.</p>
+{% endif %}
+
+<div class="arkivprotokoll-forklaring">
+	<h5>Om denne rapporten</h5>
+	<p>
+		Arkivprotokollen gjelder {{ virksomhet.virksomhetsnavn }}, altså virksomheten i adressen.
+		Den tar med systemer virksomheten bruker, også bruk som er avsluttet, og systemer virksomheten forvalter.
+		Systemer virksomheten bare drifter, kommer ikke med.
+	</p>
+	<p>
+		Hver rad er ett system. Hvis virksomheten forvalter et system uten å ha registrert bruk,
+		vises systemopplysningene, mens feltene om bruken står tomme.
+		Kolonner som Kartoteket ikke har opplysninger til ennå, er med i tabellen, men står tomme.
+		Lisenshaver er utelatt i dette førsteutkastet.
+	</p>
+	<p class="mb-0">
+		Tabellen kan eksporteres til Excel. Dato og versjon viser når rapporten ble tatt ut.
+		Dokumentansvarlig er den som er innlogget.
+	</p>
+</div>
+
+{% endblock hovedinnhold %}
