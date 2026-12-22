@@ -1,4 +1,5 @@
 // Change log:
+// 2026-12-22: Scenario/tiltak autosave snapshots the sent payload and re-saves if fields changed while waiting for re-login.
 // 2026-11-25: Read-only scenario modal when godkjent/locked – open for view; writes still API-gated.
 // 2026-11-25: After tiltak create, swap unntak placeholder for real UI; Legg til next to Unntak label.
 // 2026-11-25: Scenario modal – unlink Risikosammenstilling mapping when API sets can_unlink (same gates as link_delete).
@@ -822,12 +823,17 @@
       const method = isCreate ? 'POST' : 'PATCH';
 
       setModalStatus('Lagrer…');
-      return fetchJson(url, { method: method, body: JSON.stringify(payload) })
+      const sentJson = JSON.stringify(payload);
+      return fetchJson(url, { method: method, body: sentJson })
         .then(function (data) {
           if (isCreate && data.scenario) {
             applyScenarioCreateResult(data.scenario);
           }
-          captureScenarioSnapshot();
+          // 2026-12-22: Snapshot what was sent, not current fields – edits made while waiting for re-login were marked saved.
+          scenarioSnapshot = sentJson;
+          if (scenarioPayloadJson() !== scenarioSnapshot) {
+            scheduleScenarioAutosave();
+          }
           showModalSavedStatus();
           return refreshScopeTablesOnly();
         });
@@ -1750,7 +1756,8 @@
       const method = isCreate ? 'POST' : 'PATCH';
 
       setModalStatus('Lagrer…');
-      const job = fetchJson(url, { method: method, body: JSON.stringify(payload) })
+      const sentJson = JSON.stringify(payload);
+      const job = fetchJson(url, { method: method, body: sentJson })
         .then(function (data) {
           if (isCreate && data.action) {
             card.setAttribute('data-action-id', data.action.id);
@@ -1773,7 +1780,11 @@
               replaceActionUnntakBlock(card, data.action);
             }
           }
-          captureActionSnapshot(card);
+          // 2026-12-22: Snapshot what was sent, not current fields – edits made while waiting for re-login were marked saved.
+          actionSnapshots.set(card, sentJson);
+          if (actionPayloadJson(card) !== sentJson) {
+            scheduleActionAutosave(card);
+          }
           showModalSavedStatus();
           return refreshScopeTablesOnly();
         })

@@ -33,6 +33,7 @@ The `urlpatterns` list routes URLs to views. For more information please see:
 # 2026-09-15: Arkivoverføring mottakersystem search API.
 # 2026-09-15: Arkivoverføring bulk/edit/delete under systemer/.
 # 2026-08-23: OIDC failure restores deep-link via oidc_login_failure (was /?login=failed).
+# 2026-12-22: Risk re-login popup landing page – GET /sikkerhet/risiko/reauth/.
 # 2026-08-23: Risk AJAX session ping – GET /sikkerhet/risiko/api/session/.
 # 2026-07-02: BloodHound – single /sikkerhet/bloodhound/ page; legacy status/findings URLs redirect.
 # 2026-07-02: sikkerhet/sarbarheter/ – landing page for Qualys, Defender and compare reports.
@@ -187,6 +188,7 @@ urlpatterns = [
 	re_path(r'^sikkerhet/sikkerhetstester/$', views.rapport_sikkerhetstester, name="rapport_sikkerhetstester"),
 	re_path(r'^sikkerhet/risiko/$', views_risiko.risiko_scope_list, name='risiko_scope_list'),
 	re_path(r'^sikkerhet/risiko/api/session/$', views_risiko.api_risiko_session_ping, name='api_risiko_session_ping'),
+	re_path(r'^sikkerhet/risiko/reauth/$', views_risiko.risiko_reauth_done, name='risiko_reauth_done'),
 	# 2026-11-25: Cross-collection uønskede hendelser sorted by inherent risk level.
 	re_path(r'^sikkerhet/risiko/hendelser/$', views_risiko.risiko_hendelser_oversikt, name='risiko_hendelser_oversikt'),
 	re_path(r'^sikkerhet/risiko/tiltak/$', views_risiko.risiko_tiltak_oversikt, name='risiko_tiltak_oversikt'),

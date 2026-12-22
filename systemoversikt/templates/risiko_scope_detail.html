@@ -1015,8 +1015,10 @@ a.risiko-risk-id-tag:hover { color: inherit; text-decoration: underline; }
 </style>
 {% if can_open_scenario_modal or can_change_locked_status %}
 {# 2026-10-12: Cache-bust risiko_api.js after session-expiry false-positive fix. #}
-<script src="{% static 'risiko_api.js' %}?v=20261012-session-error" nonce="{{request.csp_nonce}}"></script>
+{# 2026-12-22: Cache-bust risiko_api.js – re-login popup + retry instead of reload prompt. #}
+<script src="{% static 'risiko_api.js' %}?v=20261222-reauth-popup" nonce="{{request.csp_nonce}}"></script>
 {# 2026-11-25: Cache-bust risiko_edit.js – read-only scenario modal when godkjent/locked. #}
-<script src="{% static 'risiko_edit.js' %}?v=20261125-readonly-modal" nonce="{{request.csp_nonce}}"></script>
+{# 2026-12-22: Cache-bust risiko_edit.js – snapshot sent payload so edits during re-login are not lost. #}
+<script src="{% static 'risiko_edit.js' %}?v=20261222-reauth-snapshot" nonce="{{request.csp_nonce}}"></script>
 {% endif %}
 {% endblock ekstrajavascript %}

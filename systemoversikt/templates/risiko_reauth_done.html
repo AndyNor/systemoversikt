@@ -1,0 +1,21 @@
+{# 2026-12-22: Re-login popup landing page – notifies editor tabs via BroadcastChannel (window.opener is severed by COOP after the Entra hop). #}
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<title>Innlogget – Kartoteket</title>
+</head>
+<body style="font-family: sans-serif; padding: 2em;">
+<p>Du er logget inn igjen. Du kan lukke dette vinduet.</p>
+<script nonce="{{ request.csp_nonce }}">
+(function () {
+  if ('BroadcastChannel' in window) {
+    var channel = new BroadcastChannel('kartotek-risiko-reauth');
+    channel.postMessage({ type: 'reauth-done' });
+    channel.close();
+  }
+  window.setTimeout(function () { window.close(); }, 300);
+})();
+</script>
+</body>
+</html>

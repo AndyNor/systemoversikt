@@ -224,7 +224,8 @@
 
 {% block script_append %}
 {% if can_change_sammenstilling_owner_group or can_change_sammenstilling_reader_groups %}
-<script src="{% static 'risiko_api.js' %}" nonce="{{ request.csp_nonce }}"></script>
+{# 2026-12-22: Cache-bust risiko_api.js – re-login popup + retry instead of reload prompt. #}
+<script src="{% static 'risiko_api.js' %}?v=20261222-reauth-popup" nonce="{{ request.csp_nonce }}"></script>
 <script type="text/javascript" nonce="{{ request.csp_nonce }}">
 document.addEventListener('DOMContentLoaded', function () {
 	var apiUrls = {{ sammenstilling_admin_api_urls_json|safe }};

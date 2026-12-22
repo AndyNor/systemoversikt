@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 # Change log:
+# 2026-12-22: risiko_reauth_done – popup landing page for re-login without reloading the editor.
 # 2026-11-25: risiko_hendelser_oversikt – cross-collection uønskede hendelser sorted by inherent risk.
 # 2026-11-25: risiko_mine_tiltak – tiltak assigned to logged-in user (ansvarlig email/UPN).
 # 2026-11-25: can_open_scenario_modal – read-only scenario modal when godkjent/locked (viewers + members).
@@ -157,6 +158,14 @@ def api_risiko_session_ping(request):
 	if not request.user.is_authenticated:
 		return JsonResponse({'ok': False, 'error': 'session_expired'}, status=401)
 	return JsonResponse({'ok': True})
+
+
+@login_required
+@require_GET
+def risiko_reauth_done(request):
+	# 2026-12-22: Popup landing page after App Proxy/OIDC re-login – tells the editor tab via
+	# BroadcastChannel that it can retry pending saves without reloading (unsaved edits survive).
+	return render(request, 'risiko_reauth_done.html')
 
 
 def _risiko_scope_search_query(request):

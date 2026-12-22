@@ -278,7 +278,8 @@
 .risk-cell-hoy { background-color: #ffc8cd; }
 .risk-cell-empty { background-color: #f1f3f5; color: #6c757d; }
 </style>
-<script src="{% static 'risiko_api.js' %}" nonce="{{ request.csp_nonce }}"></script>
+{# 2026-12-22: Cache-bust risiko_api.js – re-login popup + retry instead of reload prompt. #}
+<script src="{% static 'risiko_api.js' %}?v=20261222-reauth-popup" nonce="{{ request.csp_nonce }}"></script>
 <script src="{% static 'risiko_rammeverk.js' %}" nonce="{{ request.csp_nonce }}"></script>
 <script nonce="{{ request.csp_nonce }}">
 document.addEventListener('DOMContentLoaded', function () {
