@@ -31,37 +31,59 @@
 	<hr>
 	{% endif %}
 
-	{% if systemer or  aktuelle_programvarer %}
-	<h6>Treff på system- og programvarenavn</h6>
-	<div style="display: grid; grid-template-columns: repeat(6, 1fr)">
-	{% for system in systemer %}
-		{% include "system_include_vis_ikon.html" with system=system %}
-	{% endfor %}
-	{% if aktuelle_programvarer %}
-		{% for p in aktuelle_programvarer %}
-		<div style="margin: 10px;">
-			<a href="{% url 'programvaredetaljer' pk=p.pk %}">
-				<img src="{% static 'programvare.png' %}">
-				<br>{{ p.programvarenavn }}</a>
-		</div>
-		{% endfor %}
+	{# 2026-12-22: Systems and software split into separate sections; systems, software, URLs and decommissioned systems shown as plain tables with half-size icons for easier overview. #}
+	{% if systemer %}
+	<h6>Treff på systemnavn</h6>
+	{% include "site_search_systemtabell.html" with systemer=systemer %}
 	{% endif %}
-	</div>
+
+
+	{% if aktuelle_programvarer %}
+	<hr>
+	<h6>Treff på programvarenavn</h6>
+	<table class="table table-sm">
+		<thead>
+			<tr>
+				<th></th>
+				<th>Programvare</th>
+				<th>Tilpassing</th>
+				<th>Livsløp</th>
+			</tr>
+		</thead>
+		<tbody>
+		{% for p in aktuelle_programvarer %}
+			{% url 'programvaredetaljer' pk=p.pk as url_programvaredetaljer %}
+			<tr>
+				<td style="width: 40px;"><a href="{{ url_programvaredetaljer }}"><img src="{% static 'programvare.png' %}" width="28" height="25" alt=""></a></td>
+				<td><a href="{{ url_programvaredetaljer }}">{{ p.programvarenavn }}</a></td>
+				<td>{% if p.programvarekategori %}{{ p.get_programvarekategori_display }}{% endif %}</td>
+				<td>{% if p.livslop_status %}{{ p.get_livslop_status_display }}{% endif %}</td>
+			</tr>
+		{% endfor %}
+		</tbody>
+	</table>
 	{% endif %}
 
 
 	{% if domenetreff %}
 	<hr>
 	<h6>Treff på URL-er</h6>
-	<div style="display: grid; grid-template-columns: repeat(6, 1fr)">
-
+	<table class="table table-sm">
+		<thead>
+			<tr>
+				<th></th>
+				<th>URL</th>
+			</tr>
+		</thead>
+		<tbody>
 		{% for d in domenetreff %}
-			<div style="margin: 10px; max-width: 150px; overflow-wrap: break-word;">
-				<a target="_blank" href="{{d.domene}}"><img src="{% static 'url.png' %}">
-				<br>{{d.domene}}</a>
-			</div>
+			<tr>
+				<td style="width: 40px;"><a target="_blank" href="{{ d.domene }}"><img src="{% static 'url.png' %}" width="24" height="30" alt=""></a></td>
+				<td style="overflow-wrap: anywhere;"><a target="_blank" href="{{ d.domene }}">{{ d.domene }}</a></td>
+			</tr>
 		{% endfor %}
-	</div>
+		</tbody>
+	</table>
 	{% endif %}
 
 
@@ -82,11 +104,7 @@
 	{% if potensielle_systemer %}
 	<hr>
 	<h6>Treff på tekst i systembeskrivelser</h6>
-	<div style="display: grid; grid-template-columns: repeat(6, 1fr)">
-	{% for system in potensielle_systemer %}
-		{% include "system_include_vis_ikon.html" with system=system %}
-	{% endfor %}
-	</div>
+	{% include "site_search_systemtabell.html" with systemer=potensielle_systemer %}
 	{% endif %}
 
 
@@ -181,11 +199,7 @@
 	{% if systemer_avviklet %}
 	<hr>
 	<h6>Treff på avviklede systemer</h6>
-	<div style="display: grid; grid-template-columns: repeat(6, 1fr)">
-	{% for system in systemer_avviklet %}
-		{% include "system_include_vis_ikon.html" with system=system %}
-	{% endfor %}
-	</div>
+	{% include "site_search_systemtabell.html" with systemer=systemer_avviklet %}
 	{% endif %}
 
 

@@ -8266,8 +8266,13 @@ def search(request):
 	#if (len(aktuelle_systemer) == 1) and (len(aktuelle_programvarer) == 0) and (len(domenetreff) == 0):  # bare ét systemtreff og ingen programvaretreff.
 	#   return redirect('systemdetaljer', aktuelle_systemer[0].pk)
 
-	aktuelle_systemer = aktuelle_systemer.order_by('-ibruk', Lower('systemnavn'))
-	potensielle_systemer = potensielle_systemer.order_by('ibruk', Lower('systemnavn'))
+	# 2026-12-22: Annotate active SystemBruk count per system hit – shown under each system icon in search results.
+	# Annotated after potensielle_systemer is built so the pk__in exclusion subquery stays a plain pk list.
+	# 2026-12-22: select_related driftsmodell – shown as a column in the search result tables.
+	antall_aktive_bruk = Count('systembruk_system', filter=Q(systembruk_system__ibruk=True), distinct=True)
+	aktuelle_systemer = aktuelle_systemer.select_related('driftsmodell_foreignkey').annotate(antall_aktive_bruk=antall_aktive_bruk).order_by('-ibruk', Lower('systemnavn'))
+	potensielle_systemer = potensielle_systemer.select_related('driftsmodell_foreignkey').annotate(antall_aktive_bruk=antall_aktive_bruk).order_by('ibruk', Lower('systemnavn'))
+	systemer_avviklet = systemer_avviklet.select_related('driftsmodell_foreignkey').annotate(antall_aktive_bruk=antall_aktive_bruk)
 	aktuelle_programvarer.order_by(Lower('programvarenavn'))
 	domenetreff.order_by(Lower('domene'))
 	aktuelle_adgrupper.order_by(Lower('common_name'))

@@ -1,24 +1,31 @@
 {% load static %}
+{# 2026-12-22: Rendered as a table row with half-size icon – search results moved from icon grid to plain tables. #}
+{# 2026-12-22: Show active SystemBruk count when the view annotates antall_aktive_bruk (search results). #}
 
 {% url "systemdetaljer" system.pk as url_systemdetaljer %}
-<div style="margin: 10px;">
-	<a href="{{ url_systemdetaljer }}">
+<tr>
+	<td style="width: 40px;">
+		<a href="{{ url_systemdetaljer }}">
 		{% if system.er_infrastruktur %}
-		<img src="{% static 'infra.png' %}">
+		<img src="{% static 'infra.png' %}" width="30" height="30" alt="">
 		{% elif system.er_integrasjon %}
-		<img src="{% static 'integrasjon.png' %}">
+		<img src="{% static 'integrasjon.png' %}" width="21" height="22" alt="">
 		{% elif system.er_saas %}
-		<img src="{% static 'system.png' %}">
+		<img src="{% static 'system.png' %}" width="32" height="30" alt="">
 		{% elif system.driftsmodell_foreignkey.type_plattform == 2 %}
-		<img src="{% static 'sky.png' %}">
+		<img src="{% static 'sky.png' %}" width="30" height="30" alt="">
 		{% else %}
-		<img src="{% static 'system.png' %}">
+		<img src="{% static 'system.png' %}" width="32" height="30" alt="">
 		{% endif %}
-		<br><span style="font-size: 13pt;">{{ system }}</span>
 		</a>
-		{% if system.driftsmodell_foreignkey %}<br>{{ system.driftsmodell_foreignkey }}{% endif %}
-		{% if system.livslop_status == 1 %}<br><span style="color:green;">Innføres</span>{% endif %}
-		{% if system.livslop_status == 5 %}<br><span style="color:red;">Skal byttes ut</span>{% endif %}
-		{% if system.livslop_status == 6 %}<br><span style="color:red;">Avvikles</span>{% endif %}
-		{% if system.livslop_status == 7 %}<br><span style="color:red;">Avviklet</span>{% endif %}
-</div>
+	</td>
+	<td><a href="{{ url_systemdetaljer }}">{{ system }}</a></td>
+	<td>{{ system.driftsmodell_foreignkey|default:"" }}</td>
+	<td>
+		{% if system.livslop_status == 1 %}<span style="color:green;">{{ system.get_livslop_status_display }}</span>
+		{% elif system.livslop_status == 5 or system.livslop_status == 6 or system.livslop_status == 7 %}<span style="color:red;">{{ system.get_livslop_status_display }}</span>
+		{% elif system.livslop_status %}{{ system.get_livslop_status_display }}
+		{% endif %}
+	</td>
+	<td>{% if system.antall_aktive_bruk is not None %}{{ system.antall_aktive_bruk }}{% endif %}</td>
+</tr>
