@@ -10,15 +10,24 @@
 
 {% block hovedinnhold %}
 
+	{# 2026-12-22: Headings as coloured band (Oslo dark blue accent) instead of bottom border, and no top border on the table header – fewer lines, more colour (user feedback). #}
 	{# 2026-12-22: Styled section headings – clearer separation between heading and results; <hr> between sections removed since the heading border replaces it. #}
 	<style>
 		.sok-overskrift {
 			font-size: 1.05rem;
 			font-weight: 600;
-			margin-top: 1.5rem;
-			margin-bottom: 0.75rem;
-			padding-bottom: 0.3rem;
-			border-bottom: 2px solid #dee2e6;
+			color: #2a2859;
+			background: #f4f2fb;
+			border-left: 4px solid #2a2859;
+			border-radius: 0 4px 4px 0;
+			padding: 0.45rem 0.75rem;
+			margin-top: 1.75rem;
+			margin-bottom: 0.5rem;
+		}
+		.sok-overskrift + table thead th {
+			border-top: 0;
+			color: #5c5878;
+			font-weight: 600;
 		}
 	</style>
 
