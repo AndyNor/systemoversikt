@@ -1,6 +1,7 @@
 {% load static %}
 {# 2026-12-22: Rendered as a table row with half-size icon – search results moved from icon grid to plain tables. #}
 {# 2026-12-22: Show active SystemBruk count when the view annotates antall_aktive_bruk (search results). #}
+{# 2026-12-22: Added Systemklassifisering cell – requested to see classification directly in search results. #}
 
 {% url "systemdetaljer" system.pk as url_systemdetaljer %}
 <tr>
@@ -20,6 +21,7 @@
 		</a>
 	</td>
 	<td><a href="{{ url_systemdetaljer }}">{{ system }}</a></td>
+	<td>{{ system.get_systemeierskapsmodell_display|default:"" }}</td>
 	<td>{{ system.driftsmodell_foreignkey|default:"" }}</td>
 	<td>
 		{% if system.livslop_status == 1 %}<span style="color:green;">{{ system.get_livslop_status_display }}</span>
