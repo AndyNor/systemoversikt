@@ -1,12 +1,14 @@
 {% load static %}
+{# 2026-12-22: Hover tooltip (native title) with first 300 chars of systembeskrivelse on icon and name links – requested for quick preview in search results while keeping links clickable. #}
 {# 2026-12-22: Rendered as a table row with half-size icon – search results moved from icon grid to plain tables. #}
 {# 2026-12-22: Show active SystemBruk count when the view annotates antall_aktive_bruk (search results). #}
 {# 2026-12-22: Added Systemklassifisering cell – requested to see classification directly in search results. #}
 
 {% url "systemdetaljer" system.pk as url_systemdetaljer %}
+{% with beskrivelse=system.systembeskrivelse|default:""|striptags|truncatechars:300 %}
 <tr>
 	<td style="width: 40px;">
-		<a href="{{ url_systemdetaljer }}">
+		<a href="{{ url_systemdetaljer }}"{% if beskrivelse %} title="{{ beskrivelse }}"{% endif %}>
 		{% if system.er_infrastruktur %}
 		<img src="{% static 'infra.png' %}" width="30" height="30" alt="">
 		{% elif system.er_integrasjon %}
@@ -20,7 +22,7 @@
 		{% endif %}
 		</a>
 	</td>
-	<td><a href="{{ url_systemdetaljer }}">{{ system }}</a></td>
+	<td><a href="{{ url_systemdetaljer }}"{% if beskrivelse %} title="{{ beskrivelse }}"{% endif %}>{{ system }}</a></td>
 	<td>{{ system.get_systemeierskapsmodell_display|default:"" }}</td>
 	<td>{{ system.driftsmodell_foreignkey|default:"" }}</td>
 	<td>
@@ -31,3 +33,4 @@
 	</td>
 	<td>{% if system.antall_aktive_bruk is not None %}{{ system.antall_aktive_bruk }}{% endif %}</td>
 </tr>
+{% endwith %}
