@@ -1,4 +1,5 @@
 {% extends "sikkerhet_index.html" %}
+{# 2026-12-22: Virksomhet links use virksomhet_sikkerhetsavvik_pk. #}
 {% load humanize %}
 {% load static %}
 
@@ -27,7 +28,7 @@
 <h5>Detaljer per virksomhet</h5>
 <ol style="column-count: 3;">
 {% for v in virksomheter %}
-	<li><a href="{% url 'virksomhet_sikkerhetsavvik' pk=v.pk %}">{{ v }}</a></li>
+	<li><a href="{% url 'virksomhet_sikkerhetsavvik_pk' pk=v.pk %}">{{ v }}</a></li>
 {% endfor %}
 </ol>
 

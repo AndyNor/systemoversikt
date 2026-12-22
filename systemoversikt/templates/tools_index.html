@@ -1,41 +1,43 @@
 {% extends "index.html" %}
+{# 2026-12-22: Sidemeny highlight via resolver_match.url_name instead of path substring. #}
 {# 2026-11-01: Moved «Elektronisk arkiv (gamle felt)» to system_index under Rapporter. #}
 {# 2026-09-29: Sidemeny link to users-by-email tool. #}
 {# 2026-09-29: Sidemeny link to DRIFT users not in list tool. #}
 
 {% block sidemeny %}
+{% with rn=request.resolver_match %}
 
 	{% url 'tool_word_count' as url_tool_word_count %}
-	<a href="{{url_tool_word_count}}" class="btn btn-sm btn-link {% if url_tool_word_count in request.path %}fremhev{% endif %}">Ordteller</a><br>
+	<a href="{{url_tool_word_count}}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'tool_word_count' %}fremhev{% endif %}">Ordteller</a><br>
 
 	{% url 'tool_unique_items' as url_tool_unique_items %}
-	<a href="{{url_tool_unique_items}}" class="btn btn-sm btn-link {% if url_tool_unique_items in request.path %}fremhev{% endif %}">Unike elementer</a><br>
+	<a href="{{url_tool_unique_items}}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'tool_unique_items' %}fremhev{% endif %}">Unike elementer</a><br>
 
 	{% url 'tool_compare_items' as url_tool_compare_items %}
-	<a href="{{url_tool_compare_items}}" class="btn btn-sm btn-link {% if url_tool_compare_items in request.path %}fremhev{% endif %}">Union og snitt</a><br>
+	<a href="{{url_tool_compare_items}}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'tool_compare_items' %}fremhev{% endif %}">Union og snitt</a><br>
 
 	{% url 'tool_drift_users_not_in_list' as url_tool_drift_users_not_in_list %}
-	<a href="{{url_tool_drift_users_not_in_list}}" class="btn btn-sm btn-link {% if url_tool_drift_users_not_in_list in request.path %}fremhev{% endif %}">DRIFT-brukere utenfor liste</a><br>
+	<a href="{{url_tool_drift_users_not_in_list}}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'tool_drift_users_not_in_list' %}fremhev{% endif %}">DRIFT-brukere utenfor liste</a><br>
 
 	{% url 'tool_users_by_email' as url_tool_users_by_email %}
-	<a href="{{url_tool_users_by_email}}" class="btn btn-sm btn-link {% if url_tool_users_by_email in request.path %}fremhev{% endif %}">Brukere etter e-post</a><br>
+	<a href="{{url_tool_users_by_email}}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'tool_users_by_email' %}fremhev{% endif %}">Brukere etter e-post</a><br>
 
 	{% url 'tool_docx2html' as url_tool_docx2html %}
-	<a href="{{url_tool_docx2html}}" class="btn btn-sm btn-link {% if url_tool_docx2html in request.path %}fremhev{% endif %}">Word til HTML</a><br>
+	<a href="{{url_tool_docx2html}}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'tool_docx2html' %}fremhev{% endif %}">Word til HTML</a><br>
 
 	{% url 'tool_systemimport' as url_tool_systemimport %}
-	<a href="{{url_tool_systemimport}}" class="btn btn-sm btn-link {% if url_tool_systemimport in request.path %}fremhev{% endif %}">Importer systemer</a><br>
+	<a href="{{url_tool_systemimport}}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'tool_systemimport' %}fremhev{% endif %}">Importer systemer</a><br>
 
 	{% url 'tool_csv_converter' as url_tool_csv_converter %}
-	<a href="{{url_tool_csv_converter}}" class="btn btn-sm btn-link {% if url_tool_csv_converter in request.path %}fremhev{% endif %}">CSV-konverter</a><br>
+	<a href="{{url_tool_csv_converter}}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'tool_csv_converter' %}fremhev{% endif %}">CSV-konverter</a><br>
 
 	{% url 'tool_ntfs' as url_tool_ntfs %}
-	<a href="{{url_tool_ntfs}}" class="btn btn-sm btn-link {% if url_tool_ntfs in request.path %}fremhev{% endif %}">NTFS / SDDL</a><br>
+	<a href="{{url_tool_ntfs}}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'tool_ntfs' %}fremhev{% endif %}">NTFS / SDDL</a><br>
 
 	{% url 'tool_service_announcements' as url_tool_service_announcements %}
-	<a href="{{url_tool_service_announcements}}" class="btn btn-sm btn-link {% if url_tool_service_announcements in request.path %}fremhev{% endif %}">Service announcements</a><br>
+	<a href="{{url_tool_service_announcements}}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'tool_service_announcements' %}fremhev{% endif %}">Service announcements</a><br>
 
-
+{% endwith %}
 {% endblock sidemeny %}
 
 {% block main_content %}
@@ -46,4 +48,3 @@
 	{% endblock hovedinnhold %}
 
 {% endblock main_content %}
-

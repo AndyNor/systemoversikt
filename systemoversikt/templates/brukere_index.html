@@ -1,67 +1,69 @@
 {% extends "index.html" %}
+{# 2026-12-22: Sidemeny highlight via resolver_match.url_name instead of path substring. #}
 
 {% block sidemeny %}
+{% with rn=request.resolver_match %}
 
 	<h6>Organisering</h6>
 
 	{% url 'virksomhet_enhetsok' as url_virksomhet_enhetsok %}
-	<a href="{{ url_virksomhet_enhetsok }}" class="btn btn-sm btn-link {% if url_virksomhet_enhetsok in request.path %}fremhev{% endif %}">HR-organisasjon</a>
+	<a href="{{ url_virksomhet_enhetsok }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'virksomhet_enhetsok' or rn and rn.url_name == 'enhet_detaljer' %}fremhev{% endif %}">HR-organisasjon</a>
 
 	<br><br>
 	<h6>Brukeridenter</h6>
 
 	{% url 'bruker_sok' as url_bruker_sok %}
-	<a href="{{ url_bruker_sok }}" class="btn btn-sm btn-link {% if url_bruker_sok in request.path %}fremhev{% endif %}">Brukersøk AD</a>
+	<a href="{{ url_bruker_sok }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'bruker_sok' or rn and rn.url_name == 'bruker_detaljer' or rn and rn.url_name == 'bruker_telefon' %}fremhev{% endif %}">Brukersøk AD</a>
 
 	{% url 'entra_id_oppslag' as url_entra_id_oppslag %}
-	<a href="{{ url_entra_id_oppslag }}" class="btn btn-sm btn-link {% if url_entra_id_oppslag in request.path %}fremhev{% endif %}">Brukersøk Entra ID</a>
+	<a href="{{ url_entra_id_oppslag }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'entra_id_oppslag' %}fremhev{% endif %}">Brukersøk Entra ID</a>
 
 	{% url 'cmdb_ad_brukerlistesok' as url_cmdb_ad_brukerlistesok %}
-	<a href="{{ url_cmdb_ad_brukerlistesok }}" class="btn btn-sm btn-link {% if url_cmdb_ad_brukerlistesok in request.path %}fremhev{% endif %}">Listesøk (eksakt)</a>
+	<a href="{{ url_cmdb_ad_brukerlistesok }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'cmdb_ad_brukerlistesok' %}fremhev{% endif %}">Listesøk (eksakt)</a>
 
 
 
 	<br><br>
 	<h6>Tilgangsgrupper</h6>
 	{% url 'adorgunit_detaljer' as url_adorgunit_detaljer %}
-	<a href="{{ url_adorgunit_detaljer }}" class="btn btn-sm btn-link {% if url_adorgunit_detaljer in request.path %}fremhev{% endif %}">OU-strukturen</a>
+	<a href="{{ url_adorgunit_detaljer }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'adorgunit_detaljer' or rn and rn.url_name == 'adorgunit_detaljer_pk' %}fremhev{% endif %}">OU-strukturen</a>
 
 	{% url 'alle_adgrupper' as url_alle_adgrupper %}
-	<a href="{{ url_alle_adgrupper }}" class="btn btn-sm btn-link {% if url_alle_adgrupper in request.path %}fremhev{% endif %}">Tilgangsgrupper</a>
+	<a href="{{ url_alle_adgrupper }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'alle_adgrupper' or rn and rn.url_name == 'adgruppe_detaljer' or rn and rn.url_name == 'adgruppe_graf' %}fremhev{% endif %}">Tilgangsgrupper</a>
 
 	{% url 'ad_gruppeanalyse' as url_ad_gruppeanalyse %}
-	<a href="{{ url_ad_gruppeanalyse }}" class="btn btn-sm btn-link {% if url_ad_gruppeanalyse in request.path %}fremhev{% endif %}">Gruppeanalyse</a>
+	<a href="{{ url_ad_gruppeanalyse }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'ad_gruppeanalyse' %}fremhev{% endif %}">Gruppeanalyse</a>
 
 
 	<br><br>
 	<h6>Rapporter</h6>
 
 	{% url 'tbrukere' as url_tbrukere %}
-	<a href="{{ url_tbrukere }}" class="btn btn-sm btn-link {% if url_tbrukere in request.path %}fremhev{% endif %}">Kopibrukere</a><br>
+	<a href="{{ url_tbrukere }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'tbrukere' %}fremhev{% endif %}">Kopibrukere</a><br>
 
 	{% url 'cmdb_uten_epost_stat' as url_cmdb_uten_epost_stat %}
-	<a href="{{ url_cmdb_uten_epost_stat }}" class="btn btn-sm btn-link {% if url_cmdb_uten_epost_stat in request.path %}fremhev{% endif %}">Brukere uten e-post</a><br>
+	<a href="{{ url_cmdb_uten_epost_stat }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'cmdb_uten_epost_stat' %}fremhev{% endif %}">Brukere uten e-post</a><br>
 
 
 	{% url 'cmdb_ad_flere_brukeridenter' as url_cmdb_ad_flere_brukeridenter %}
-	<a href="{{ url_cmdb_ad_flere_brukeridenter }}" class="btn btn-sm btn-link {% if url_cmdb_ad_flere_brukeridenter in request.path %}fremhev{% endif %}">Personer med flere identer</a>
+	<a href="{{ url_cmdb_ad_flere_brukeridenter }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'cmdb_ad_flere_brukeridenter' %}fremhev{% endif %}">Personer med flere identer</a>
 
 	{% url 'rapport_entra_id_auth' as url_rapport_entra_id_auth %}
-	<a href="{{ url_rapport_entra_id_auth }}" class="btn btn-sm btn-link {% if url_rapport_entra_id_auth in request.path %}fremhev{% endif %}">Entra ID MFA</a><br>
+	<a href="{{ url_rapport_entra_id_auth }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'rapport_entra_id_auth' %}fremhev{% endif %}">Entra ID MFA</a><br>
 
 	{% url 'ad_analyse' as url_ad_analyse %}
-	<a href="{{ url_ad_analyse }}?antall=0" class="btn btn-sm btn-link {% if url_ad_analyse in request.path %}fremhev{% endif %}">Tomme tilgangsgrupper ⏱️</a>
+	<a href="{{ url_ad_analyse }}?antall=0" class="btn btn-sm btn-link {% if rn and rn.url_name == 'ad_analyse' %}fremhev{% endif %}">Tomme tilgangsgrupper ⏱️</a>
 
 	{% url 'o365_lisenser' as url_o365_lisenser %}
-	<a href="{{ url_o365_lisenser }}" class="btn btn-sm btn-link {% if url_o365_lisenser in request.path %}fremhev{% endif %}">M365-lisenser</a><br>
+	<a href="{{ url_o365_lisenser }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'o365_lisenser' %}fremhev{% endif %}">M365-lisenser</a><br>
 
 	{% url 'rapport_ad_identer' as url_rapport_ad_identer %}
-	<a href="{{ url_rapport_ad_identer }}" class="btn btn-sm btn-link {% if url_rapport_ad_identer in request.path %}fremhev{% endif %}">AD-identnedbryting</a><br>
+	<a href="{{ url_rapport_ad_identer }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'rapport_ad_identer' %}fremhev{% endif %}">AD-identnedbryting</a><br>
 
 	{% url 'rapport_ad_adgrupper' as url_rapport_ad_adgrupper %}
-	<a href="{{ url_rapport_ad_adgrupper }}" class="btn btn-sm btn-link {% if url_rapport_ad_adgrupper in request.path %}fremhev{% endif %}">Grupper over tid</a><br>
+	<a href="{{ url_rapport_ad_adgrupper }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'rapport_ad_adgrupper' %}fremhev{% endif %}">Grupper over tid</a><br>
 
-
+{% endwith %}
 {% endblock sidemeny %}
 
 
@@ -69,4 +71,3 @@
 	<h3>{% block overskrift %}{% endblock overskrift %}</h3>
 	{% block hovedinnhold %}{% endblock hovedinnhold %}
 {% endblock main_content %}
-

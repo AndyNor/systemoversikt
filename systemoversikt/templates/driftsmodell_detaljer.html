@@ -1,3 +1,4 @@
+{# 2026-12-22: Virksomhet links use driftsmodell_virksomhet_pk. #}
 {# 2026-11-26: Banner + tag when driftsplattform.avviklet is set. #}
 {# 2026-11-25: Show forvalter_kontaktpersoner_referanse under Om plattformen. #}
 {# 2026-11-05: Merged system list + forvalter filter; isolert as tag; tilgj. column. #}
@@ -12,7 +13,7 @@
 {% block overskrift %}
 	{{ driftsmodell.navn }}
 	{% if driftsmodell.ansvarlig_virksomhet %}
-		{% url 'driftsmodell_virksomhet' pk=driftsmodell.ansvarlig_virksomhet.pk as url_ansvarlig %}
+		{% url 'driftsmodell_virksomhet_pk' pk=driftsmodell.ansvarlig_virksomhet.pk as url_ansvarlig %}
 		<a href="{{ url_ansvarlig }}" class="badge badge-light border driftsmodell-virksomhet-tag" title="{{ driftsmodell.ansvarlig_virksomhet }}">{{ driftsmodell.ansvarlig_virksomhet.virksomhetsforkortelse }}</a>
 	{% endif %}
 	{% if driftsmodell.avviklet %}
@@ -461,7 +462,7 @@
 				<dt>Ansvarlig virksomhet</dt>
 				<dd>
 					{% if driftsmodell.ansvarlig_virksomhet %}
-						{% url 'driftsmodell_virksomhet' pk=driftsmodell.ansvarlig_virksomhet.pk as url_ansvarlig %}
+						{% url 'driftsmodell_virksomhet_pk' pk=driftsmodell.ansvarlig_virksomhet.pk as url_ansvarlig %}
 						<a href="{{ url_ansvarlig }}" class="badge badge-light border driftsmodell-virksomhet-tag" title="{{ driftsmodell.ansvarlig_virksomhet }}">{{ driftsmodell.ansvarlig_virksomhet.virksomhetsforkortelse }}</a>
 						<span class="small text-muted">{{ driftsmodell.ansvarlig_virksomhet.virksomhetsnavn }}</span>
 					{% else %}
@@ -483,7 +484,7 @@
 						{% url 'detaljer_driftsmodell' pk=driftsmodell.overordnet_plattform.pk as url_overordnet %}
 						<a href="{{ url_overordnet }}">{{ driftsmodell.overordnet_plattform.navn }}</a>
 						{% if driftsmodell.overordnet_plattform.ansvarlig_virksomhet %}
-							{% url 'driftsmodell_virksomhet' pk=driftsmodell.overordnet_plattform.ansvarlig_virksomhet.pk as url_over_virk %}
+							{% url 'driftsmodell_virksomhet_pk' pk=driftsmodell.overordnet_plattform.ansvarlig_virksomhet.pk as url_over_virk %}
 							<a href="{{ url_over_virk }}" class="badge badge-light border driftsmodell-virksomhet-tag" title="{{ driftsmodell.overordnet_plattform.ansvarlig_virksomhet }}">{{ driftsmodell.overordnet_plattform.ansvarlig_virksomhet.virksomhetsforkortelse }}</a>
 						{% endif %}
 					{% else %}
@@ -499,7 +500,7 @@
 							<span>
 								<a href="{{ url_barn }}">{{ barn.navn }}</a>
 								{% if barn.ansvarlig_virksomhet %}
-									{% url 'driftsmodell_virksomhet' pk=barn.ansvarlig_virksomhet.pk as url_barn_virk %}
+									{% url 'driftsmodell_virksomhet_pk' pk=barn.ansvarlig_virksomhet.pk as url_barn_virk %}
 									<a href="{{ url_barn_virk }}" class="badge badge-light border driftsmodell-virksomhet-tag" title="{{ barn.ansvarlig_virksomhet }}">{{ barn.ansvarlig_virksomhet.virksomhetsforkortelse }}</a>
 								{% endif %}{% if not forloop.last %}<span class="text-muted">·</span>{% endif %}
 							</span>

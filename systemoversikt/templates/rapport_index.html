@@ -1,12 +1,13 @@
 {% extends "index.html" %}
+{# 2026-12-22: Sidemeny highlight via resolver_match.url_name instead of path substring. #}
 
 {% block sidemeny %}
+{% with rn=request.resolver_match %}
 
 	<h6>For sluttbrukere</h6>
 
 		{% url 'rapport_named_locations' as url_rapport_named_locations %}
-		<a href="{{ url_rapport_named_locations }}" class="btn btn-sm btn-link {% if url_rapport_named_locations in request.path %}fremhev{% endif %}">Gule og rød land</a><br>
-
+		<a href="{{ url_rapport_named_locations }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'rapport_named_locations' %}fremhev{% endif %}">Gule og rød land</a><br>
 
 
 
@@ -14,44 +15,44 @@
 	<hr><h6>Enterprise applications</h6>
 
 		{% url 'azure_applications' as url_azure_applications %}
-		<a href="{{ url_azure_applications }}" class="btn btn-sm btn-link {% if url_azure_applications in request.path %}fremhev{% endif %}">Service principals</a><br>
+		<a href="{{ url_azure_applications }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'azure_applications' %}fremhev{% endif %}">Service principals</a><br>
 
 		{% url 'azure_user_consents' as url_azure_user_consents %}
-		<a href="{{ url_azure_user_consents }}" class="btn btn-sm btn-link {% if url_azure_user_consents in request.path %}fremhev{% endif %}">User consents</a><br>
+		<a href="{{ url_azure_user_consents }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'azure_user_consents' %}fremhev{% endif %}">User consents</a><br>
 
 		{% url 'azure_application_keys_expired' as url_azure_application_keys_expired %}
-		<a href="{{ url_azure_application_keys_expired }}" class="btn btn-sm btn-link {% if url_azure_application_keys_expired in request.path %}fremhev{% endif %}">Nøkler utgått</a><br>
+		<a href="{{ url_azure_application_keys_expired }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'azure_application_keys_expired' %}fremhev{% endif %}">Nøkler utgått</a><br>
 
 		{% url 'azure_application_keys_soon' as url_azure_application_keys_soon %}
-		<a href="{{ url_azure_application_keys_soon }}" class="btn btn-sm btn-link {% if url_azure_application_keys_soon in request.path %}fremhev{% endif %}">Nøkler snart utgår</a><br>
+		<a href="{{ url_azure_application_keys_soon }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'azure_application_keys_soon' %}fremhev{% endif %}">Nøkler snart utgår</a><br>
 
 		{% url 'azure_application_keys_active' as url_azure_application_keys_active %}
-		<a href="{{ url_azure_application_keys_active }}" class="btn btn-sm btn-link {% if url_azure_application_keys_active in request.path %}fremhev{% endif %}">Aktive nøkler</a><br>
+		<a href="{{ url_azure_application_keys_active }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'azure_application_keys_active' %}fremhev{% endif %}">Aktive nøkler</a><br>
 
 	<hr><h6>Conditional access</h6>
 
 		{# 2026-10-02: CA-oversikt before CA-regler – overview is the primary entry point. #}
 		{% url 'rapport_conditional_access_overview' as url_rapport_conditional_access_overview %}
-		<a href="{{ url_rapport_conditional_access_overview }}" class="btn btn-sm btn-link {% if url_rapport_conditional_access_overview in request.path %}fremhev{% endif %}">CA-oversikt</a><br>
+		<a href="{{ url_rapport_conditional_access_overview }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'rapport_conditional_access_overview' %}fremhev{% endif %}">CA-oversikt</a><br>
 
 		{% url 'rapport_conditional_access_rules' as url_rapport_conditional_access_rules %}
-		<a href="{{ url_rapport_conditional_access_rules }}" class="btn btn-sm btn-link {% if url_rapport_conditional_access_rules in request.path %}fremhev{% endif %}">CA-regler</a><br>
+		<a href="{{ url_rapport_conditional_access_rules }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'rapport_conditional_access_rules' or rn and rn.url_name == 'rapport_conditional_access_rule' %}fremhev{% endif %}">CA-regler</a><br>
 
 		{% url 'rapport_conditional_access_changes' as url_rapport_conditional_access_changes %}
-		<a href="{{ url_rapport_conditional_access_changes }}" class="btn btn-sm btn-link {% if url_rapport_conditional_access_changes in request.path %}fremhev{% endif %}">CA-endringer</a><br>
+		<a href="{{ url_rapport_conditional_access_changes }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'rapport_conditional_access_changes' %}fremhev{% endif %}">CA-endringer</a><br>
 
 		{% url 'rapport_azure_named_locations' as url_rapport_azure_named_locations %}
-		<a href="{{ url_rapport_azure_named_locations }}" class="btn btn-sm btn-link {% if url_rapport_azure_named_locations in request.path %}fremhev{% endif %}">Named locations</a><br>
+		<a href="{{ url_rapport_azure_named_locations }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'rapport_azure_named_locations' %}fremhev{% endif %}">Named locations</a><br>
 
 
 
 
 
 
+{% endwith %}
 {% endblock sidemeny %}
 
 {% block main_content %}
 	<h3>{% block overskrift %}{% endblock overskrift %}</h3>
 	{% block hovedinnhold %}{% endblock hovedinnhold %}
 {% endblock main_content %}
-

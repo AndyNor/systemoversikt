@@ -1,4 +1,5 @@
 {% extends "brukere_index.html" %}
+{# 2026-12-22: Parent OU link uses adorgunit_detaljer_pk. #}
 {% load humanize %}
 {% load static %}
 
@@ -23,7 +24,7 @@
 	<p>
 		🆔 {{ gruppe.distinguishedname }}<br>
 		{% if gruppe.parent %}
-		📁<a href="{% url 'adorgunit_detaljer' pk=gruppe.parent.pk %}"> {{ gruppe.parent }}</a><br>
+		📁<a href="{% url 'adorgunit_detaljer_pk' pk=gruppe.parent.pk %}"> {{ gruppe.parent }}</a><br>
 		{% endif %}
 	</p>
 	<hr>

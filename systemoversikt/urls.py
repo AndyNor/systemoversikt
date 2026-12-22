@@ -2,6 +2,7 @@
 The `urlpatterns` list routes URLs to views. For more information please see:
 	https://docs.djangoproject.com/en/1.11/topics/http/urls/
 """
+# 2026-12-22: Anchor loose routes, unique URL names, tighter captures – stops prefix swallow and reverse slash mismatch.
 # 2026-12-22: /virksomhet/arkivprotokoll/<pk>/ registered before virksomhet/<pk>/.
 # 2026-12-18: /virksomhet/systemer/<pk>/import/ – UDE Excel system catalogue import.
 # 2026-12-18: /virksomhet/systemer/<pk>/ – combined bruk/forvalter/drifter overview.
@@ -80,7 +81,7 @@ urlpatterns = [
 	re_path(r'^favicon\.ico$', favicon_view),
 	re_path(r'^debug_info$', views.debug_info, name='debug_info'),
 	re_path(r'^$', views.home, name='home'),
-	re_path(r'^chart/', views.home_chart, name='home_chart'),
+	re_path(r'^chart/$', views.home_chart, name='home_chart'),
 	re_path(r'^oidc/', include('mozilla_django_oidc.urls')),
 	re_path(r'^oidc-login-failed/$', views.oidc_login_failure_view, name='oidc_login_failure'),
 	re_path(r'^login/$', admin.site.login, name='login'),
@@ -94,7 +95,7 @@ urlpatterns = [
 
 
 
-	re_path(r'^admin/profil/', views.minside, name="minside"),
+	re_path(r'^admin/profil/$', views.minside, name="minside"),
 	re_path(r'^admin/logger/database/$', views.logger, name='logger'),
 	re_path(r'^admin/logger/audit/$', views.logger_audit, name='logger_audit'),
 	re_path(r'^admin/logger/autentisering/$', views.logger_autentisering, name='logger_autentisering'),
@@ -136,13 +137,13 @@ urlpatterns = [
 	re_path(r'^brukere/ad_lookup/$', views.ad, name='ad'),
 	re_path(r'^brukere/ad_analyse/$', views.ad_analyse, name='ad_analyse'),
 	re_path(r'^brukere/ad_orgunit/$', views.adorgunit_detaljer, name='adorgunit_detaljer'),
-	re_path(r'^brukere/ad_orgunit/(?P<pk>\d{1,8})/$', views.adorgunit_detaljer, name='adorgunit_detaljer'),
+	re_path(r'^brukere/ad_orgunit/(?P<pk>\d{1,8})/$', views.adorgunit_detaljer, name='adorgunit_detaljer_pk'),
 	re_path(r'^brukere/ad_lookup/(?P<name>[-._a-zA-Z0-9\s]{2,100})/$', views.ad_details, name='ad_details'),  #denne må komme etter ad/adgrupper/
 	# i AD er følgende tegn ulovlige: # + " \ < > ; (RFC 2253)
 	# komma tillates da det brukes for å skille elementer fra hverandre
 	# leading space eller #, samt trailing space er heller ikke tillatt, men vi gjør ikke noe med dem.
-	re_path(r'^brukere/ad_lookup_recursive/(?P<group>[^#\+\"\\\<\>\;]{2,200})/$', views.recursive_group_members, name='recursive_group_members'),
-	re_path(r'^brukere/ad_lookup_exact/(?P<name>[^#\+\"\\\<\>\;]{2,200})/$', views.ad_exact, name='ad_exact'),
+	re_path(r'^brukere/ad_lookup_recursive/(?P<group>[^/#\+\"\\\<\>\;]{2,200})/$', views.recursive_group_members, name='recursive_group_members'),
+	re_path(r'^brukere/ad_lookup_exact/(?P<name>[^/#\+\"\\\<\>\;]{2,200})/$', views.ad_exact, name='ad_exact'),
 	re_path(r'^brukere/ad_gruppeanalyse/$', views.ad_gruppeanalyse, name='ad_gruppeanalyse'),
 	re_path(r'^brukere/o365_lisenser/$', views.o365_lisenser, name='o365_lisenser'),
 	re_path(r'^brukere/entra_id/auth/$', views.rapport_entra_id_auth, name='rapport_entra_id_auth'),
@@ -167,7 +168,7 @@ urlpatterns = [
 	re_path(r'^sikkerhet/vulnstats/severity/(?P<severity>\d{1})/$', views.vulnstats_severity, name="vulnstats_severity"),
 	re_path(r'^sikkerhet/vulnstats/severity/exploited/(?P<severity>\d{1})/$', views.vulnstats_severity_known_exploited, name="vulnstats_severity_known_exploited"),
 	re_path(r'^sikkerhet/vulnstats/severity/exploited/public_facing/(?P<severity>\d{1})/$', views.vulnstats_severity_known_exploited_public, name="vulnstats_severity_known_exploited_public"),
-	re_path(r'^sikkerhet/vulnstats/whereis/(?P<vuln>.+)?/$', views.vulnstats_whereis, name="vulnstats_whereis"),
+	re_path(r'^sikkerhet/vulnstats/whereis/(?P<vuln>[^/]+)?/$', views.vulnstats_whereis, name="vulnstats_whereis"),
 	re_path(r'^sikkerhet/vulnstats/ukjente_servere/$', views.vulnstats_ukjente_servere, name="vulnstats_ukjente_servere"),
 	re_path(r'^sikkerhet/vulnstats/eol/(?P<severity>\d{1})/$', views.vulnstats_severity_eol, name="vulnstats_severity_eol"),
 	re_path(r'^sikkerhet/vulnstats/severity/not_current/(?P<severity>\d{1})/$', views.vulnstats_severity_not_current, name="vulnstats_severity_not_current"),
@@ -175,7 +176,8 @@ urlpatterns = [
 	re_path(r'^sikkerhet/vulnstats/severity/exploited/public_facing/not_current/(?P<severity>\d{1})/$', views.vulnstats_severity_known_exploited_public_not_current, name="vulnstats_severity_known_exploited_public_not_current"),
 	re_path(r'^sikkerhet/vulnstats/all_offerings/$', views.vulnstats_offerings, name="vulnstats_offerings"),
 	re_path(r'^sikkerhet/vulnstats/search/$', views.vulnstats_search, name="vulnstats_search"),
-	re_path(r'^sikkerhet/vulnstats/offering/(?P<pk>\d{1,8})?', views.vulnstats_offering, name="vulnstats_offering"),
+	re_path(r'^sikkerhet/vulnstats/offering/$', views.vulnstats_offering, name="vulnstats_offering_liste"),
+	re_path(r'^sikkerhet/vulnstats/offering/(?P<pk>\d{1,8})/$', views.vulnstats_offering, name="vulnstats_offering"),
 	re_path(r'^sikkerhet/vulnstats/all/$', views.vulnstats_all, name="vulnstats_all"),
 	re_path(r'^sikkerhet/vulnstats/datakvalitet/$', views.vulnstats_datakvalitet, name="vulnstats_datakvalitet"),
 	re_path(r'^sikkerhet/vulnstats/netteverk/$', views.vulnstats_nettverk, name="vulnstats_nettverk"),
@@ -427,7 +429,7 @@ urlpatterns = [
 	re_path(r'^virksomhet/vanlige_brukere/(?P<pk>\d{1,8})/$', views.ansatte_virksomhet, name='ansatte_virksomhet'),
 	re_path(r'^virksomhet/passwdneverexpire/(?P<pk>\d{1,8})/$', views.passwdneverexpire, name='passwdneverexpire'),
 	re_path(r'^virksomhet/ansvarlige/$', views.virksomhet_ansvarlige, name='virksomhet_ansvarlige'),
-	re_path(r'^virksomhet/ansvarlige/(?P<pk>\d{1,8})/$', views.virksomhet_ansvarlige, name='virksomhet_ansvarlige'),
+	re_path(r'^virksomhet/ansvarlige/(?P<pk>\d{1,8})/$', views.virksomhet_ansvarlige, name='virksomhet_ansvarlige_pk'),
 	re_path(r'^virksomhet/min/$', views.min_virksomhet, name='min_virksomhet'),
 	re_path(r'^virksomhet/arkivplan/(?P<pk>\d{1,8})/$', views.virksomhet_arkivplan, name='virksomhet_arkivplan'),
 	re_path(r'^virksomhet/sertifikatmyndighet/$', views.sertifikatmyndighet, name='sertifikatmyndighet'),
@@ -439,28 +441,29 @@ urlpatterns = [
 	re_path(r'^virksomhet/systembruk/(?P<pk>\d{1,8})/$', views.all_bruk_for_virksomhet, name='all_bruk_for_virksomhet'),
 	re_path(r'^virksomhet/systembruk/(?P<pk>\d{1,8})/avviklet/$', views.avviklet_bruk_for_virksomhet, name='avviklet_bruk_for_virksomhet'),
 	re_path(r'^virksomhet/systemeforvalter/basis/$', views.systemer_virksomhet_ansvarlig_for, name='systemer_virksomhet_ansvarlig_for'),
-	re_path(r'^virksomhet/systemeforvalter/basis/(?P<pk>\d{1,8})/$', views.systemer_virksomhet_ansvarlig_for, name='systemer_virksomhet_ansvarlig_for'),
+	re_path(r'^virksomhet/systemeforvalter/basis/(?P<pk>\d{1,8})/$', views.systemer_virksomhet_ansvarlig_for, name='systemer_virksomhet_ansvarlig_for_pk'),
 	re_path(r'^virksomhet/systemeransvarligfor/fip/(?P<pk>\d{1,8})/$', views.systemer_virksomhet_ansvarlig_for_fip, name='systemer_virksomhet_ansvarlig_for_fip'),
 	re_path(r'^virksomhet/klienter/(?P<pk>\d{1,8})/$', views.klienter_hos_virksomhet, name='klienter_hos_virksomhet'),
 	re_path(r'^virksomhet/sikkerhetsavvik/$', views.virksomhet_sikkerhetsavvik, name='virksomhet_sikkerhetsavvik'),
-	re_path(r'^virksomhet/sikkerhetsavvik/(?P<pk>\d{1,8})/$', views.virksomhet_sikkerhetsavvik, name='virksomhet_sikkerhetsavvik'),
+	re_path(r'^virksomhet/sikkerhetsavvik/(?P<pk>\d{1,8})/$', views.virksomhet_sikkerhetsavvik, name='virksomhet_sikkerhetsavvik_pk'),
 	re_path(r'^virksomhet/leverandortilgang/(?P<pk>\d{1,8})/$', views.virksomhet_leverandortilgang, name='virksomhet_leverandortilgang'),
 	re_path(r'^virksomhet/lokasjoner/(?P<pk>\d{1,8})/$', views.lokasjoner_hos_virksomhet, name='lokasjoner_hos_virksomhet'),
 	#re_path(r'^virksomhet/tilgangsgrupper/$', views.virksomhet_adgruppe_detaljer, name='virksomhet_adgruppe_detaljer'),
 	re_path(r'^virksomhet/systemer/forvalter/sikkerhetsvurderinger/$', views.virksomhet_forvalter_isk, name='virksomhet_forvalter_isk'),
-	re_path(r'^virksomhet/systemer/forvalter/sikkerhetsvurderinger/(?P<pk>\d{1,8})/$', views.virksomhet_forvalter_isk, name='virksomhet_forvalter_isk'),
+	re_path(r'^virksomhet/systemer/forvalter/sikkerhetsvurderinger/(?P<pk>\d{1,8})/$', views.virksomhet_forvalter_isk, name='virksomhet_forvalter_isk_pk'),
 	# 2026-12-18: Combined bruk/forvalter/drifter overview (after more specific systemer/forvalter routes).
 	# 2026-12-18: UDE Excel system import (must be before bare systemer/<pk>/).
 	re_path(r'^virksomhet/systemer/(?P<pk>\d{1,8})/import/$', views.virksomhet_systemer_import, name='virksomhet_systemer_import'),
 	re_path(r'^virksomhet/systemer/$', views.virksomhet_systemer_oversikt, name='virksomhet_systemer_oversikt'),
-	re_path(r'^virksomhet/systemer/(?P<pk>\d{1,8})/$', views.virksomhet_systemer_oversikt, name='virksomhet_systemer_oversikt'),
+	re_path(r'^virksomhet/systemer/(?P<pk>\d{1,8})/$', views.virksomhet_systemer_oversikt, name='virksomhet_systemer_oversikt_pk'),
 	re_path(r'^virksomhet/drift/prioriteringer/$', views.drift_beredskap_redirect, name='drift_beredskap_redirect'),
 	re_path(r'^virksomhet/drift/prioriteringer/(?P<pk>\d{1,8})/$', views.drift_beredskap, name='drift_beredskap'),
 	#re_path(r'^virksomhet/drift/prioriteringer/(?P<pk>\d{1,8})/(?P<eier>\d{1,8})$', views.drift_beredskap, name='drift_beredskap_for_eier'),
 	re_path(r'^virksomhet/systemerdrifter/$', views.driftsmodell_virksomhet, name='driftsmodell_virksomhet'),
-	re_path(r'^virksomhet/systemerdrifter/(?P<pk>\d{1,8})/$', views.driftsmodell_virksomhet, name='driftsmodell_virksomhet'),
+	re_path(r'^virksomhet/systemerdrifter/(?P<pk>\d{1,8})/$', views.driftsmodell_virksomhet, name='driftsmodell_virksomhet_pk'),
 	re_path(r'^virksomhet/driftsmodell/klassifisering/(?P<pk>\d{1,8})/$', views.driftsmodell_virksomhet_klassifisering, name='driftsmodell_virksomhet_klassifisering'),
-	re_path(r'^virksomhet/vulnstats/virksomhet/(?P<pk>\d{1,8})?', views.vulnstats_virksomhet, name="vulnstats_virksomhet"),
+	re_path(r'^virksomhet/vulnstats/virksomhet/$', views.vulnstats_virksomhet, name="vulnstats_virksomhet_liste"),
+	re_path(r'^virksomhet/vulnstats/virksomhet/(?P<pk>\d{1,8})/$', views.vulnstats_virksomhet, name="vulnstats_virksomhet"),
 
 
 	re_path(r'^cmdb/firewall/$', views.cmdb_firewall, name='cmdb_firewall'),
@@ -496,7 +499,7 @@ urlpatterns = [
 	re_path(r'^cmdb/uten_backup/$', views.cmdb_uten_backup, name='cmdb_uten_backup'),
 	re_path(r'^cmdb/lagring/$', views.cmdb_lagring_index, name='cmdb_lagring_index'),
 	re_path(r'^cmdb/minne/$', views.cmdb_minne_index, name='cmdb_minne_index'),
-	re_path(r'^cmdb/ad/citrix/apps/$', views.alle_citrixpub, name='alle_citrixpub'), # beholdes som redirect
+	re_path(r'^cmdb/ad/citrix/apps/$', views.alle_citrixpub, name='alle_citrixpub_legacy'), # beholdes som redirect
 	re_path(r'^cmdb/citrix/apps/detaljer/$', views.alle_citrixpub, name='alle_citrixpub'),
 	re_path(r'^cmdb/citrix/apps/bruk/$', views.alle_citrixpub_bruk, name='alle_citrixpub_bruk'),
 	# 2026-10-14: Citrix apps over time chart from ApplicationLog.

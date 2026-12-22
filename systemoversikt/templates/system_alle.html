@@ -1,4 +1,5 @@
 {% extends "system_index.html" %}
+{# 2026-12-22: Filter highlight uses exact path so sibling URLs cannot steal the active state. #}
 
 {% block overskrift %}
 	{{overskrift}}
@@ -14,11 +15,11 @@
 
 	{% for klasse in kommuneklassifisering %}
 		{% url 'systemklassifisering_detaljer' kriterie=klasse.0 as url_systemklassifisering_detaljer %}
-		<a href="{{url_systemklassifisering_detaljer}}" class="btn btn-sm btn-link {% if url_systemklassifisering_detaljer in request.path %}fremhev{% endif %}">{{klasse.1}}</a>
+		<a href="{{url_systemklassifisering_detaljer}}" class="btn btn-sm btn-link {% if request.path == url_systemklassifisering_detaljer %}fremhev{% endif %}">{{klasse.1}}</a>
 	{% endfor %}
 
 		{% url 'systemklassifisering_detaljer' kriterie='__NONE__' as url_systemklassifisering_detaljer %}
-		<a href="{{url_systemklassifisering_detaljer}}" class="btn btn-sm btn-link {% if url_systemklassifisering_detaljer in request.path %}fremhev{% endif %}">❌ Mangler</a>
+		<a href="{{url_systemklassifisering_detaljer}}" class="btn btn-sm btn-link {% if request.path == url_systemklassifisering_detaljer %}fremhev{% endif %}">❌ Mangler</a>
 	</p>
 
 	<hr>
@@ -27,11 +28,11 @@
 
 	{% for type in systemtyper %}
 		{% url 'systemtype_detaljer' pk=type.pk as url_systemtype_detaljer %}
-		<a href="{{url_systemtype_detaljer}}" class="btn btn-sm btn-link {% if url_systemtype_detaljer in request.path %}fremhev{% endif %}">{{type}}</a>
+		<a href="{{url_systemtype_detaljer}}" class="btn btn-sm btn-link {% if request.path == url_systemtype_detaljer %}fremhev{% endif %}">{{type}}</a>
 	{% endfor %}
 
 		{% url 'systemtype_detaljer_mangler' as url_systemtype_detaljer_mangler %}
-		<a href="{{url_systemtype_detaljer_mangler}}" class="btn btn-sm btn-link {% if url_systemtype_detaljer_mangler in request.path %}fremhev{% endif %}">❌ Mangler</a>
+		<a href="{{url_systemtype_detaljer_mangler}}" class="btn btn-sm btn-link {% if request.resolver_match.url_name == 'systemtype_detaljer_mangler' %}fremhev{% endif %}">❌ Mangler</a>
 	</p>
 
 	<hr>

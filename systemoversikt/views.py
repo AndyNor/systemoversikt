@@ -10558,7 +10558,8 @@ def virksomhet_ansvarlige(request, pk=None):
 		try:
 			brukers_virksomhet = request.user.profile.virksomhet_forkortelse
 			pk = Virksomhet.objects.get(virksomhetsforkortelse=brukers_virksomhet).pk
-			return redirect('virksomhet_ansvarlige', pk)
+			# 2026-12-22: Unique URL name for virksomhet/ansvarlige/<pk>/ so reverse with pk is unambiguous.
+			return redirect('virksomhet_ansvarlige_pk', pk)
 		except:
 			messages.warning(request, 'Din bruker er ikke tilknyttet en virksomhet')
 			return redirect('alle_virksomheter')
@@ -11406,7 +11407,8 @@ def systemer_virksomhet_ansvarlig_for(request, pk=None):
 		try:
 			brukers_virksomhet = request.user.profile.virksomhet_forkortelse
 			pk = Virksomhet.objects.get(virksomhetsforkortelse=brukers_virksomhet).pk
-			return redirect('systemer_virksomhet_ansvarlig_for', pk)
+			# 2026-12-22: Unique URL name for systemeforvalter/basis/<pk>/.
+			return redirect('systemer_virksomhet_ansvarlig_for_pk', pk)
 		except:
 			messages.warning(request, 'Din bruker er ikke tilknyttet en virksomhet')
 			return redirect('alle_virksomheter')
@@ -11448,7 +11450,8 @@ def virksomhet_systemer_oversikt(request, pk=None):
 		try:
 			brukers_virksomhet = request.user.profile.virksomhet_forkortelse
 			pk = Virksomhet.objects.get(virksomhetsforkortelse=brukers_virksomhet).pk
-			return redirect('virksomhet_systemer_oversikt', pk)
+			# 2026-12-22: Unique URL name for virksomhet/systemer/<pk>/.
+			return redirect('virksomhet_systemer_oversikt_pk', pk)
 		except Exception:
 			messages.warning(request, 'Din bruker er ikke tilknyttet en virksomhet')
 			return redirect('alle_virksomheter')
@@ -11555,7 +11558,7 @@ def virksomhet_systemer_import(request, pk):
 	virksomhet = Virksomhet.objects.get(pk=pk)
 	if (virksomhet.virksomhetsforkortelse or '').upper() != 'UDE':
 		messages.error(request, 'Excel-import er foreløpig kun tilgjengelig for UDE.')
-		return redirect('virksomhet_systemer_oversikt', pk=pk)
+		return redirect('virksomhet_systemer_oversikt_pk', pk=pk)
 
 	report = None
 	if request.method == 'POST':
@@ -11593,7 +11596,8 @@ def virksomhet_forvalter_isk(request, pk=None):
 		try:
 			brukers_virksomhet = request.user.profile.virksomhet_forkortelse
 			pk = Virksomhet.objects.get(virksomhetsforkortelse=brukers_virksomhet).pk
-			return redirect('virksomhet_forvalter_isk', pk)
+			# 2026-12-22: Unique URL name for forvalter sikkerhetsvurderinger/<pk>/.
+			return redirect('virksomhet_forvalter_isk_pk', pk)
 		except:
 			messages.warning(request, 'Din bruker er ikke tilknyttet en virksomhet')
 			return redirect('alle_virksomheter')
@@ -13478,7 +13482,8 @@ def driftsmodell_virksomhet(request, pk=None):
 		try:
 			brukers_virksomhet = request.user.profile.virksomhet_forkortelse
 			pk = Virksomhet.objects.get(virksomhetsforkortelse=brukers_virksomhet).pk
-			return redirect('driftsmodell_virksomhet', pk)
+			# 2026-12-22: Unique URL name for virksomhet/systemerdrifter/<pk>/.
+			return redirect('driftsmodell_virksomhet_pk', pk)
 		except:
 			messages.warning(request, 'Din bruker er ikke tilknyttet en virksomhet')
 			return redirect('alle_virksomheter')

@@ -1,4 +1,5 @@
 {% extends "virksomhet_index.html" %}
+{# 2026-12-22: Nullstill uses virksomhet_systemer_oversikt_pk. #}
 {# 2026-12-18: Combined virksomhet systems – bruk/forvalter/drifter with role tags and priority total only. #}
 {# 2026-12-18: Ansvarlige as name+(rolle); leverandør tags + legend; drop lokale vurderinger. #}
 {# 2026-12-18: Column for antall virksomheter with active SystemBruk on this instance. #}
@@ -85,7 +86,7 @@
 					</label>
 				</div>
 				<a class="btn btn-outline-secondary btn-sm mb-1 ml-1"
-					href="{% url 'virksomhet_systemer_oversikt' pk=virksomhet.pk %}">Nullstill</a>
+					href="{% url 'virksomhet_systemer_oversikt_pk' pk=virksomhet.pk %}">Nullstill</a>
 			</div>
 			<p class="text-muted small mb-0 mt-1">
 				Viser systemer der virksomheten har minst én av de valgte rollene. Ingen huket av gir 0 treff.

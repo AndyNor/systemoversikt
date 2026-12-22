@@ -1,18 +1,20 @@
 {% extends "index.html" %}
+{# 2026-12-22: Sidemeny highlight via resolver_match.url_name instead of path substring. #}
 {# 2026-12-17: Systeminformasjon – root-only link to debug_info (Django/Python/pip modules). #}
 {# 2026-09-15: Last inn OKA – systemadministrator-only menu item under Kategorier. #}
 
 {% block sidemeny %}
+{% with rn=request.resolver_match %}
 
 	<h6>Tilgangsstyring</h6>
 	{% url 'minside' as url_minside %}
-	<a href="{{ url_minside }}" class="btn btn-sm btn-link {% if url_minside in request.path %}fremhev{% endif %}">👤 Min pålogging</a><br>
+	<a href="{{ url_minside }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'minside' %}fremhev{% endif %}">👤 Min pålogging</a><br>
 
 	{% url 'roller' as url_roller %}
-	<a href="{{ url_roller }}" class="btn btn-sm btn-link {% if url_roller in request.path %}fremhev{% endif %}">📖 Tilgangsstyring</a>
+	<a href="{{ url_roller }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'roller' %}fremhev{% endif %}">📖 Tilgangsstyring</a>
 
 	{% url 'permissions' as url_permissions %}
-	<a href="{{ url_permissions }}" class="btn btn-sm btn-link {% if url_permissions in request.path %}fremhev{% endif %}">📖 Ansvarlige</a>
+	<a href="{{ url_permissions }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'permissions' %}fremhev{% endif %}">📖 Ansvarlige</a>
 
 
 	<hr>
@@ -20,27 +22,27 @@
 	<a href="/admin/" class="btn btn-sm btn-link">✎ Adminpanelet</a><br>
 
 	{% url 'admin_visitors' as url_admin_visitors %}
-	<a href="{{ url_admin_visitors }}" class="btn btn-sm btn-link {% if url_admin_visitors in request.path %}fremhev{% endif %}">📖 Statistikk over besøk</a><br>
+	<a href="{{ url_admin_visitors }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'admin_visitors' %}fremhev{% endif %}">📖 Statistikk over besøk</a><br>
 
 	{% url 'api_overview' as url_api_overview %}
-	<a href="{{ url_api_overview }}" class="btn btn-sm btn-link {% if url_api_overview in request.path %}fremhev{% endif %}">📖 Kartotekets API-er</a><br>
+	<a href="{{ url_api_overview }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'api_overview' or rn and rn.url_name == 'api_tjeneste_systemoversikt_docs' or rn and rn.url_name == 'api_vulnapp_docs' %}fremhev{% endif %}">📖 Kartotekets API-er</a><br>
 
 	<hr>
 	<h6>Monitorering</h6>
 	{% url 'databasestatistikk' as url_databasestatistikk %}
-	<a href="{{ url_databasestatistikk }}" class="btn btn-sm btn-link {% if url_databasestatistikk in request.path %}fremhev{% endif %}">📖 Tabellstørrelser</a><br>
+	<a href="{{ url_databasestatistikk }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'databasestatistikk' %}fremhev{% endif %}">📖 Tabellstørrelser</a><br>
 
 	{% url 'top_slow_pages' as url_top_slow_pages %}
-	<a href="{{ url_top_slow_pages }}" class="btn btn-sm btn-link {% if url_top_slow_pages in request.path %}fremhev{% endif %}">📖 Trege sider</a><br>
+	<a href="{{ url_top_slow_pages }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'top_slow_pages' %}fremhev{% endif %}">📖 Trege sider</a><br>
 
 	{% url 'recent_errors' as url_recent_errors %}
-	<a href="{{ url_recent_errors }}" class="btn btn-sm btn-link {% if url_recent_errors in request.path %}fremhev{% endif %}">📖 Feilsituasjoner</a><br>
+	<a href="{{ url_recent_errors }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'recent_errors' %}fremhev{% endif %}">📖 Feilsituasjoner</a><br>
 
 	{% url 'rapport_cmdb_status' as url_rapport_cmdb_status %}
-	<a href="{{ url_rapport_cmdb_status }}" class="btn btn-sm btn-link {% if url_rapport_cmdb_status in request.path %}fremhev{% endif %}">📖 Status integrasjoner</a><br>
+	<a href="{{ url_rapport_cmdb_status }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'rapport_cmdb_status' %}fremhev{% endif %}">📖 Status integrasjoner</a><br>
 	{% if user.is_superuser %}
 	{% url 'debug_info' as url_debug_info %}
-	<a href="{{ url_debug_info }}" class="btn btn-sm btn-link {% if url_debug_info in request.path %}fremhev{% endif %}">📖 Systeminformasjon</a><br>
+	<a href="{{ url_debug_info }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'debug_info' %}fremhev{% endif %}">📖 Systeminformasjon</a><br>
 	{% endif %}
 
 
@@ -48,43 +50,43 @@
 	<hr>
 	<h6>Logger</h6>
 	{% url 'logger' as url_logger %}
-	<a href="{{ url_logger }}" class="btn btn-sm btn-link {% if url_logger in request.path %}fremhev{% endif %}">📖 Redigeringslogg</a><br>
+	<a href="{{ url_logger }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'logger' %}fremhev{% endif %}">📖 Redigeringslogg</a><br>
 
 	{% url 'logger_audit' as url_logger_audit %}
-	<a href="{{ url_logger_audit }}" class="btn btn-sm btn-link {% if url_logger_audit in request.path %}fremhev{% endif %}">📖 Systemlogg</a><br>
+	<a href="{{ url_logger_audit }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'logger_audit' %}fremhev{% endif %}">📖 Systemlogg</a><br>
 
 	{% url 'logger_autentisering' as url_logger_autentisering %}
-	<a href="{{ url_logger_autentisering }}" class="btn btn-sm btn-link {% if url_logger_autentisering in request.path %}fremhev{% endif %}">📖 Pålogginger</a><br>
+	<a href="{{ url_logger_autentisering }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'logger_autentisering' %}fremhev{% endif %}">📖 Pålogginger</a><br>
 
 	{% url 'logger_api' as url_logger_api %}
-	<a href="{{ url_logger_api }}" class="btn btn-sm btn-link {% if url_logger_api in request.path %}fremhev{% endif %}">📖 API-bruk</a><br>
+	<a href="{{ url_logger_api }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'logger_api' %}fremhev{% endif %}">📖 API-bruk</a><br>
 
 	{% url 'logger_risiko' as url_logger_risiko %}
-	<a href="{{ url_logger_risiko }}" class="btn btn-sm btn-link {% if url_logger_risiko in request.path %}fremhev{% endif %}">📖 Risikoaktivitet</a><br>
+	<a href="{{ url_logger_risiko }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'logger_risiko' %}fremhev{% endif %}">📖 Risikoaktivitet</a><br>
 
 	<hr>
 	<h6>Kategorier</h6>
 	{% url 'valgbarekategorier' as url_valgbarekategorier %}
-	<a href="{{ url_valgbarekategorier }}" class="btn btn-sm btn-link {% if url_valgbarekategorier in request.path %}fremhev{% endif %}">✎ Valgbare kategorier</a><br>
+	<a href="{{ url_valgbarekategorier }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'valgbarekategorier' %}fremhev{% endif %}">✎ Valgbare kategorier</a><br>
 	{% if user.is_superuser %}
 	{% url 'oka_last_inn' as url_oka_last_inn %}
-	<a href="{{ url_oka_last_inn }}" class="btn btn-sm btn-link {% if url_oka_last_inn in request.path %}fremhev{% endif %}">✎ Last inn OKA</a><br>
+	<a href="{{ url_oka_last_inn }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'oka_last_inn' %}fremhev{% endif %}">✎ Last inn OKA</a><br>
 	{% endif %}
 
 
 	<hr>
 	<h6>Støttefunksjoner</h6>
 	{% url 'ansvarlig_bytte' as url_ansvarlig_bytte %}
-	<a href="{{ url_ansvarlig_bytte }}" class="btn btn-sm btn-link {% if url_ansvarlig_bytte in request.path %}fremhev{% endif %}">⚙️ Flytt ansvar</a><br>
+	<a href="{{ url_ansvarlig_bytte }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'ansvarlig_bytte' %}fremhev{% endif %}">⚙️ Flytt ansvar</a><br>
 
 	{% url 'system_til_programvare_indeks' as url_system_til_programvare_indeks %}
-	<a href="{{url_system_til_programvare_indeks}}" class="btn btn-sm btn-link {% if url_system_til_programvare_indeks in request.path %}fremhev{% endif %}">⚙️ System til programvare</a>
+	<a href="{{url_system_til_programvare_indeks}}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'system_til_programvare_indeks' or rn and rn.url_name == 'system_til_programvare' %}fremhev{% endif %}">⚙️ System til programvare</a>
 
 	{% url 'alle_ansvarlige_eksport' as url_alle_ansvarlige_eksport %}
-	<a class="btn btn-sm btn-link {% if url_alle_ansvarlige_eksport in request.path %}fremhev{% endif %}" href="{{ url_alle_ansvarlige_eksport }}">⚙️ Eksporter ansvarlige</a>
+	<a class="btn btn-sm btn-link {% if rn and rn.url_name == 'alle_ansvarlige_eksport' %}fremhev{% endif %}" href="{{ url_alle_ansvarlige_eksport }}">⚙️ Eksporter ansvarlige</a>
 
 
-
+{% endwith %}
 {% endblock sidemeny %}
 
 {% block main_content %}

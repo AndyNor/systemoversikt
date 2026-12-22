@@ -18,10 +18,11 @@
 {% include "includes/integrasjon_freshness_banner.html" with label="AD-grupper ble sist synkronisert" %}
 
 	{% url 'ad_analyse' as url_ad_analyse %}
-	<a href="{{ url_ad_analyse }}?antall=0" class="btn btn-sm btn-link {% if url_ad_analyse in request.path %}fremhev{% endif %}">Tomme sikkerhetsgrupper</a>
+	{# 2026-12-22: Highlight via url_name. #}
+	<a href="{{ url_ad_analyse }}?antall=0" class="btn btn-sm btn-link {% if request.resolver_match.url_name == 'ad_analyse' %}fremhev{% endif %}">Tomme sikkerhetsgrupper</a>
 
 	{% url 'ad' as url_ad %}
-	<a href="{{url_ad}}" class="btn btn-sm {% if url_ad in request.path %}fremhev{% endif %}">Innebygde roller</a>
+	<a href="{{url_ad}}" class="btn btn-sm {% if request.resolver_match.url_name == 'ad' %}fremhev{% endif %}">Innebygde roller</a>
 
 	<hr>
 

@@ -1,3 +1,4 @@
+{# 2026-12-22: Virksomhet links use driftsmodell_virksomhet_pk. #}
 {# 2026-11-25: Hide sort_order (#N) under platform name – sequence not needed in the list. #}
 {# 2026-11-25: Show forvalter_kontaktpersoner_referanse (person forvalter) under each platform. #}
 {# 2026-11-05: Styled platform table under graph (type stripe, badges, panel). #}
@@ -350,7 +351,7 @@
 				{% url 'detaljer_driftsmodell' pk=item.pk as url_detaljer_driftsmodell %}
 				<a href="{{ url_detaljer_driftsmodell }}" class="dm-platform-name">{{ item.navn }}</a>
 				{% if item.ansvarlig_virksomhet %}
-					{% url 'driftsmodell_virksomhet' pk=item.ansvarlig_virksomhet.pk as url_detaljer_virksomhet %}
+					{% url 'driftsmodell_virksomhet_pk' pk=item.ansvarlig_virksomhet.pk as url_detaljer_virksomhet %}
 					<a href="{{ url_detaljer_virksomhet }}" class="badge badge-light border driftsmodell-virksomhet-tag" title="{{ item.ansvarlig_virksomhet }}">{{ item.ansvarlig_virksomhet.virksomhetsforkortelse }}</a>
 				{% endif %}
 				{# 2026-11-25: Person forvalter(s) next to virksomhet badge. #}

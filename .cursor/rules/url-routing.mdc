@@ -1,0 +1,38 @@
+---
+description: URL routing order, unique names, and sidemeny active-state highlighting
+globs:
+  - systemoversikt/urls.py
+  - systemoversikt/templates/**/*.html
+  - systemoversikt/search_nav_pages.py
+alwaysApply: false
+---
+
+# URL routing and active menu
+
+`{% url %}` looks up **names**. Incoming requests match the **first** pattern that fits. Loose prefixes swallow later routes.
+
+## Registering routes
+
+- Prefer `path()` for new routes. Keep `re_path` only when a regex capture is required.
+- End ordinary routes with `/$`. Catch-alls (`^admin/`, `^tools/`, `include(...)`) stay last in their group.
+- Give every list/detail pair its **own** `name`. Keep the old name on the variant that `search_nav_pages` and menus reverse without `pk`.
+- Captures must not accept `/` unless the route is meant to consume the rest of the path.
+- Put specific paths before generic ones even when `pk` is digits-only.
+
+```python
+# BAD – optional pk, no end anchor, shared name
+re_path(r'^virksomhet/ansvarlige/(?P<pk>\d{1,8})?', view, name='virksomhet_ansvarlige')
+
+# GOOD
+re_path(r'^virksomhet/ansvarlige/$', view, name='virksomhet_ansvarlige')
+re_path(r'^virksomhet/ansvarlige/(?P<pk>\d{1,8})/$', view, name='virksomhet_ansvarlige_pk')
+```
+
+## Templates
+
+- Build `href` with `{% url 'name' %}`. `{% url 'name' as var %}` turns `NoReverseMatch` into an empty `href` (current page).
+- Mark the active sidemeny item with `request.resolver_match.url_name`, not `url in request.path`.
+- If a child page should keep the parent highlighted, list the child `url_name` values explicitly.
+- Top-level hovedmeny in `index_header.html` may keep section prefixes (`'/systemer/' in request.path`).
+
+When a `url_name` used by sidemeny changes, update [`systemoversikt/search_nav_pages.py`](systemoversikt/search_nav_pages.py).

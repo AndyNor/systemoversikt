@@ -1,68 +1,71 @@
-	{# 2026-12-22: Link to archive protocol for systems the virksomhet uses and/or manages. #}
-	<hr><p style="color: grey;">Om {{virksomhet.virksomhetsforkortelse}}</p>
+{# 2026-12-22: Highlight via resolver_match.url_name; pk routes have unique names. #}
+{# 2026-12-22: Link to archive protocol for systems the virksomhet uses and/or manages. #}
+<hr><p style="color: grey;">Om {{virksomhet.virksomhetsforkortelse}}</p>
+{% with rn=request.resolver_match %}
 
 	{% url 'virksomhet' pk=virksomhet.pk as url_virksomhet %}
-		<a href="{{ url_virksomhet }}" class="btn btn-sm btn-link {% if request.path == url_virksomhet %}fremhev{% endif %}">Hovedside</a><br>
-	{% url 'virksomhet_ansvarlige' pk=virksomhet.pk as url_virksomhet_ansvarlige %}
-		<a href="{{ url_virksomhet_ansvarlige }}" class="btn btn-sm btn-link {% if request.path == url_virksomhet_ansvarlige %}fremhev{% endif %}">Våre ansvarlige</a><br>
+		<a href="{{ url_virksomhet }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'virksomhet' %}fremhev{% endif %}">Hovedside</a><br>
+	{% url 'virksomhet_ansvarlige_pk' pk=virksomhet.pk as url_virksomhet_ansvarlige %}
+		<a href="{{ url_virksomhet_ansvarlige }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'virksomhet_ansvarlige_pk' or rn and rn.url_name == 'virksomhet_ansvarlige' %}fremhev{% endif %}">Våre ansvarlige</a><br>
 	{% url 'avtalervirksomhet' virksomhet=virksomhet.pk as url_avtalervirksomhet %}
-		<a href="{{ url_avtalervirksomhet }}" class="btn btn-sm btn-link {% if request.path == url_avtalervirksomhet %}fremhev{% endif %}">Våre avtaler</a><br>
+		<a href="{{ url_avtalervirksomhet }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'avtalervirksomhet' %}fremhev{% endif %}">Våre avtaler</a><br>
 	{% url 'virksomhet_urler' pk=virksomhet.pk as url_virksomhet_urler %}
-		<a href="{{ url_virksomhet_urler }}" class="btn btn-sm btn-link {% if request.path == url_virksomhet_urler %}fremhev{% endif %}">Våre domener</a><br>
+		<a href="{{ url_virksomhet_urler }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'virksomhet_urler' %}fremhev{% endif %}">Våre domener</a><br>
 
 
 	<hr><p style="color: grey;">Systemrelatert</p>
 
 	{# 2026-12-18: Renamed to Vår systemoversikt with Ny-marker; indented sub-links; spacing before Systemprioriteringer. #}
 	{# 2026-12-18: Combined bruk/forvalter/drifter overview first under Systemrelatert. #}
-	{% url 'virksomhet_systemer_oversikt' pk=virksomhet.pk as url_virksomhet_systemer_oversikt %}
-		<a href="{{ url_virksomhet_systemer_oversikt }}" class="btn btn-sm btn-link {% if request.path == url_virksomhet_systemer_oversikt %}fremhev{% endif %}">✨ Vår systemoversikt</a><br>
+	{% url 'virksomhet_systemer_oversikt_pk' pk=virksomhet.pk as url_virksomhet_systemer_oversikt %}
+		<a href="{{ url_virksomhet_systemer_oversikt }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'virksomhet_systemer_oversikt_pk' or rn and rn.url_name == 'virksomhet_systemer_oversikt' or rn and rn.url_name == 'virksomhet_systemer_import' %}fremhev{% endif %}">✨ Vår systemoversikt</a><br>
 	{% url 'all_bruk_for_virksomhet' pk=virksomhet.pk as url_all_bruk_for_virksomhet %}
 		{# 2026-10-15: Also highlight on systembruk detail (bruksdetaljer). #}
-		<a href="{{ url_all_bruk_for_virksomhet }}" class="btn btn-sm btn-link ml-3 {% if request.path == url_all_bruk_for_virksomhet or request.resolver_match.url_name == 'bruksdetaljer' %}fremhev{% endif %}">Vår bruk</a><br>
-	{% url 'systemer_virksomhet_ansvarlig_for' pk=virksomhet.pk as url_systemer_virksomhet_ansvarlig_for %}
-		<a href="{{ url_systemer_virksomhet_ansvarlig_for }}" class="btn btn-sm btn-link ml-3 {% if request.path == url_systemer_virksomhet_ansvarlig_for %}fremhev{% endif %}">Vi forvalter</a><br>
-	{% url 'driftsmodell_virksomhet' pk=virksomhet.pk as url_detaljer_virksomhet %}
-		<a href="{{ url_detaljer_virksomhet }}" class="btn btn-sm btn-link ml-3 {% if request.path == url_detaljer_virksomhet %}fremhev{% endif %}">Vi drifter</a><br>
+		<a href="{{ url_all_bruk_for_virksomhet }}" class="btn btn-sm btn-link ml-3 {% if rn and rn.url_name == 'all_bruk_for_virksomhet' or rn and rn.url_name == 'avviklet_bruk_for_virksomhet' or rn and rn.url_name == 'bruksdetaljer' %}fremhev{% endif %}">Vår bruk</a><br>
+	{% url 'systemer_virksomhet_ansvarlig_for_pk' pk=virksomhet.pk as url_systemer_virksomhet_ansvarlig_for %}
+		<a href="{{ url_systemer_virksomhet_ansvarlig_for }}" class="btn btn-sm btn-link ml-3 {% if rn and rn.url_name == 'systemer_virksomhet_ansvarlig_for_pk' or rn and rn.url_name == 'systemer_virksomhet_ansvarlig_for' or rn and rn.url_name == 'virksomhet_forvalter_isk_pk' %}fremhev{% endif %}">Vi forvalter</a><br>
+	{% url 'driftsmodell_virksomhet_pk' pk=virksomhet.pk as url_detaljer_virksomhet %}
+		<a href="{{ url_detaljer_virksomhet }}" class="btn btn-sm btn-link ml-3 {% if rn and rn.url_name == 'driftsmodell_virksomhet_pk' or rn and rn.url_name == 'driftsmodell_virksomhet' %}fremhev{% endif %}">Vi drifter</a><br>
 	{# 2026-12-22: Inline url tag so the menu href cannot fall back to the current virksomhet page. #}
-	<a href="{% url 'virksomhet_arkivprotokoll' pk=virksomhet.pk %}" class="btn btn-sm btn-link {% if request.resolver_match.url_name == 'virksomhet_arkivprotokoll' %}fremhev{% endif %}">Arkivprotokoll</a><br>
+	<a href="{% url 'virksomhet_arkivprotokoll' pk=virksomhet.pk %}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'virksomhet_arkivprotokoll' %}fremhev{% endif %}">Arkivprotokoll</a><br>
 	<div class="mt-2"></div>
 	{% url 'drift_beredskap' pk=virksomhet.pk as url_drift_beredskap %}
-		<a href="{{ url_drift_beredskap }}" class="btn btn-sm btn-link {% if request.path == url_drift_beredskap %}fremhev{% endif %}">Systemprioriteringer</a><br>
+		<a href="{{ url_drift_beredskap }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'drift_beredskap' or rn and rn.url_name == 'drift_beredskap_redirect' %}fremhev{% endif %}">Systemprioriteringer</a><br>
 	{% url 'vulnstats_virksomhet' pk=virksomhet.pk as url_vulnstats_virksomhet %}
-		<a href="{{ url_vulnstats_virksomhet }}" class="btn btn-sm btn-link {% if request.path == url_vulnstats_virksomhet %}fremhev{% endif %}">✨Våre serversårbarheter</a><br>
+		<a href="{{ url_vulnstats_virksomhet }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'vulnstats_virksomhet' %}fremhev{% endif %}">✨Våre serversårbarheter</a><br>
 
 
 
 	<hr><p style="color: grey;">Brukertilgang</p>
 	{% url 'ansatte_virksomhet' pk=virksomhet.pk as url_ansatte_virksomhet %}
-		<a class="btn btn-sm btn-link {% if request.path == url_ansatte_virksomhet %}fremhev{% endif %}" href="{{url_ansatte_virksomhet}}">Våre aktive brukere</a><br>
-	{% url 'virksomhet_sikkerhetsavvik' pk=virksomhet.pk as url_virksomhet_sikkerhetsavvik %}
-		<a class="btn btn-sm btn-link {% if request.path == url_virksomhet_sikkerhetsavvik %}fremhev{% endif %}" href="{{url_virksomhet_sikkerhetsavvik}}">Avvik fra sikkerhetsmodell</a><br>
+		<a class="btn btn-sm btn-link {% if rn and rn.url_name == 'ansatte_virksomhet' %}fremhev{% endif %}" href="{{url_ansatte_virksomhet}}">Våre aktive brukere</a><br>
+	{% url 'virksomhet_sikkerhetsavvik_pk' pk=virksomhet.pk as url_virksomhet_sikkerhetsavvik %}
+		<a class="btn btn-sm btn-link {% if rn and rn.url_name == 'virksomhet_sikkerhetsavvik_pk' or rn and rn.url_name == 'virksomhet_sikkerhetsavvik' %}fremhev{% endif %}" href="{{url_virksomhet_sikkerhetsavvik}}">Avvik fra sikkerhetsmodell</a><br>
 	{% url 'tom_epost' pk=virksomhet.pk as url_tom_epost %}
-		<a class="btn btn-sm btn-link {% if request.path == url_tom_epost %}fremhev{% endif %}" href="{{url_tom_epost}}">Personer uten e-post</a><br>
+		<a class="btn btn-sm btn-link {% if rn and rn.url_name == 'tom_epost' %}fremhev{% endif %}" href="{{url_tom_epost}}">Personer uten e-post</a><br>
 	{% url 'virksomhet_leverandortilgang' pk=virksomhet.pk as url_virksomhet_leverandortilgang %}
-		<a class="btn btn-sm btn-link {% if request.path == url_virksomhet_leverandortilgang %}fremhev{% endif %}" href="{{url_virksomhet_leverandortilgang}}">Vår leverandørtilgang</a><br>
+		<a class="btn btn-sm btn-link {% if rn and rn.url_name == 'virksomhet_leverandortilgang' %}fremhev{% endif %}" href="{{url_virksomhet_leverandortilgang}}">Vår leverandørtilgang</a><br>
 
 
 	<hr><p style="color: grey;">Eksperimentelt</p>
 	{% url 'virksomhet_enheter' pk=virksomhet.pk as url_virksomhet_enheter %}
-		<a class="btn btn-sm btn-link {% if request.path == url_virksomhet_enheter %}fremhev{% endif %}" href="{{url_virksomhet_enheter}}">Vår organisering</a><br>
+		<a class="btn btn-sm btn-link {% if rn and rn.url_name == 'virksomhet_enheter' %}fremhev{% endif %}" href="{{url_virksomhet_enheter}}">Vår organisering</a><br>
 	{% url 'lokasjoner_hos_virksomhet' pk=virksomhet.pk as url_lokasjoner_hos_virksomhet %}
-		<a href="{{ url_lokasjoner_hos_virksomhet }}" class="btn btn-sm btn-link {% if request.path == url_lokasjoner_hos_virksomhet %}fremhev{% endif %}">Våre lokasjoner</a><br>
+		<a href="{{ url_lokasjoner_hos_virksomhet }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'lokasjoner_hos_virksomhet' %}fremhev{% endif %}">Våre lokasjoner</a><br>
 	{% url 'klienter_hos_virksomhet' pk=virksomhet.pk as url_klienter_hos_virksomhet %}
-		<a href="{{ url_klienter_hos_virksomhet }}" class="btn btn-sm btn-link {% if request.path == url_klienter_hos_virksomhet %}fremhev{% endif %}">Våre klienter</a><br>
+		<a href="{{ url_klienter_hos_virksomhet }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'klienter_hos_virksomhet' %}fremhev{% endif %}">Våre klienter</a><br>
 	{% url 'virksomhet_arkivplan' pk=virksomhet.pk as url_arkivplan %}
-		<a href="{{ url_arkivplan }}" class="btn btn-sm btn-link {% if request.path == url_arkivplan %}fremhev{% endif %}">Vår arkivoversikt</a><br>
+		<a href="{{ url_arkivplan }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'virksomhet_arkivplan' %}fremhev{% endif %}">Vår arkivoversikt</a><br>
 
 
 
 	{% comment %}
 	{% url 'systemer_virksomhet_ansvarlig_for_fip' pk=virksomhet.pk as url_systemer_virksomhet_ansvarlig_for_fip %}
-		<a href="{{ url_systemer_virksomhet_ansvarlig_for_fip }}" class="btn btn-sm btn-link {% if url_systemer_virksomhet_ansvarlig_for_fip in request.path %}fremhev{% endif %}">Vi eier/forvalter (kun FIP)</a><br>
+		<a href="{{ url_systemer_virksomhet_ansvarlig_for_fip }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'systemer_virksomhet_ansvarlig_for_fip' %}fremhev{% endif %}">Vi eier/forvalter (kun FIP)</a><br>
 	{% endcomment %}
 
 	{% comment %}
 	{% url 'systemkvalitet_virksomhet' pk=virksomhet.pk as url_systemkvalitet_virksomhet %}
-		<a href="{{ url_systemkvalitet_virksomhet }}" class="btn btn-sm btn-link {% if url_systemkvalitet_virksomhet in request.path %}fremhev{% endif %}">Datakvalitet</a><br>
+		<a href="{{ url_systemkvalitet_virksomhet }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'systemkvalitet_virksomhet' %}fremhev{% endif %}">Datakvalitet</a><br>
 	{% endcomment %}
+{% endwith %}

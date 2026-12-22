@@ -1,4 +1,5 @@
 {% extends "virksomhet_index.html" %}
+{# 2026-12-22: Back-link uses virksomhet_systemer_oversikt_pk. #}
 {# 2026-12-18: UDE Excel import of system catalogue fields with post-upload report. #}
 {# 2026-12-18: Failure summary section listing all rows that failed or had problems. #}
 {# 2026-12-18: Document each imported column and UDE-forvalter-only scope on the page. #}
@@ -38,7 +39,7 @@
 	Endringer logges i redigeringsloggen.
 </p>
 <p>
-	{% url 'virksomhet_systemer_oversikt' pk=virksomhet.pk as url_oversikt %}
+	{% url 'virksomhet_systemer_oversikt_pk' pk=virksomhet.pk as url_oversikt %}
 	<a href="{{ url_oversikt }}">Tilbake til systemoversikten</a>
 </p>
 

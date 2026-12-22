@@ -1,5 +1,6 @@
 {% extends "index.html" %}
 {# Change log: #}
+{# 2026-12-22: Sidemeny highlight via resolver_match.url_name instead of path substring. #}
 {# 2026-11-25: Sidemeny Uønskede hendelser under Risikovurderinger. #}
 {# 2026-11-25: Sidemeny Mine tiltak after Risikotiltak. #}
 {# 2026-10-13: Rename sidemeny Tiltak to Risikotiltak. #}
@@ -9,100 +10,99 @@
 {# 2026-09-01: Rename ukjente_identer sidemeny from "Kontoer utenfor OK" – that label described OU placement, not the virksomhet query. #}
 
 {% block sidemeny %}
+{% with rn=request.resolver_match %}
 
 
 <h6>For ISK og PKO</h6>
 
 	{% url 'rapport_prioriteringer' as url_rapport_prioriteringer %}
-	<a href="{{ url_rapport_prioriteringer }}" class="btn btn-sm btn-link {% if url_rapport_prioriteringer in request.path %}fremhev{% endif %}">Systemprioriteringer</a><br>
+	<a href="{{ url_rapport_prioriteringer }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'rapport_prioriteringer' %}fremhev{% endif %}">Systemprioriteringer</a><br>
 
 	{% url 'o365_avvik' as url_o365_avvik %}
-	<a href="{{ url_o365_avvik }}" class="btn btn-sm btn-link {% if url_o365_avvik in request.path %}fremhev{% endif %}">Sikkerhetsunntak</a><br>
+	<a href="{{ url_o365_avvik }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'o365_avvik' %}fremhev{% endif %}">Sikkerhetsunntak</a><br>
 
 	{% url 'system_kritisk_funksjon' as url_system_kritisk_funksjon %}
-	<a href="{{url_system_kritisk_funksjon}}" class="btn btn-sm btn-link {% if url_system_kritisk_funksjon in request.path %}fremhev{% endif %}">Kritiske samfunnsfunksjoner</a><br>
+	<a href="{{url_system_kritisk_funksjon}}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'system_kritisk_funksjon' %}fremhev{% endif %}">Kritiske samfunnsfunksjoner</a><br>
 
 	{% url 'isk_ansvarlig_for_system' as url_isk_ansvarlig_for_system %}
-	<a href="{{ url_isk_ansvarlig_for_system }}" class="btn btn-sm btn-link {% if url_isk_ansvarlig_for_system in request.path %}fremhev{% endif %}">ISK per system</a><br>
+	<a href="{{ url_isk_ansvarlig_for_system }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'isk_ansvarlig_for_system' %}fremhev{% endif %}">ISK per system</a><br>
 
 	{% url 'rapport_kit_vurderinger_samlet' as url_rapport_kit_vurderinger_samlet %}
-	<a href="{{ url_rapport_kit_vurderinger_samlet }}" class="btn btn-sm btn-link {% if url_rapport_kit_vurderinger_samlet in request.path %}fremhev{% endif %}">KIT-vurderinger samlet</a><br>
+	<a href="{{ url_rapport_kit_vurderinger_samlet }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'rapport_kit_vurderinger_samlet' %}fremhev{% endif %}">KIT-vurderinger samlet</a><br>
 
 	{% url 'risiko_scope_list' as url_risiko_scope_list %}
-	<a href="{{ url_risiko_scope_list }}" class="btn btn-sm btn-link {% if '/sikkerhet/risiko/' in request.path and '/sikkerhet/risiko/rammeverk/' not in request.path and '/sikkerhet/risiko/hendelser/' not in request.path and '/sikkerhet/risiko/tiltak/' not in request.path and '/sikkerhet/risiko/mine-tiltak/' not in request.path and '/sikkerhet/risiko/unntak/' not in request.path %}fremhev{% endif %}">Risikovurderinger</a><br>
+	<a href="{{ url_risiko_scope_list }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'risiko_scope_list' or rn and rn.url_name == 'risiko_scope_create' or rn and rn.url_name == 'risiko_import' or rn and rn.url_name == 'risiko_akseptkriterier' or rn and rn.url_name == 'risiko_akseptkriterier_eksporter' or rn and rn.url_name == 'risiko_akseptkriterier_importer' or rn and rn.url_name == 'risiko_akseptkriterier_rediger' or rn and rn.url_name == 'risiko_virksomhet_list' or rn and rn.url_name == 'risiko_virksomhet_tilgangsgrupper' or rn and rn.url_name == 'risiko_scope_detail' or rn and rn.url_name == 'risiko_scenario_detail' or rn and rn.url_name == 'risiko_matrise' or rn and rn.url_name == 'risiko_scope_rapport' or rn and rn.url_name == 'risiko_scope_activity' or rn and rn.url_name == 'risiko_scope_snapshot_list' or rn and rn.url_name == 'risiko_scope_snapshot_rapport' or rn and rn.url_name == 'risiko_scope_fil_omfang' or rn and rn.url_name == 'risiko_scope_fil_omfang_original' or rn and rn.url_name == 'risiko_scope_delete' %}fremhev{% endif %}">Risikovurderinger</a><br>
 
 	{# 2026-11-25: Uønskede hendelser – cross-collection scenario list under Risikovurderinger. #}
 	{% url 'risiko_hendelser_oversikt' as url_risiko_hendelser_oversikt %}
-	<a href="{{ url_risiko_hendelser_oversikt }}" class="btn btn-sm btn-link {% if '/sikkerhet/risiko/hendelser/' in request.path %}fremhev{% endif %}">Uønskede hendelser</a><br>
+	<a href="{{ url_risiko_hendelser_oversikt }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'risiko_hendelser_oversikt' %}fremhev{% endif %}">Uønskede hendelser</a><br>
 
 	{% url 'risiko_tiltak_oversikt' as url_risiko_tiltak_oversikt %}
-	<a href="{{ url_risiko_tiltak_oversikt }}" class="btn btn-sm btn-link {% if '/sikkerhet/risiko/tiltak/' in request.path %}fremhev{% endif %}">Risikotiltak</a><br>
+	<a href="{{ url_risiko_tiltak_oversikt }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'risiko_tiltak_oversikt' %}fremhev{% endif %}">Risikotiltak</a><br>
 
 	{% url 'risiko_mine_tiltak' as url_risiko_mine_tiltak %}
-	<a href="{{ url_risiko_mine_tiltak }}" class="btn btn-sm btn-link {% if '/sikkerhet/risiko/mine-tiltak/' in request.path %}fremhev{% endif %}">Mine tiltak</a><br>
+	<a href="{{ url_risiko_mine_tiltak }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'risiko_mine_tiltak' %}fremhev{% endif %}">Mine tiltak</a><br>
 
 	{% url 'risiko_unntak_oversikt' as url_risiko_unntak_oversikt %}
-	<a href="{{ url_risiko_unntak_oversikt }}" class="btn btn-sm btn-link {% if '/sikkerhet/risiko/unntak/' in request.path %}fremhev{% endif %}">Tiltaksunntak</a><br>
+	<a href="{{ url_risiko_unntak_oversikt }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'risiko_unntak_oversikt' %}fremhev{% endif %}">Tiltaksunntak</a><br>
 
 	{% url 'risiko_rammeverk_list' as url_risiko_rammeverk_list %}
-	<a href="{{ url_risiko_rammeverk_list }}" class="btn btn-sm btn-link {% if '/sikkerhet/risiko/rammeverk/' in request.path %}fremhev{% endif %}">Risikosammenstilling</a><br>
+	<a href="{{ url_risiko_rammeverk_list }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'risiko_rammeverk_list' or rn and rn.url_name == 'risiko_mal_opprett_fra_fil' or rn and rn.url_name == 'risiko_mal_eksporter' or rn and rn.url_name == 'risiko_mal_importer' or rn and rn.url_name == 'risiko_mal_rediger' or rn and rn.url_name == 'risiko_sammenstilling_create' or rn and rn.url_name == 'risiko_sammenstilling_detail' or rn and rn.url_name == 'risiko_sammenstilling_archive' or rn and rn.url_name == 'risiko_sammenstilling_kartlegging' or rn and rn.url_name == 'risiko_sammenstilling_activity' or rn and rn.url_name == 'risiko_sammenstilling_snapshot_list' or rn and rn.url_name == 'risiko_sammenstilling_snapshot_detail' %}fremhev{% endif %}">Risikosammenstilling</a><br>
 
 <hr>
 <h6>For sikkerhetsanalytikere</h6>
 	{% url 'sikkerhet_sarbarheter' as url_sikkerhet_sarbarheter %}
-	<a href="{{ url_sikkerhet_sarbarheter }}" class="btn btn-sm btn-link {% if '/sikkerhet/sarbarheter/' in request.path or '/sikkerhet/vulnstats/' in request.path or '/sikkerhet/azure_vulnstats/' in request.path %}fremhev{% endif %}">Sårbarheter</a><br>
+	<a href="{{ url_sikkerhet_sarbarheter }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'sikkerhet_sarbarheter' or rn and rn.url_name == 'sikkerhet_sarbarheter_sok' or rn and rn.url_name == 'vulnstats' or rn and rn.url_name == 'azure_vulnstats' or rn and rn.url_name == 'azure_vulnstats_vendors' or rn and rn.url_name == 'azure_vulnstats_qualys_compare' or rn and rn.url_name == 'azure_vulnstats_product' or rn and rn.url_name == 'azure_vulnstats_os' or rn and rn.url_name == 'vulnstats_severity' or rn and rn.url_name == 'vulnstats_severity_known_exploited' or rn and rn.url_name == 'vulnstats_severity_known_exploited_public' or rn and rn.url_name == 'vulnstats_whereis' or rn and rn.url_name == 'vulnstats_ukjente_servere' or rn and rn.url_name == 'vulnstats_severity_eol' or rn and rn.url_name == 'vulnstats_severity_not_current' or rn and rn.url_name == 'vulnstats_severity_known_exploited_not_current' or rn and rn.url_name == 'vulnstats_severity_known_exploited_public_not_current' or rn and rn.url_name == 'vulnstats_offerings' or rn and rn.url_name == 'vulnstats_search' or rn and rn.url_name == 'vulnstats_offering' or rn and rn.url_name == 'vulnstats_offering_liste' or rn and rn.url_name == 'vulnstats_all' or rn and rn.url_name == 'vulnstats_datakvalitet' or rn and rn.url_name == 'vulnstats_nettverk' or rn and rn.url_name == 'vulnstats_servere_uten_vuln' %}fremhev{% endif %}">Sårbarheter</a><br>
 
 	{% url 'sarbarhetssak_liste' as url_sarbarhetssak_liste %}
-	<a href="{{ url_sarbarhetssak_liste }}" class="btn btn-sm btn-link {% if '/sikkerhet/sarbarhetssaker/' in request.path %}fremhev{% endif %}">Sårbarhetsoppfølging</a><br>
+	<a href="{{ url_sarbarhetssak_liste }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'sarbarhetssak_liste' or rn and rn.url_name == 'sarbarhetssak_opprett' or rn and rn.url_name == 'sarbarhetssak_detaljer' or rn and rn.url_name == 'sarbarhetssak_endre' %}fremhev{% endif %}">Sårbarhetsoppfølging</a><br>
 
 	{% url 'rapport_sikkerhetstester' as url_sikkerhetstester %}
-	<a href="{{ url_sikkerhetstester }}" class="btn btn-sm btn-link {% if url_sikkerhetstester in request.path %}fremhev{% endif %}">Gjennomførte pentester</a><br>
+	<a href="{{ url_sikkerhetstester }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'rapport_sikkerhetstester' %}fremhev{% endif %}">Gjennomførte pentester</a><br>
 
 	{% url 'cmdb_adcs_index' as url_cmdb_adcs_index %}
-	<a href="{{url_cmdb_adcs_index}}" class="btn btn-sm btn-link {% if url_cmdb_adcs_index in request.path %}fremhev{% endif %}">ADCS certifikatmaler</a><br>
+	<a href="{{url_cmdb_adcs_index}}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'cmdb_adcs_index' %}fremhev{% endif %}">ADCS certifikatmaler</a><br>
 
 	{% url 'sikkerhet_bloodhound' as url_sikkerhet_bloodhound %}
-	<a href="{{ url_sikkerhet_bloodhound }}" class="btn btn-sm btn-link {% if '/sikkerhet/bloodhound/' in request.path %}fremhev{% endif %}">Bloodhound</a><br>
+	<a href="{{ url_sikkerhet_bloodhound }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'sikkerhet_bloodhound' %}fremhev{% endif %}">Bloodhound</a><br>
 
 	{% url 'sikkerhet_device_code_logins' as url_sikkerhet_device_code_logins %}
-	<a href="{{ url_sikkerhet_device_code_logins }}" class="btn btn-sm btn-link {% if url_sikkerhet_device_code_logins in request.path %}fremhev{% endif %}">Device code-innlogginger</a><br>
+	<a href="{{ url_sikkerhet_device_code_logins }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'sikkerhet_device_code_logins' or rn and rn.url_name == 'sikkerhet_device_code_logins_sanntid' %}fremhev{% endif %}">Device code-innlogginger</a><br>
 
 	{% url 'sikkerhet_varsling_virksomheter' as url_sikkerhet_varsling_virksomheter %}
-	<a href="{{ url_sikkerhet_varsling_virksomheter }}" class="btn btn-sm btn-link {% if url_sikkerhet_varsling_virksomheter in request.path %}fremhev{% endif %}">Varsling til virksomheter</a><br>
+	<a href="{{ url_sikkerhet_varsling_virksomheter }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'sikkerhet_varsling_virksomheter' %}fremhev{% endif %}">Varsling til virksomheter</a><br>
 
 	{% url 'rapport_ukjente_identer' as url_rapport_ukjente_identer %}
-	<a href="{{ url_rapport_ukjente_identer }}" class="btn btn-sm btn-link {% if url_rapport_ukjente_identer in request.path %}fremhev{% endif %}">Avvikende brukernavn i OK</a><br>
+	<a href="{{ url_rapport_ukjente_identer }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'rapport_ukjente_identer' %}fremhev{% endif %}">Avvikende brukernavn i OK</a><br>
 
 	{% url 'alle_spn' as url_alle_spn %}
-	<a href="{{ url_alle_spn }}" class="btn btn-sm btn-link {% if url_alle_spn in request.path %}fremhev{% endif %}">Kontoer med SPN</a><br>
+	<a href="{{ url_alle_spn }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'alle_spn' %}fremhev{% endif %}">Kontoer med SPN</a><br>
 
 	{% url 'rapport_trusted_delegation' as url_rapport_trusted_delegation %}
-	<a href="{{ url_rapport_trusted_delegation }}" class="btn btn-sm btn-link {% if url_rapport_trusted_delegation in request.path %}fremhev{% endif %}">Delegerte kontoer</a><br>
+	<a href="{{ url_rapport_trusted_delegation }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'rapport_trusted_delegation' %}fremhev{% endif %}">Delegerte kontoer</a><br>
 
 	{% url 'rapport_ad_ukjente_brukere' as url_rapport_ad_ukjente_brukere %}
-	<a href="{{ url_rapport_ad_ukjente_brukere }}" class="btn btn-sm btn-link {% if url_rapport_ad_ukjente_brukere in request.path %}fremhev{% endif %}">Manuelt opprettede brukere</a><br>
+	<a href="{{ url_rapport_ad_ukjente_brukere }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'rapport_ad_ukjente_brukere' %}fremhev{% endif %}">Manuelt opprettede brukere</a><br>
 
 <hr><h6>Leverandørtilgang</h6>
 
 	{% url 'leverandortilgang' as url_leverandortilgang %}
-	<a href="{{ url_leverandortilgang }}" class="btn btn-sm btn-link {% if url_leverandortilgang in request.path %}fremhev{% endif %}">Leverandørtilgang</a>
+	<a href="{{ url_leverandortilgang }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'leverandortilgang' or rn and rn.url_name == 'leverandortilgang_detaljer' %}fremhev{% endif %}">Leverandørtilgang</a>
 
 	{% url 'rapport_ad_driftbrukere' as url_rapport_ad_driftbrukere %}
-	<a href="{{ url_rapport_ad_driftbrukere }}" class="btn btn-sm btn-link {% if url_rapport_ad_driftbrukere in request.path %}fremhev{% endif %}">Drift-brukere</a><br>
+	<a href="{{ url_rapport_ad_driftbrukere }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'rapport_ad_driftbrukere' %}fremhev{% endif %}">Drift-brukere</a><br>
 
 	{% url 'rapport_servicekontoer' as url_rapport_servicekontoer %}
-	<a href="{{ url_rapport_servicekontoer }}" class="btn btn-sm btn-link {% if url_rapport_servicekontoer in request.path %}fremhev{% endif %}">Servicekontoer</a><br>
+	<a href="{{ url_rapport_servicekontoer }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'rapport_servicekontoer' %}fremhev{% endif %}">Servicekontoer</a><br>
 
 	{% url 'rapport_ad_testbrukere' as url_rapport_ad_testbrukere %}
-	<a href="{{ url_rapport_ad_testbrukere }}" class="btn btn-sm btn-link {% if url_rapport_ad_testbrukere in request.path %}fremhev{% endif %}">Testkontoer</a><br>
+	<a href="{{ url_rapport_ad_testbrukere }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'rapport_ad_testbrukere' %}fremhev{% endif %}">Testkontoer</a><br>
 
 
-
-
+{% endwith %}
 {% endblock sidemeny %}
 
 {% block main_content %}
 	<h3>{% block overskrift %}{% endblock overskrift %}</h3>
 	{% block hovedinnhold %}{% endblock hovedinnhold %}
 {% endblock main_content %}
-
