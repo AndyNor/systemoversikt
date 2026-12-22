@@ -14,6 +14,7 @@ The `urlpatterns` list routes URLs to views. For more information please see:
 # 2026-11-04: Godkjente digitale arkiv moved to /systemer/; new Arkiv-rapport overview.
 # 2026-11-01: POST dismiss for forvalter Azure key expiry banner (session until X).
 # 2026-11-01: System detaljer – inline edit routes for Systemeier/Systemforvalter (virksomhet + persons).
+# 2026-12-22: SystemBruk merge route – merge into an inactive bruk on the target system.
 # 2026-12-17: SystemBruk move-to-another-system routes on /systemer/bruk/<pk>/.
 # 2026-10-15: SystemBruk inline edit save/search routes on /systemer/bruk/<pk>/.
 # 2026-10-12: Tool listing systems with old electronic-archive fields (migration checklist).
@@ -373,6 +374,7 @@ urlpatterns = [
 	re_path(r'^systemer/bruk/(?P<pk>\d{1,8})/ansvarlig-opprett/$', views.systembruk_ansvarlig_opprett, name='systembruk_ansvarlig_opprett'),
 	re_path(r'^systemer/bruk/(?P<pk>\d{1,8})/system-sok/$', views.systembruk_system_sok, name='systembruk_system_sok'),
 	re_path(r'^systemer/bruk/(?P<pk>\d{1,8})/flytt-system/$', views.systembruk_flytt_system, name='systembruk_flytt_system'),
+	re_path(r'^systemer/bruk/(?P<pk>\d{1,8})/slaa-sammen/$', views.systembruk_slaa_sammen, name='systembruk_slaa_sammen'),
 	re_path(r'^systemer/bruk/registrer_bruk/(?P<system>\d{1,8})/$', views.registrer_bruk, name='registrer_bruk'),
 	# 2026-09-15: Arkivoverføring – bulk from system details; edit/delete single row.
 	# 2026-11-01: Optional systembruk API for mottatt-retning create form.

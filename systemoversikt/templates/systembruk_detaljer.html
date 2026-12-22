@@ -1,3 +1,4 @@
+{# 2026-12-22: Merge into an inactive bruk on the chosen system (per-field conflict choice). #}
 {# 2026-12-17: Flytt bruk to another system (search + confirm) for users with change rights. #}
 {# 2026-12-07: Read-only paginated AD users for this virksomhet from verified tilgangsgrupper. #}
 {# 2026-10-15: Virksomhet sidemeny; nav buttons instead of title links; drop admin edit link. #}
@@ -114,7 +115,7 @@
 {% block ekstrajavascript %}
 <script src="{% static 'informasjonskategori_edit.js' %}?v=20260915" nonce="{{request.csp_nonce}}"></script>
 {% if can_change_systembruk %}
-<script src="{% static 'systembruk_edit.js' %}?v=20261217" nonce="{{request.csp_nonce}}"></script>
+<script src="{% static 'systembruk_edit.js' %}?v=20261222" nonce="{{request.csp_nonce}}"></script>
 {% endif %}
 {% endblock ekstrajavascript %}
 
@@ -135,7 +136,8 @@
 <div id="sb-flytt-panel" class="border rounded p-3 mb-3" hidden>
 	<p class="small text-muted mb-2">
 		Flytter denne virksomhetens bruk (kontaktpersoner, vurderinger, informasjonskategorier m.m.) over til et annet system.
-		Systemer der {{ bruk.brukergruppe.virksomhetsforkortelse }} allerede har registrert bruk vises ikke.
+		Systemer der {{ bruk.brukergruppe.virksomhetsforkortelse }} allerede har aktiv bruk vises ikke.
+		Har {{ bruk.brukergruppe.virksomhetsforkortelse }} en bruk som står som «ikke i bruk», slås denne bruken sammen med den og slettes.
 	</p>
 	<span id="sb-flytt-status" class="sb-status small"></span>
 	<label class="sb-felt-label" for="sb-flytt-sok">Søk etter nytt system</label>
@@ -144,6 +146,8 @@
 	<div id="sb-flytt-valgt" class="small mb-2" hidden>
 		Valgt: <strong id="sb-flytt-valgt-label"></strong>
 	</div>
+	{# 2026-12-22: Merge form – shown when the chosen system already has an inactive bruk for this virksomhet. #}
+	<div id="sb-flytt-sammenslaa" class="small mb-2" hidden></div>
 	<p class="mb-0">
 		<button type="button" id="sb-flytt-lagre" class="btn btn-primary btn-sm" disabled>Flytt bruken</button>
 		<button type="button" id="sb-flytt-avbryt" class="btn btn-secondary btn-sm">Avbryt</button>
@@ -712,6 +716,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		urlCreate: "{% url 'systembruk_ansvarlig_opprett' bruk.pk %}",
 		urlSystemSearch: "{% url 'systembruk_system_sok' bruk.pk %}",
 		urlFlyttSystem: "{% url 'systembruk_flytt_system' bruk.pk %}",
+		urlSlaaSammen: "{% url 'systembruk_slaa_sammen' bruk.pk %}",
 		canAddAnsvarlig: {{ perms.systemoversikt.add_ansvarlig|yesno:"true,false" }},
 		initiell: JSON.parse(document.getElementById('sbInitiellData').textContent),
 		vurderinger: JSON.parse(document.getElementById('sbVurderingerData').textContent),

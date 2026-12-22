@@ -94,7 +94,7 @@ from django.views.decorators.http import require_POST
 from django.contrib import messages
 from django.db.models.functions import Concat, Cast
 from django.db.models import CharField, Count, Q, Sum, F, Avg, Max, FloatField, ExpressionWrapper, Case, When, Value
-from django.db.models import Prefetch
+from django.db.models import Prefetch, ProtectedError
 from django.template.loader import render_to_string
 from django.db.models.functions import Lower, TruncMonth, TruncYear, TruncDay, TruncDate, Substr
 from django.http import HttpResponseBadRequest, JsonResponse, Http404, HttpResponseRedirect, HttpResponse, HttpRequest, HttpResponseForbidden
@@ -8920,6 +8920,7 @@ def systembruk_ansvarlig_opprett(request, pk):
 
 
 def systembruk_system_sok(request, pk):
+	# 2026-12-22: Include systems where the virksomhet has an inactive (ibruk=False) bruk – offered as merge targets.
 	# 2026-12-17: Search systems when reassigning SystemBruk.system on bruksdetaljer.
 	bruk, err = _systembruk_get_writable(request, pk)
 	if err:
@@ -8929,23 +8930,36 @@ def systembruk_system_sok(request, pk):
 	if len(q) < 2:
 		return JsonResponse({'ok': True, 'results': []})
 
-	opptatte_system_ider = SystemBruk.objects.filter(
+	aktive_system_ider = SystemBruk.objects.filter(
 		brukergruppe_id=bruk.brukergruppe_id,
+		ibruk=True,
 	).values_list('system_id', flat=True)
+	inaktive_bruk_per_system = dict(
+		SystemBruk.objects.filter(
+			brukergruppe_id=bruk.brukergruppe_id,
+			ibruk=False,
+		).exclude(pk=bruk.pk).values_list('system_id', 'pk')
+	)
 
 	qs = (
 		System.objects.filter(Q(systemnavn__icontains=q) | Q(alias__icontains=q))
-		.exclude(pk__in=opptatte_system_ider)
+		.exclude(pk__in=aktive_system_ider)
+		.exclude(pk=bruk.system_id)
 		.select_related('systemforvalter')
 		.order_by(Lower('systemnavn'))
 	)
 
 	results = []
 	for system in qs[:20]:
+		eksisterende_bruk_id = inaktive_bruk_per_system.get(system.pk)
 		results.append({
 			'id': system.pk,
 			'label': _arkivoverforing_system_label(system),
 			'url': reverse('systemdetaljer', args=[system.pk]),
+			'eksisterende_bruk_id': eksisterende_bruk_id,
+			'eksisterende_bruk_url': (
+				reverse('bruksdetaljer', args=[eksisterende_bruk_id]) if eksisterende_bruk_id else None
+			),
 		})
 	return JsonResponse({'ok': True, 'results': results})
 
@@ -9028,6 +9042,256 @@ def systembruk_flytt_system(request, pk):
 			'label': str(nytt_system),
 			'url': reverse('systemdetaljer', args=[nytt_system.pk]),
 		},
+	})
+
+
+_SYSTEMBRUK_MERGE_SKIP_FIELDS = {'id', 'sist_oppdatert', 'brukergruppe', 'system', 'ibruk'}
+
+
+def _systembruk_merge_fields(kilde):
+	# Merged bruk keeps kilde's active state; an old avsluttet date from the inactive bruk must not follow along.
+	fields = []
+	for field in SystemBruk._meta.concrete_fields:
+		if field.name in _SYSTEMBRUK_MERGE_SKIP_FIELDS:
+			continue
+		if field.name == 'avsluttet' and kilde.ibruk:
+			continue
+		fields.append(field)
+	return fields
+
+
+def _systembruk_merge_empty(value):
+	return value is None or (isinstance(value, str) and not value.strip())
+
+
+def _systembruk_merge_display(bruk, field):
+	value = getattr(bruk, field.attname)
+	if _systembruk_merge_empty(value):
+		return ''
+	if field.is_relation:
+		return str(getattr(bruk, field.name))
+	if field.choices:
+		return str(getattr(bruk, 'get_%s_display' % field.name)())
+	if isinstance(value, bool):
+		return 'Ja' if value else 'Nei'
+	if isinstance(value, datetime.datetime):
+		if timezone.is_aware(value):
+			value = timezone.localtime(value)
+		return value.strftime('%Y-%m-%d %H:%M')
+	if isinstance(value, datetime.date):
+		return value.isoformat()
+	return str(value)
+
+
+def _systembruk_merge_plan(kilde, maal):
+	"""Split scalar fields into conflicts (both set, different) and fields filled from maal (only maal set)."""
+	konflikter = []
+	fra_maal = []
+	for field in _systembruk_merge_fields(kilde):
+		v_kilde = getattr(kilde, field.attname)
+		v_maal = getattr(maal, field.attname)
+		if _systembruk_merge_empty(v_maal) or v_kilde == v_maal:
+			continue
+		if _systembruk_merge_empty(v_kilde):
+			fra_maal.append(field)
+		else:
+			konflikter.append(field)
+	return konflikter, fra_maal
+
+
+def _systembruk_merge_arkiv_konflikter(kilde, maal):
+	maal_mottakere = set(
+		ArkivOverforing.objects.filter(avsender_bruk=maal).values_list('mottaker_system_id', flat=True)
+	)
+	return list(
+		ArkivOverforing.objects.filter(avsender_bruk=kilde, mottaker_system_id__in=maal_mottakere)
+		.select_related('mottaker_system')
+	)
+
+
+def systembruk_slaa_sammen(request, pk):
+	# 2026-12-22: Merge this SystemBruk into the virksomhet's inactive bruk on another system and delete this one –
+	# moving is blocked by unique (system, brukergruppe) when an "ikke i bruk" registration already exists.
+	kilde, err = _systembruk_get_writable(request, pk)
+	if err:
+		return err
+
+	if request.method == 'GET':
+		raw_system_id = request.GET.get('system_id')
+		data = {}
+	elif request.method == 'POST':
+		try:
+			data = json.loads(request.body.decode('utf-8'))
+		except (ValueError, UnicodeDecodeError, json.JSONDecodeError):
+			return JsonResponse({'ok': False, 'error': 'invalid_json'}, status=400)
+		raw_system_id = data.get('system_id')
+	else:
+		return JsonResponse({'ok': False, 'error': 'method_not_allowed'}, status=405)
+
+	try:
+		system_id = int(raw_system_id)
+	except (TypeError, ValueError):
+		return JsonResponse({
+			'ok': False,
+			'error': 'invalid_system',
+			'message': 'Ugyldig system-id.',
+		}, status=400)
+
+	maal = (
+		SystemBruk.objects
+		.select_related('brukergruppe', 'system', 'system__systemforvalter')
+		.filter(system_id=system_id, brukergruppe_id=kilde.brukergruppe_id)
+		.exclude(pk=kilde.pk)
+		.first()
+	)
+	if maal is None:
+		return JsonResponse({
+			'ok': False,
+			'error': 'no_target',
+			'message': 'Fant ingen eksisterende bruk å slå sammen med.',
+		}, status=400)
+	if maal.ibruk:
+		return JsonResponse({
+			'ok': False,
+			'error': 'target_active',
+			'message': '%s har allerede aktiv bruk av %s. Sammenslåing gjøres bare mot bruk som står som «ikke i bruk».' % (
+				kilde.brukergruppe.virksomhetsforkortelse, maal.system),
+		}, status=400)
+	if not user_can_change_systembruk(request.user, maal):
+		return JsonResponse({'ok': False, 'error': 'forbidden'}, status=403)
+
+	arkiv_konflikter = _systembruk_merge_arkiv_konflikter(kilde, maal)
+	if arkiv_konflikter:
+		return JsonResponse({
+			'ok': False,
+			'error': 'arkiv_conflict',
+			'message': 'Begge brukene har arkivoverføring til %s. Rydd opp i en av dem før sammenslåing.' % (
+				', '.join(sorted({str(a.mottaker_system) for a in arkiv_konflikter}))),
+		}, status=400)
+
+	konflikter, fra_maal = _systembruk_merge_plan(kilde, maal)
+
+	if request.method == 'GET':
+		return JsonResponse({
+			'ok': True,
+			'maal': {
+				'id': maal.pk,
+				'label': str(maal),
+				'url': reverse('bruksdetaljer', args=[maal.pk]),
+			},
+			'konflikter': [{
+				'felt': field.name,
+				'label': str(field.verbose_name),
+				'denne': _systembruk_merge_display(kilde, field),
+				'eksisterende': _systembruk_merge_display(maal, field),
+			} for field in konflikter],
+			'fra_eksisterende': [str(field.verbose_name) for field in fra_maal],
+		})
+
+	valg = data.get('valg') or {}
+	if not isinstance(valg, dict):
+		valg = {}
+	mangler = [str(f.verbose_name) for f in konflikter if valg.get(f.name) not in ('denne', 'eksisterende')]
+	if mangler:
+		return JsonResponse({
+			'ok': False,
+			'error': 'missing_choice',
+			'message': 'Velg verdi for: %s.' % ', '.join(mangler),
+		}, status=400)
+
+	kilde_pk = kilde.pk
+	kilde_system = kilde.system
+	logg = []
+	try:
+		with transaction.atomic():
+			for field in fra_maal:
+				logg.append('%s hentet fra eksisterende bruk (%s)' % (
+					field.verbose_name, _systembruk_merge_display(maal, field)))
+			for field in konflikter:
+				if valg[field.name] == 'denne':
+					logg.append('%s: valgte "%s" fremfor "%s"' % (
+						field.verbose_name,
+						_systembruk_merge_display(kilde, field),
+						_systembruk_merge_display(maal, field)))
+					setattr(maal, field.attname, getattr(kilde, field.attname))
+				else:
+					logg.append('%s: beholdt "%s" fremfor "%s"' % (
+						field.verbose_name,
+						_systembruk_merge_display(maal, field),
+						_systembruk_merge_display(kilde, field)))
+			for field in _systembruk_merge_fields(kilde):
+				if field in konflikter or field in fra_maal:
+					continue
+				v_kilde = getattr(kilde, field.attname)
+				if not _systembruk_merge_empty(v_kilde) and getattr(maal, field.attname) != v_kilde:
+					setattr(maal, field.attname, v_kilde)
+			maal.ibruk = kilde.ibruk
+			maal.save()
+
+			for field in SystemBruk._meta.many_to_many:
+				gamle = list(getattr(maal, field.name).all())
+				fra_kilde = list(getattr(kilde, field.name).all())
+				getattr(maal, field.name).add(*fra_kilde)
+				del_logg = format_m2m_diff(str(field.verbose_name), gamle, list(getattr(maal, field.name).all()))
+				if del_logg:
+					logg.append(del_logg)
+
+			maal_standard_ids = set(maal.system.informasjonskategorier.values_list('pk', flat=True))
+			maal_kobling_ids = set(maal.informasjonskategori_koblinger.values_list('kategori_id', flat=True))
+			flyttet_kat = []
+			droppet_kat = []
+			for kobling in kilde.informasjonskategori_koblinger.select_related('kategori'):
+				er_standard = kobling.kategori_id in maal_standard_ids
+				if kobling.kategori_id in maal_kobling_ids:
+					droppet_kat.append('%s (finnes allerede)' % kobling.kategori)
+					continue
+				if kobling.status == SYSTEMBRUK_KATEGORI_TILLEGG and er_standard:
+					droppet_kat.append('%s (standard på %s)' % (kobling.kategori, maal.system))
+					continue
+				if kobling.status == SYSTEMBRUK_KATEGORI_UNNTAK and not er_standard:
+					droppet_kat.append('%s (unntak gjelder ikke %s)' % (kobling.kategori, maal.system))
+					continue
+				kobling.systembruk = maal
+				kobling.save()
+				maal_kobling_ids.add(kobling.kategori_id)
+				flyttet_kat.append('%s (%s)' % (kobling.kategori, kobling.get_status_display()))
+			if flyttet_kat:
+				logg.append('Informasjonskategorier flyttet: %s' % ', '.join(flyttet_kat))
+			if droppet_kat:
+				logg.append('Informasjonskategorier ikke overført: %s' % ', '.join(droppet_kat))
+
+			arkiv_flyttet = (
+				ArkivOverforing.objects
+				.filter(avsender_bruk=kilde)
+				.update(avsender_bruk=maal, avsender_system_id=maal.system_id)
+			)
+			if arkiv_flyttet:
+				logg.append('Flyttet %s arkivoverføring(er)' % arkiv_flyttet)
+
+			log_object_change(
+				request.user,
+				kilde,
+				'Slettet etter sammenslåing med bruk #%s (%s)' % (maal.pk, maal.system),
+				action_flag=DELETION,
+			)
+			kilde.delete()
+
+			melding = 'Slått sammen med bruk #%s fra %s' % (kilde_pk, kilde_system)
+			if maal.ibruk:
+				melding += ' og reaktivert'
+			if logg:
+				melding += '. ' + '; '.join(logg)
+			log_object_change(request.user, maal, melding)
+	except (IntegrityError, ProtectedError):
+		return JsonResponse({
+			'ok': False,
+			'error': 'merge_failed',
+			'message': 'Sammenslåingen kunne ikke fullføres fordi bruken er referert fra andre data.',
+		}, status=400)
+
+	return JsonResponse({
+		'ok': True,
+		'redirect': reverse('bruksdetaljer', args=[maal.pk]),
 	})
 
 

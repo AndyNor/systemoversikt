@@ -1,4 +1,5 @@
 // Change log:
+// 2026-12-22: Merge into an inactive bruk on the chosen system, with per-field conflict choice.
 // 2026-12-17: Move SystemBruk to another System (search + confirm) on bruksdetaljer.
 // 2026-10-15: Toggle labels Rediger/Avbryt for button-style edit controls.
 // 2026-10-15: Inline editors for SystemBruk Initiell registrering and Vurderinger on bruksdetaljer.
@@ -554,6 +555,49 @@
     if (flyttPanel && flyttToggle && config.urlSystemSearch && config.urlFlyttSystem) {
       let flyttSearchTimer = null;
       let valgtSystemId = null;
+      let sammenslaa = null;
+      const sammenslaaEl = document.getElementById('sb-flytt-sammenslaa');
+      const flyttLagreBtn = document.getElementById('sb-flytt-lagre');
+
+      function resetSammenslaa() {
+        sammenslaa = null;
+        if (sammenslaaEl) {
+          sammenslaaEl.hidden = true;
+          sammenslaaEl.innerHTML = '';
+        }
+        flyttLagreBtn.textContent = 'Flytt bruken';
+      }
+
+      function renderSammenslaa(data) {
+        let html =
+          '<p class="mb-1">Det finnes allerede en bruk som står som «ikke i bruk»: <a href="' +
+          escapeHtml(data.maal.url) +
+          '" target="_blank" rel="noopener">' +
+          escapeHtml(data.maal.label) +
+          '</a>. Denne bruken slås sammen med den og slettes.</p>';
+        if (data.fra_eksisterende && data.fra_eksisterende.length) {
+          html +=
+            '<p class="mb-1 text-muted">Hentes fra eksisterende bruk (tomt her): ' +
+            escapeHtml(data.fra_eksisterende.join(', ')) +
+            '</p>';
+        }
+        if (data.konflikter && data.konflikter.length) {
+          html += '<p class="mb-1"><strong>Velg verdi der brukene er ulike:</strong></p>';
+          html += '<table class="table table-sm mb-1"><thead><tr><th>Felt</th><th>Denne bruken</th><th>Eksisterende bruk</th></tr></thead><tbody>';
+          data.konflikter.forEach(function (k) {
+            const name = 'sb-valg-' + k.felt;
+            html +=
+              '<tr><td>' + escapeHtml(k.label) + '</td>' +
+              '<td><label class="mb-0"><input type="radio" name="' + name + '" value="denne" checked> ' +
+              nl2br(k.denne) + '</label></td>' +
+              '<td><label class="mb-0"><input type="radio" name="' + name + '" value="eksisterende"> ' +
+              nl2br(k.eksisterende) + '</label></td></tr>';
+          });
+          html += '</tbody></table>';
+        }
+        sammenslaaEl.innerHTML = html;
+        sammenslaaEl.hidden = false;
+      }
 
       function closeFlyttPanel() {
         flyttPanel.hidden = true;
@@ -562,8 +606,9 @@
         document.getElementById('sb-flytt-treff').innerHTML = '';
         document.getElementById('sb-flytt-valgt').hidden = true;
         document.getElementById('sb-flytt-valgt-label').textContent = '';
-        document.getElementById('sb-flytt-lagre').disabled = true;
+        flyttLagreBtn.disabled = true;
         valgtSystemId = null;
+        resetSammenslaa();
         setStatus(document.getElementById('sb-flytt-status'), '');
       }
 
@@ -591,10 +636,41 @@
         document.getElementById('sb-flytt-valgt-label').textContent =
           btn.getAttribute('data-label') || '';
         document.getElementById('sb-flytt-valgt').hidden = false;
-        document.getElementById('sb-flytt-lagre').disabled = !valgtSystemId;
         document.getElementById('sb-flytt-treff').innerHTML = '';
         document.getElementById('sb-flytt-sok').value = '';
-        setStatus(document.getElementById('sb-flytt-status'), '');
+        const statusEl = document.getElementById('sb-flytt-status');
+        setStatus(statusEl, '');
+        resetSammenslaa();
+        if (btn.getAttribute('data-merge') !== '1' || !config.urlSlaaSammen || !sammenslaaEl) {
+          flyttLagreBtn.disabled = !valgtSystemId;
+          return;
+        }
+        const systemId = valgtSystemId;
+        flyttLagreBtn.disabled = true;
+        setStatus(statusEl, 'Henter eksisterende bruk…');
+        fetch(config.urlSlaaSammen + '?system_id=' + encodeURIComponent(systemId), {
+          credentials: 'same-origin',
+          headers: { Accept: 'application/json' },
+        })
+          .then(function (response) {
+            return response.json();
+          })
+          .then(function (data) {
+            if (systemId !== valgtSystemId) {
+              return;
+            }
+            if (!data || !data.ok) {
+              throw new Error((data && data.message) || 'Kunne ikke hente eksisterende bruk');
+            }
+            sammenslaa = data;
+            renderSammenslaa(data);
+            flyttLagreBtn.textContent = 'Slå sammen og slett denne bruken';
+            flyttLagreBtn.disabled = false;
+            setStatus(statusEl, '');
+          })
+          .catch(function (err) {
+            setStatus(statusEl, err.message || 'Kunne ikke hente eksisterende bruk', true);
+          });
       });
 
       document.getElementById('sb-flytt-sok').addEventListener('input', function () {
@@ -622,13 +698,17 @@
               }
               hits.innerHTML = results
                 .map(function (item) {
+                  const merge = !!item.eksisterende_bruk_id;
                   return (
                     '<button type="button" class="btn btn-link btn-sm sb-flytt-pick" data-id="' +
                     item.id +
+                    '" data-merge="' +
+                    (merge ? '1' : '0') +
                     '" data-label="' +
                     escapeHtml(item.label) +
                     '">' +
                     escapeHtml(item.label) +
+                    (merge ? ' <span class="badge badge-warning">ikke i bruk – slås sammen</span>' : '') +
                     '</button>'
                   );
                 })
@@ -648,23 +728,39 @@
         }
         const label =
           document.getElementById('sb-flytt-valgt-label').textContent || 'valgt system';
-        if (
+        let url = config.urlFlyttSystem;
+        const payload = { system_id: valgtSystemId };
+        if (sammenslaa) {
+          if (
+            !window.confirm(
+              'Slå sammen med eksisterende bruk på «' + label + '» og slette denne bruken? Handlingen lagres i redigeringsloggen.'
+            )
+          ) {
+            return;
+          }
+          url = config.urlSlaaSammen;
+          payload.valg = {};
+          (sammenslaa.konflikter || []).forEach(function (k) {
+            const checked = sammenslaaEl.querySelector('input[name="sb-valg-' + k.felt + '"]:checked');
+            payload.valg[k.felt] = checked ? checked.value : '';
+          });
+        } else if (
           !window.confirm(
             'Flytte denne bruken til «' + label + '»? Handlingen lagres i redigeringsloggen.'
           )
         ) {
           return;
         }
-        setStatus(statusEl, 'Flytter…');
+        setStatus(statusEl, sammenslaa ? 'Slår sammen…' : 'Flytter…');
         document.getElementById('sb-flytt-lagre').disabled = true;
-        fetch(config.urlFlyttSystem, {
+        fetch(url, {
           method: 'POST',
           credentials: 'same-origin',
           headers: {
             'Content-Type': 'application/json',
             'X-CSRFToken': csrf,
           },
-          body: JSON.stringify({ system_id: valgtSystemId }),
+          body: JSON.stringify(payload),
         })
           .then(function (response) {
             return response.json().then(function (data) {
@@ -679,7 +775,7 @@
                   'Flytting feilet'
               );
             }
-            setStatus(statusEl, 'Flyttet – laster siden på nytt…');
+            setStatus(statusEl, (sammenslaa ? 'Slått sammen' : 'Flyttet') + ' – laster siden på nytt…');
             window.location.href = result.data.redirect || window.location.href;
           })
           .catch(function (err) {
