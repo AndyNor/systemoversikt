@@ -10,6 +10,18 @@
 
 {% block hovedinnhold %}
 
+	{# 2026-12-22: Styled section headings – clearer separation between heading and results; <hr> between sections removed since the heading border replaces it. #}
+	<style>
+		.sok-overskrift {
+			font-size: 1.05rem;
+			font-weight: 600;
+			margin-top: 1.5rem;
+			margin-bottom: 0.75rem;
+			padding-bottom: 0.3rem;
+			border-bottom: 2px solid #dee2e6;
+		}
+	</style>
+
 	<p>Det er flere måter å søke på i Kartoteket:
 		<ol>
 			<li>Hovedsøkelinjen øverst ved siden av Oslo-logoen gjennom de fleste, men ikke alle kilder i databasen. Søker du på virksomheters trebokstavsforkortelse kommer du rett til virksomhetens hovedside. Du kan også søke på temasider og rapporter (f.eks. «prioriteringer» eller «sårbarheter»), systemer, brukernavn, tilgangsgrupper, databaser, nettadresser (URL-er), servernavn, service principals fra Entra ID, service offerings fra driftsleverandør, leverandører, avdelinger, seksjoner og team.</li>
@@ -22,25 +34,23 @@
 	<hr>
 
 	{% if navigasjonstreff %}
-	<h6>Sider og rapporter</h6>
+	<h6 class="sok-overskrift">Sider og rapporter</h6>
 	<ul>
 	{% for treff in navigasjonstreff %}
 		<li><a href="{{ treff.url }}">{{ treff.label }}</a>{% if treff.section %} <span class="text-muted">({{ treff.section }})</span>{% endif %}</li>
 	{% endfor %}
 	</ul>
-	<hr>
 	{% endif %}
 
 	{# 2026-12-22: Systems and software split into separate sections; systems, software, URLs and decommissioned systems shown as plain tables with half-size icons for easier overview. #}
 	{% if systemer %}
-	<h6>Treff på systemnavn</h6>
+	<h6 class="sok-overskrift">Treff på systemnavn</h6>
 	{% include "site_search_systemtabell.html" with systemer=systemer %}
 	{% endif %}
 
 
 	{% if aktuelle_programvarer %}
-	<hr>
-	<h6>Treff på programvarenavn</h6>
+	<h6 class="sok-overskrift">Treff på programvarenavn</h6>
 	<table class="table table-sm">
 		<thead>
 			<tr>
@@ -66,8 +76,7 @@
 
 
 	{% if domenetreff %}
-	<hr>
-	<h6>Treff på URL-er</h6>
+	<h6 class="sok-overskrift">Treff på URL-er</h6>
 	<table class="table table-sm">
 		<thead>
 			<tr>
@@ -88,8 +97,7 @@
 
 
 	{% if aktuelle_leverandorer %}
-	<hr>
-	<h6>Treff på leverandører</h6>
+	<h6 class="sok-overskrift">Treff på leverandører</h6>
 	<div style="display: grid; grid-template-columns: repeat(6, 1fr);">
 		{% for lev in aktuelle_leverandorer %}
 			<div style="margin: 10px;">
@@ -102,15 +110,13 @@
 
 
 	{% if potensielle_systemer %}
-	<hr>
-	<h6>Treff på tekst i systembeskrivelser</h6>
+	<h6 class="sok-overskrift">Treff på tekst i systembeskrivelser</h6>
 	{% include "site_search_systemtabell.html" with systemer=potensielle_systemer %}
 	{% endif %}
 
 
 	{% if aktuelle_orgledd %}
-	<hr>
-	<h6>Treff på organisasjonsstukturen</h6>
+	<h6 class="sok-overskrift">Treff på organisasjonsstukturen</h6>
 	<div style="display: grid; grid-template-columns: repeat(3, 1fr)">
 	{% for org in aktuelle_orgledd %}
 		<a href="{% url 'enhet_detaljer' pk=org.pk %}">{{ org.ou }} ({{ org.virksomhet_mor.virksomhetsforkortelse }})</a>
@@ -120,8 +126,7 @@
 
 
 	{% if enterpriseapps %}
-	<hr>
-	<h6>Treff på Azure enterprise applications</h6>
+	<h6 class="sok-overskrift">Treff på Azure enterprise applications</h6>
 	<div style="display: grid; grid-template-columns: repeat(3, 1fr)">
 	{% for app in enterpriseapps %}
 		<a href="{% url 'azure_applications' %}?term={{app.appId}}">{{ app.displayName }} ({{app.antall_permissions}} graph-tilganger)</a>
@@ -131,8 +136,7 @@
 
 
 	{% if business_services %}
-	<hr>
-	<h6>Treff på business sub services</h6>
+	<h6 class="sok-overskrift">Treff på business sub services</h6>
 	<div style="display: grid; grid-template-columns: repeat(6, 1fr)">
 	{% for bss in business_services %}
 		<a href="{% url 'cmdb_bss' bss.pk %}">{{ bss }}</a>
@@ -142,8 +146,7 @@
 
 
 	{% if aktuelle_personer %}
-	<hr>
-	<h6>Treff på brukeridenter</h6>
+	<h6 class="sok-overskrift">Treff på brukeridenter</h6>
 	<div style="display: grid; grid-template-columns: repeat(3, 1fr)">
 	{% for bruker in aktuelle_personer %}
 		<a href="{% url 'bruker_detaljer' bruker.pk %}">{{ bruker }}</a>
@@ -153,8 +156,7 @@
 
 
 	{% if aktuelle_citrixapper %}
-	<hr>
-	<h6>Treff på citrix-apper</h6>
+	<h6 class="sok-overskrift">Treff på citrix-apper</h6>
 	<div style="display: grid; grid-template-columns: repeat(3, 1fr)">
 	{% for app in aktuelle_citrixapper %}
 		<li>{{ app }}</li>
@@ -164,8 +166,7 @@
 
 
 	{% if aktuelle_adgrupper %}
-	<hr>
-	<h6>Treff på tilgangsgrupper</h6>
+	<h6 class="sok-overskrift">Treff på tilgangsgrupper</h6>
 	<div style="display: grid; grid-template-columns: repeat(3, 1fr)">
 	{% for adgr in aktuelle_adgrupper %}
 		<a href="{% url 'adgruppe_detaljer' adgr.pk %}">{{ adgr }}</a>
@@ -175,8 +176,7 @@
 
 
 	{% if aktuelle_servere %}
-	<hr>
-	<h6>Treff på servere</h6>
+	<h6 class="sok-overskrift">Treff på servere</h6>
 	<div style="display: grid; grid-template-columns: repeat(6, 1fr)">
 	{% for server in aktuelle_servere %}
 		<a href="{% url 'cmdb_devicedetails' server.pk %}">{{ server }}</a>
@@ -186,8 +186,7 @@
 
 
 	{% if aktuelle_databaser %}
-	<hr>
-	<h6>Treff på databaser</h6>
+	<h6 class="sok-overskrift">Treff på databaser</h6>
 	<div style="display: grid; grid-template-columns: repeat(4, 1fr)">
 	{% for db in aktuelle_databaser %}
 		<li>{{ db.db_database }} på {{ db.db_server }}</li>
@@ -197,8 +196,7 @@
 
 
 	{% if systemer_avviklet %}
-	<hr>
-	<h6>Treff på avviklede systemer</h6>
+	<h6 class="sok-overskrift">Treff på avviklede systemer</h6>
 	{% include "site_search_systemtabell.html" with systemer=systemer_avviklet %}
 	{% endif %}
 
