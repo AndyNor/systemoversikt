@@ -1,5 +1,6 @@
 {% extends "virksomhet_index.html" %}
 {% load static %}
+{# 2026-12-22: Removed table-responsive wrapper – page scrolls horizontally and floatThead header follows vertically, as on /systemer/vis_alle/. #}
 {# 2026-12-22: Excel export includes protocol header (dates, responsible) via data-export-preamble. #}
 {# 2026-12-22: Archive protocol per virksomhet – systems used (incl. ended) and/or managed. #}
 
@@ -48,7 +49,6 @@
 <p><strong>{{ antall }}</strong> system{{ antall|pluralize:"er" }} i protokollen.</p>
 
 {% if rader %}
-<div class="table-responsive">
 <table class="table table-sm tablesorter excel arkivprotokoll-tabell" data-export-label="arkivprotokoll for {{ virksomhet.virksomhetsforkortelse }}" data-export-preamble="#arkivprotokoll-meta">
 	<thead>
 		<tr>
@@ -109,7 +109,6 @@
 	{% endfor %}
 	</tbody>
 </table>
-</div>
 {% else %}
 <p class="text-muted">Ingen systemer er registrert som brukt eller forvaltet av {{ virksomhet.virksomhetsforkortelse }}.</p>
 {% endif %}

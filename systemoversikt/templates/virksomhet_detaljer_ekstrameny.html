@@ -15,6 +15,9 @@
 
 	<hr><p style="color: grey;">Systemrelatert</p>
 
+	{# 2026-12-22: Arkivprotokoll moved above Vår systemoversikt with file-cabinet icon – user request. #}
+	{# 2026-12-22: Inline url tag so the menu href cannot fall back to the current virksomhet page. #}
+	<a href="{% url 'virksomhet_arkivprotokoll' pk=virksomhet.pk %}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'virksomhet_arkivprotokoll' %}fremhev{% endif %}">🗄️ Arkivprotokoll</a><br>
 	{# 2026-12-18: Renamed to Vår systemoversikt with Ny-marker; indented sub-links; spacing before Systemprioriteringer. #}
 	{# 2026-12-18: Combined bruk/forvalter/drifter overview first under Systemrelatert. #}
 	{% url 'virksomhet_systemer_oversikt_pk' pk=virksomhet.pk as url_virksomhet_systemer_oversikt %}
@@ -26,8 +29,6 @@
 		<a href="{{ url_systemer_virksomhet_ansvarlig_for }}" class="btn btn-sm btn-link ml-3 {% if rn and rn.url_name == 'systemer_virksomhet_ansvarlig_for_pk' or rn and rn.url_name == 'systemer_virksomhet_ansvarlig_for' or rn and rn.url_name == 'virksomhet_forvalter_isk_pk' %}fremhev{% endif %}">Vi forvalter</a><br>
 	{% url 'driftsmodell_virksomhet_pk' pk=virksomhet.pk as url_detaljer_virksomhet %}
 		<a href="{{ url_detaljer_virksomhet }}" class="btn btn-sm btn-link ml-3 {% if rn and rn.url_name == 'driftsmodell_virksomhet_pk' or rn and rn.url_name == 'driftsmodell_virksomhet' %}fremhev{% endif %}">Vi drifter</a><br>
-	{# 2026-12-22: Inline url tag so the menu href cannot fall back to the current virksomhet page. #}
-	<a href="{% url 'virksomhet_arkivprotokoll' pk=virksomhet.pk %}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'virksomhet_arkivprotokoll' %}fremhev{% endif %}">Arkivprotokoll</a><br>
 	<div class="mt-2"></div>
 	{% url 'drift_beredskap' pk=virksomhet.pk as url_drift_beredskap %}
 		<a href="{{ url_drift_beredskap }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'drift_beredskap' or rn and rn.url_name == 'drift_beredskap_redirect' %}fremhev{% endif %}">Systemprioriteringer</a><br>
