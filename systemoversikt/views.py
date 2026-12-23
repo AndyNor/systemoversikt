@@ -13458,7 +13458,28 @@ def _arkivprotokoll_bruksfelt(bruk, verdi):
 	return verdi
 
 
+def _arkivprotokoll_drift_og_bruk(system, bruk):
+	# 2026-12-23: Archive protocol column after system name – combine lifecycle drift status with virksomhet usage.
+	status = system.livslop_status
+	if status in (2, 3, 4, 5):
+		drift = 'Driftes'
+	elif status in LIVSLOP_UTE_AV_BRUK:
+		drift = 'Var i drift tidligere'
+	elif status == 1:
+		drift = 'Ikke satt i drift ennå'
+	else:
+		drift = 'Driftsstatus ukjent'
+	if bruk is None:
+		bruk_tekst = 'ingen bruk registrert'
+	elif bruk.ibruk:
+		bruk_tekst = 'i bruk'
+	else:
+		bruk_tekst = 'tidligere i bruk'
+	return '%s, %s' % (drift, bruk_tekst)
+
+
 def virksomhet_arkivprotokoll(request, pk):
+	# 2026-12-23: Drift og bruk column after system name – lifecycle plus current/ended usage.
 	# 2026-12-23: Eier column lists only eier persons; forvaltere stay in Driftsansvarlig.
 	# 2026-12-23: Driftsansvarlig column shows only forvalter persons as "navn (forvalter i VIRK)".
 	# 2026-12-23: Bevaring column shows OKA code and BK-vurdering, without the category title.
@@ -13553,7 +13574,7 @@ def virksomhet_arkivprotokoll(request, pk):
 		rader.append({
 			'system': system,
 			'bruk': bruk,
-			'ikke_i_bruk': bool(bruk is not None and not bruk.ibruk),
+			'drift_og_bruk': _arkivprotokoll_drift_og_bruk(system, bruk),
 			'tatt_i_bruk': _arkivprotokoll_bruksfelt(
 				bruk, _arkivprotokoll_dato(bruk.tatt_i_bruk) if bruk else ''
 			),

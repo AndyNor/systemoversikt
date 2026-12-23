@@ -1,5 +1,6 @@
 {% extends "virksomhet_index.html" %}
 {% load static %}
+{# 2026-12-23: Drift og bruk column after system name – lifecycle combined with current/ended usage. #}
 {# 2026-12-23: System name links to SystemBruk when the virksomhet has registered usage. #}
 {# 2026-12-23: Show systemklassifisering after system name; livsløpstatus under the name. #}
 {# 2026-12-23: Owner column lists eiere only; headers shortened to Eier and Driftsansvarlig (forvalter). #}
@@ -55,6 +56,7 @@
 	<thead>
 		<tr>
 			<th>Systemnavn</th>
+			<th>Drift og bruk</th>
 			<th>Systemklassifisering</th>
 			<th>Tatt i bruk dato</th>
 			<th>Avsluttet dato</th>
@@ -89,10 +91,8 @@
 				{% endif %}
 				<a href="{{ url_system }}">{{ rad.system.systemnavn }}</a>
 				<div class="text-muted small">{{ rad.system.get_livslop_status_display }}</div>
-				{% if rad.ikke_i_bruk %}
-					<div class="text-muted small">Ikke i bruk</div>
-				{% endif %}
 			</td>
+			<td>{{ rad.drift_og_bruk }}</td>
 			<td>{{ rad.system.get_systemeierskapsmodell_display|default:"" }}</td>
 			<td>{{ rad.tatt_i_bruk }}</td>
 			<td>{{ rad.avsluttet }}</td>
@@ -133,6 +133,7 @@
 	<p>
 		Hver rad er ett system. Hvis virksomheten forvalter et system uten å ha registrert bruk,
 		vises systemopplysningene, mens feltene om bruken står som «ingen bruk registrert».
+		Kolonnen Drift og bruk sier om systemet driftes eller var i drift tidligere, og om virksomheten har det i bruk, hadde det i bruk tidligere, eller ikke har registrert bruk.
 		Kolonner som systemoversikten ikke har opplysninger om ennå er med i tabellen, men står som «ikke implementert».
 	</p>
 	<p class="mb-0">
