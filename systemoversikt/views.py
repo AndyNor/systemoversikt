@@ -13341,6 +13341,7 @@ def _arkivprotokoll_personer(ansvarlige):
 
 
 def _arkivprotokoll_person_med_rolle(ansvarlig, rolle):
+	# 2026-12-23: Eier and Driftsansvarlig columns – "navn (eier|forvalter i VIRK)".
 	# 2026-12-23: Systemeier column – "navn (eier|forvalter i VIRK)".
 	bruker = ansvarlig.brukernavn
 	navn = ''
@@ -13363,6 +13364,7 @@ def _arkivprotokoll_person_med_rolle(ansvarlig, rolle):
 
 
 def _arkivprotokoll_ansvarlige_med_rolle(ansvarlige, rolle):
+	# 2026-12-23: Comma-separated responsible persons with role for eier and forvalter columns.
 	# 2026-12-23: Comma-separated responsible persons with role for the systemeier column.
 	return [_arkivprotokoll_person_med_rolle(a, rolle) for a in ansvarlige]
 
@@ -13457,6 +13459,7 @@ def _arkivprotokoll_bruksfelt(bruk, verdi):
 
 
 def virksomhet_arkivprotokoll(request, pk):
+	# 2026-12-23: Eier column lists only eier persons; forvaltere stay in Driftsansvarlig.
 	# 2026-12-23: Driftsansvarlig column shows only forvalter persons as "navn (forvalter i VIRK)".
 	# 2026-12-23: Bevaring column shows OKA code and BK-vurdering, without the category title.
 	# 2026-12-23: Systemeier column lists ansvarlige as "navn (eier|forvalter i VIRK)".
@@ -13536,17 +13539,6 @@ def virksomhet_arkivprotokoll(request, pk):
 			eier_deler.extend(
 				_arkivprotokoll_ansvarlige_med_rolle(
 					bruk.systemeier_kontaktpersoner_referanse.all(), 'eier'
-				)
-			)
-		eier_deler.extend(
-			_arkivprotokoll_ansvarlige_med_rolle(
-				system.systemforvalter_kontaktpersoner_referanse.all(), 'forvalter'
-			)
-		)
-		if bruk is not None:
-			eier_deler.extend(
-				_arkivprotokoll_ansvarlige_med_rolle(
-					bruk.systemforvalter_kontaktpersoner_referanse.all(), 'forvalter'
 				)
 			)
 		# Same person can be listed both on the system and on local usage.

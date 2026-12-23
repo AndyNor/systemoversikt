@@ -1,3 +1,4 @@
+{# 2026-12-23: Show Registrert bruk first in virksomhetsbruk section, before OKA and the rest. #}
 {# 2026-12-18: Hide organisatorisk systemeier; Eier panel = persons in forvalter org (TEK 2026). #}
 {# 2026-12-07: More space (~100px) between main systemdetaljer sections now that sidemeny Hopp til works. #}
 {# 2026-12-07: Hopp til under Rapporter in sidemeny (sticky when scrolled into view). #}
@@ -1675,6 +1676,117 @@
 	<section class="system-detalj-seksjon">
 	<h3 class="system-detalj-seksjon-tittel" id="anchor_bruk">Virksomhetsbruk og dokumentasjonsforvaltning</h3>
 
+	{# 2026-12-23: Registrert bruk first so Hopp til / #anchor_bruk lands on the usage table. #}
+	<div class="system-detalj-underblokk system-detalj-underblokk--bruk">
+		{# 2026-10-12: Clarifying who fills in virksomhetsbruk. #}
+		<h5 class="system-detalj-underblokk-tittel">Registrert bruk av systemet</h5>
+		<p class="small text-muted mb-2">Fylles ut av informasjonseier eller virksomhet som benytter systemet</p>
+		{# 2026-09-15: Action links on one line as buttons; registrer bruk first. #}
+		<p class="system-detalj-underblokk-handlinger">
+			<a class="btn btn-sm btn-primary" href="{% url 'registrer_bruk' systemdetaljer.pk %}">Registrer og endre bruk</a>
+		</p>
+		{% if systembruk %}
+			{# 2026-09-14: Column widths + padding so headers/dates stay on one line. #}
+			<div class="system-detalj-bruk-wrap">
+			<table class="table table-sm system-detalj-bruk-tabell">
+					<thead>
+						<tr>
+							<th class="bruk-col-virksomhet">Virksomhet</th>
+							<th class="bruk-col-antall">Antall brukere</th>
+							{% if perms.systemoversikt.view_system %}
+							<th class="bruk-col-kit">Lokal KIT-vurdering</th>
+							{% endif %}
+							<th class="bruk-col-kontakt">Informasjonseier / lokal forvalter</th>
+							<th class="bruk-col-vurderinger">Lokale vurderinger</th>
+							<th class="bruk-col-ros">Lokal RoS</th>
+							<th class="bruk-col-dato">Tatt i bruk</th>
+							<th class="bruk-col-dato">Avsluttet</th>
+							<th class="bruk-col-innhold">Innhold</th>
+							<th class="bruk-col-oka">Informasjonskategorier</th>
+						</tr>
+					</thead>
+					<tbody>
+						{% for bruk in systembruk %}
+						<tr>
+							<td class="bruk-col-virksomhet">
+								{# 2026-10-15: Edit symbol → bruksdetaljer (inline edit), not admin. #}
+								{% url "bruksdetaljer" bruk.pk as url_bruk %}
+								{% if user.is_authenticated %}
+									<a href="{{ url_bruk }}">{% include 'site_edit_button.html' %}</a>
+								{% endif %}
+								<a href="{{ url_bruk }}">{{ bruk.brukergruppe.virksomhetsforkortelse }}</a>
+							</td>
+
+							<td class="bruk-col-antall">
+								{% if bruk.automatisk_ad_antall_for_virksomhet is not None %}
+									{{ bruk.automatisk_ad_antall_for_virksomhet }} automatisk beregnet{% if bruk.antall_brukere is not None %} ({{ bruk.antall_brukere }} manuelt angitt){% endif %}
+								{% elif bruk.antall_brukere is not None %}
+									{{ bruk.antall_brukere }} manuelt angitt
+								{% else %}
+									Ikke oppgitt
+								{% endif %}
+							</td>
+
+							{% if perms.systemoversikt.view_system %}
+							<td class="bruk-col-kit">
+								{% if bruk.konfidensialitetsvurdering is not None %}
+									K: {{ bruk.get_konfidensialitetsvurdering_display }}<br>
+								{% endif %}
+								{% if bruk.integritetsvurdering is not None %}
+									I: {{ bruk.get_integritetsvurdering_display }}<br>
+								{% endif %}
+								{% if bruk.tilgjengelighetsvurdering is not None %}
+									T: {{ bruk.get_tilgjengelighetsvurdering_display }}
+								{% endif %}
+							</td>
+							{% endif %}
+
+							<td class="bruk-col-kontakt">
+								Informasjonseier:<br>
+								{% include "ansvarlig_include_vis.html" with ansvarlige=bruk.systemeier_kontaktpersoner_referanse.all %}
+								Lokal forvalter:<br>
+								{% include "ansvarlig_include_vis.html" with ansvarlige=bruk.systemforvalter_kontaktpersoner_referanse.all %}
+							</td>
+
+							<td class="bruk-col-vurderinger">
+								{% if bruk.funksjonell_egnethet is not None %}
+									Funksjonelt: {{ bruk.get_funksjonell_egnethet_display }}<br>
+								{% endif %}
+								{% if bruk.strategisk_egnethet is not None %}
+									Strategisk knytning: {{ bruk.get_strategisk_egnethet_display }}<br>
+								{% endif %}
+								{% if bruk.teknisk_egnethet is not None %}
+									Teknisk vurdering: {{ bruk.get_teknisk_egnethet_display }}
+								{% endif %}
+							</td>
+							<td class="bruk-col-ros">
+								{% if bruk.url_risikovurdering %}
+									<a href="{{ bruk.url_risikovurdering }}">Link</a><br>
+								{% endif %}
+
+								{% if bruk.risikovurdering_tekst %}
+									{{ bruk.risikovurdering_tekst }}
+								{% endif %}
+							</td>
+							<td class="bruk-col-dato">{{ bruk.tatt_i_bruk|date:"Y-m-d"|default:"" }}</td>
+							<td class="bruk-col-dato">{{ bruk.avsluttet|date:"Y-m-d"|default:"" }}</td>
+							<td class="bruk-col-innhold">{{ bruk.kommentar|default:"" }}</td>
+							<td class="bruk-col-oka">
+								{% url "bruksdetaljer" bruk.pk as url_bruk_oka %}
+								<a href="{{ url_bruk_oka }}" class="oka-sammendrag">
+									{{ bruk.oka_sammendrag.standard_antall }} standard{% if bruk.oka_sammendrag.tillegg_antall %} · +{{ bruk.oka_sammendrag.tillegg_antall }} tillegg{% endif %}{% if bruk.oka_sammendrag.unntak_antall %} · −{{ bruk.oka_sammendrag.unntak_antall }} unntak{% endif %}
+								</a>
+							</td>
+						</tr>
+						{% endfor %}
+					</tbody>
+				</table>
+				</div>
+		{% else %}
+			<p>Ingen virksomheter registrert</p>
+		{% endif %}
+	</div>
+
 	{# 2026-09-15: Standard OKA categories for the system; virksomhet extras/opt-outs on systembruk. #}
 	<div class="system-detalj-underblokk system-detalj-underblokk--oka">
 		<div class="oka-panel" id="oka-system-panel">
@@ -1947,116 +2059,6 @@
 		</div>
 	</div>
 	{% endif %}
-
-	<div class="system-detalj-underblokk system-detalj-underblokk--bruk">
-		{# 2026-10-12: Clarifying who fills in virksomhetsbruk. #}
-		<h5 class="system-detalj-underblokk-tittel">Registrert bruk av systemet</h5>
-		<p class="small text-muted mb-2">Fylles ut av informasjonseier eller virksomhet som benytter systemet</p>
-		{# 2026-09-15: Action links on one line as buttons; registrer bruk first. #}
-		<p class="system-detalj-underblokk-handlinger">
-			<a class="btn btn-sm btn-primary" href="{% url 'registrer_bruk' systemdetaljer.pk %}">Registrer og endre bruk</a>
-		</p>
-		{% if systembruk %}
-			{# 2026-09-14: Column widths + padding so headers/dates stay on one line. #}
-			<div class="system-detalj-bruk-wrap">
-			<table class="table table-sm system-detalj-bruk-tabell">
-					<thead>
-						<tr>
-							<th class="bruk-col-virksomhet">Virksomhet</th>
-							<th class="bruk-col-antall">Antall brukere</th>
-							{% if perms.systemoversikt.view_system %}
-							<th class="bruk-col-kit">Lokal KIT-vurdering</th>
-							{% endif %}
-							<th class="bruk-col-kontakt">Informasjonseier / lokal forvalter</th>
-							<th class="bruk-col-vurderinger">Lokale vurderinger</th>
-							<th class="bruk-col-ros">Lokal RoS</th>
-							<th class="bruk-col-dato">Tatt i bruk</th>
-							<th class="bruk-col-dato">Avsluttet</th>
-							<th class="bruk-col-innhold">Innhold</th>
-							<th class="bruk-col-oka">Informasjonskategorier</th>
-						</tr>
-					</thead>
-					<tbody>
-						{% for bruk in systembruk %}
-						<tr>
-							<td class="bruk-col-virksomhet">
-								{# 2026-10-15: Edit symbol → bruksdetaljer (inline edit), not admin. #}
-								{% url "bruksdetaljer" bruk.pk as url_bruk %}
-								{% if user.is_authenticated %}
-									<a href="{{ url_bruk }}">{% include 'site_edit_button.html' %}</a>
-								{% endif %}
-								<a href="{{ url_bruk }}">{{ bruk.brukergruppe.virksomhetsforkortelse }}</a>
-							</td>
-
-							<td class="bruk-col-antall">
-								{% if bruk.automatisk_ad_antall_for_virksomhet is not None %}
-									{{ bruk.automatisk_ad_antall_for_virksomhet }} automatisk beregnet{% if bruk.antall_brukere is not None %} ({{ bruk.antall_brukere }} manuelt angitt){% endif %}
-								{% elif bruk.antall_brukere is not None %}
-									{{ bruk.antall_brukere }} manuelt angitt
-								{% else %}
-									Ikke oppgitt
-								{% endif %}
-							</td>
-
-							{% if perms.systemoversikt.view_system %}
-							<td class="bruk-col-kit">
-								{% if bruk.konfidensialitetsvurdering is not None %}
-									K: {{ bruk.get_konfidensialitetsvurdering_display }}<br>
-								{% endif %}
-								{% if bruk.integritetsvurdering is not None %}
-									I: {{ bruk.get_integritetsvurdering_display }}<br>
-								{% endif %}
-								{% if bruk.tilgjengelighetsvurdering is not None %}
-									T: {{ bruk.get_tilgjengelighetsvurdering_display }}
-								{% endif %}
-							</td>
-							{% endif %}
-
-							<td class="bruk-col-kontakt">
-								Informasjonseier:<br>
-								{% include "ansvarlig_include_vis.html" with ansvarlige=bruk.systemeier_kontaktpersoner_referanse.all %}
-								Lokal forvalter:<br>
-								{% include "ansvarlig_include_vis.html" with ansvarlige=bruk.systemforvalter_kontaktpersoner_referanse.all %}
-							</td>
-
-							<td class="bruk-col-vurderinger">
-								{% if bruk.funksjonell_egnethet is not None %}
-									Funksjonelt: {{ bruk.get_funksjonell_egnethet_display }}<br>
-								{% endif %}
-								{% if bruk.strategisk_egnethet is not None %}
-									Strategisk knytning: {{ bruk.get_strategisk_egnethet_display }}<br>
-								{% endif %}
-								{% if bruk.teknisk_egnethet is not None %}
-									Teknisk vurdering: {{ bruk.get_teknisk_egnethet_display }}
-								{% endif %}
-							</td>
-							<td class="bruk-col-ros">
-								{% if bruk.url_risikovurdering %}
-									<a href="{{ bruk.url_risikovurdering }}">Link</a><br>
-								{% endif %}
-
-								{% if bruk.risikovurdering_tekst %}
-									{{ bruk.risikovurdering_tekst }}
-								{% endif %}
-							</td>
-							<td class="bruk-col-dato">{{ bruk.tatt_i_bruk|date:"Y-m-d"|default:"" }}</td>
-							<td class="bruk-col-dato">{{ bruk.avsluttet|date:"Y-m-d"|default:"" }}</td>
-							<td class="bruk-col-innhold">{{ bruk.kommentar|default:"" }}</td>
-							<td class="bruk-col-oka">
-								{% url "bruksdetaljer" bruk.pk as url_bruk_oka %}
-								<a href="{{ url_bruk_oka }}" class="oka-sammendrag">
-									{{ bruk.oka_sammendrag.standard_antall }} standard{% if bruk.oka_sammendrag.tillegg_antall %} · +{{ bruk.oka_sammendrag.tillegg_antall }} tillegg{% endif %}{% if bruk.oka_sammendrag.unntak_antall %} · −{{ bruk.oka_sammendrag.unntak_antall }} unntak{% endif %}
-								</a>
-							</td>
-						</tr>
-						{% endfor %}
-					</tbody>
-				</table>
-				</div>
-		{% else %}
-			<p>Ingen virksomheter registrert</p>
-		{% endif %}
-	</div>
 	</section>
 
 	<hr class="system-detalj-seksjon-skille">

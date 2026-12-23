@@ -1,5 +1,7 @@
 {% extends "virksomhet_index.html" %}
 {% load static %}
+{# 2026-12-23: Show systemklassifisering after system name; livsløpstatus under the name. #}
+{# 2026-12-23: Owner column lists eiere only; headers shortened to Eier and Driftsansvarlig (forvalter). #}
 {# 2026-12-23: Rename usage-manager column to "Forvalter for bruken". #}
 {# 2026-12-23: Help text and empty cells match protocol wording: "ingen bruk registrert" / "ikke implementert". #}
 {# 2026-12-23: Heading is "Systemoversikt for" + org name; drop Versjon; label extraction date as Dato for uttrekk. #}
@@ -52,6 +54,7 @@
 	<thead>
 		<tr>
 			<th>Systemnavn</th>
+			<th>Systemklassifisering</th>
 			<th>Tatt i bruk dato</th>
 			<th>Avsluttet dato</th>
 			<th>Funksjonsområde</th>
@@ -59,9 +62,9 @@
 			<th>Arkivserier/arkivdeler</th>
 			<th>Innhold</th>
 			<th>Forvalter for bruken</th>
-			<th>Driftsansvarlig (systemforvalter)</th>
+			<th>Driftsansvarlig (forvalter)</th>
 			<th>Leverandør / Utviklingsleverandør</th>
-			<th>Systemeier i Oslo kommune</th>
+			<th>Eier</th>
 			<th>Antall brukere</th>
 			<th>Relasjon til andre system</th>
 			<th>Databaseplattform</th>
@@ -80,10 +83,12 @@
 			<td>
 				{% url "systemdetaljer" pk=rad.system.pk as url_system %}
 				<a href="{{ url_system }}">{{ rad.system.systemnavn }}</a>
+				<div class="text-muted small">{{ rad.system.get_livslop_status_display }}</div>
 				{% if rad.ikke_i_bruk %}
 					<div class="text-muted small">Ikke i bruk</div>
 				{% endif %}
 			</td>
+			<td>{{ rad.system.get_systemeierskapsmodell_display|default:"" }}</td>
 			<td>{{ rad.tatt_i_bruk }}</td>
 			<td>{{ rad.avsluttet }}</td>
 			<td>ikke implementert</td>
