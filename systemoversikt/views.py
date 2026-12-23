@@ -3298,14 +3298,133 @@ def tool_systemimport(request):
 
 
 
+def _prettify_html_fragment(html):
+	# 2026-12-23: Stdlib pretty-printer so Word-to-HTML can drop Beautiful Soup.
+	from html.parser import HTMLParser
+
+	inline_tags = {
+		'a', 'abbr', 'b', 'bdi', 'bdo', 'cite', 'code', 'data', 'dfn',
+		'em', 'i', 'kbd', 'mark', 'q', 's', 'samp', 'small', 'span',
+		'strong', 'sub', 'sup', 'time', 'u', 'var',
+	}
+	void_tags = {
+		'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input',
+		'link', 'meta', 'param', 'source', 'track', 'wbr',
+	}
+
+	class _TokenCollector(HTMLParser):
+		def __init__(self):
+			HTMLParser.__init__(self, convert_charrefs=False)
+			self.tokens = []
+
+		def handle_starttag(self, tag, attrs):
+			self.tokens.append(('start', tag, self.get_starttag_text()))
+
+		def handle_startendtag(self, tag, attrs):
+			self.tokens.append(('startend', tag, self.get_starttag_text()))
+
+		def handle_endtag(self, tag):
+			self.tokens.append(('end', tag, '</%s>' % tag))
+
+		def handle_data(self, data):
+			self.tokens.append(('data', None, data))
+
+		def handle_entityref(self, name):
+			self.tokens.append(('data', None, '&%s;' % name))
+
+		def handle_charref(self, name):
+			self.tokens.append(('data', None, '&#%s;' % name))
+
+		def handle_comment(self, data):
+			self.tokens.append(('comment', None, '<!--%s-->' % data))
+
+	collector = _TokenCollector()
+	collector.feed(html)
+	collector.close()
+	tokens = collector.tokens
+
+	def _is_inline(tag):
+		return tag in inline_tags
+
+	def _matching_end(start_index):
+		tag = tokens[start_index][1]
+		depth = 1
+		for index in range(start_index + 1, len(tokens)):
+			kind, token_tag, _raw = tokens[index]
+			if kind == 'start' and token_tag == tag:
+				depth += 1
+			elif kind == 'end' and token_tag == tag:
+				depth -= 1
+				if depth == 0:
+					return index
+		return None
+
+	def _has_block_child(start_index, end_index):
+		for index in range(start_index + 1, end_index):
+			kind, tag, _raw = tokens[index]
+			if kind in ('start', 'startend') and not _is_inline(tag):
+				return True
+		return False
+
+	def _inline_html(start_index, end_index):
+		return ''.join(tokens[index][2] for index in range(start_index, end_index))
+
+	lines = []
+
+	def _emit(start_index, end_index, indent):
+		index = start_index
+		prefix = ' ' * indent
+		while index < end_index:
+			kind, tag, raw = tokens[index]
+			if kind in ('data', 'comment') or (kind in ('start', 'startend', 'end') and _is_inline(tag)):
+				run_end = index + 1
+				while run_end < end_index:
+					next_kind, next_tag, _next_raw = tokens[run_end]
+					if next_kind in ('data', 'comment') or (next_kind in ('start', 'startend', 'end') and _is_inline(next_tag)):
+						run_end += 1
+						continue
+					break
+				lines.append(prefix + _inline_html(index, run_end))
+				index = run_end
+				continue
+			if kind == 'startend' or (kind == 'start' and tag in void_tags):
+				lines.append(prefix + raw)
+				index += 1
+				continue
+			if kind == 'start':
+				match = _matching_end(index)
+				if match is None:
+					lines.append(prefix + raw)
+					index += 1
+					continue
+				if not _has_block_child(index, match):
+					inner = _inline_html(index + 1, match)
+					lines.append(prefix + raw + inner + tokens[match][2])
+					index = match + 1
+					continue
+				lines.append(prefix + raw)
+				_emit(index + 1, match, indent + 1)
+				lines.append(prefix + tokens[match][2])
+				index = match + 1
+				continue
+			lines.append(prefix + raw)
+			index += 1
+
+	_emit(0, len(tokens), 0)
+	pretty = '\n'.join(line for line in lines if line.strip())
+	if pretty:
+		return pretty + '\n'
+	return html
+
+
 def tool_docx2html(request):
+	# 2026-12-23: Pretty-print Mammoth HTML with the stdlib – removes the Beautiful Soup dependency.
 	required_permissions = None
 	html = None
 	messages = None
 	if request.method == "POST":
 		#print(request.POST)
 		import mammoth
-		from bs4 import BeautifulSoup
 		try:
 			docx_file = request.FILES['fileupload']
 			filename = docx_file.name + ".html"
@@ -3314,7 +3433,7 @@ def tool_docx2html(request):
 			filename = "error.html"
 
 		result = mammoth.convert_to_html(docx_file)
-		html = BeautifulSoup(result.value).prettify()
+		html = _prettify_html_fragment(result.value)
 		messages = result.messages
 
 		if "download" in request.POST:
@@ -13302,7 +13421,15 @@ def _arkivprotokoll_databaseplattform(system, cmdb_versjoner_per_bss):
 	return ', '.join(db.navn for db in system.database_in_use.all())
 
 
+def _arkivprotokoll_bruksfelt(bruk, verdi):
+	# 2026-12-23: Managed systems without registered usage show "ingen bruk registrert" in usage columns.
+	if bruk is None:
+		return 'ingen bruk registrert'
+	return verdi
+
+
 def virksomhet_arkivprotokoll(request, pk):
+	# 2026-12-23: Usage columns say "ingen bruk registrert" when the virksomhet manages the system without SystemBruk.
 	# 2026-12-22: Archive protocol per virksomhet – systems used (incl. ended) and/or managed.
 	required_permissions = ['systemoversikt.view_system']
 	if not any(map(request.user.has_perm, required_permissions)):
@@ -13386,17 +13513,25 @@ def virksomhet_arkivprotokoll(request, pk):
 			'system': system,
 			'bruk': bruk,
 			'ikke_i_bruk': bool(bruk is not None and not bruk.ibruk),
-			'tatt_i_bruk': _arkivprotokoll_dato(bruk.tatt_i_bruk) if bruk else '',
-			'avsluttet': _arkivprotokoll_dato(bruk.avsluttet) if bruk else '',
-			'innhold': (bruk.kommentar or '') if bruk else '',
-			'lokal_forvalter': (
+			'tatt_i_bruk': _arkivprotokoll_bruksfelt(
+				bruk, _arkivprotokoll_dato(bruk.tatt_i_bruk) if bruk else ''
+			),
+			'avsluttet': _arkivprotokoll_bruksfelt(
+				bruk, _arkivprotokoll_dato(bruk.avsluttet) if bruk else ''
+			),
+			'innhold': _arkivprotokoll_bruksfelt(bruk, (bruk.kommentar or '') if bruk else ''),
+			'lokal_forvalter': _arkivprotokoll_bruksfelt(
+				bruk,
 				_arkivprotokoll_personer(bruk.systemforvalter_kontaktpersoner_referanse.all())
-				if bruk else ''
+				if bruk else '',
 			),
 			'systemforvalter': ' – '.join(forvalter_deler),
 			'leverandor': ', '.join(str(lev) for lev in system.systemleverandor.all()),
 			'systemeier': '. '.join(eier_deler),
-			'antall_brukere': bruk.antall_brukere if bruk and bruk.antall_brukere is not None else '',
+			'antall_brukere': _arkivprotokoll_bruksfelt(
+				bruk,
+				bruk.antall_brukere if bruk and bruk.antall_brukere is not None else '',
+			),
 			'avhengigheter': ', '.join(
 				avh.systemnavn for avh in system.avhengigheter_referanser.all()
 			),

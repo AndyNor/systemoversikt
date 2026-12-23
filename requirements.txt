@@ -1,4 +1,6 @@
 # Change log:
+# 2026-12-23: Drop beautifulsoup4 and soupsieve – Word-to-HTML pretty-prints with the stdlib.
+# 2026-12-23: Security upgrades – Django 5.2.20, soupsieve 4.1.6.
 # 2026-12-17: Security upgrades – Django 5.2.19, PyJWT 2.15.0, soupsieve 2.10.0.
 # 2026-11-01: Security upgrades – Django 5.2.18, OIDC 5.0.2, crypto/PyJWT/sqlparse/soupsieve/urllib3, python-ldap 3.4.8.
 # Compiled from requirements.in (manual sync of transitive pins after local TEST smoke checks).
@@ -12,7 +14,6 @@ psycopg2-binary==2.9.11; platform_system == 'Linux'
 asgiref==3.11.1
 azure-core==1.41.0
 azure-identity==1.27.0
-beautifulsoup4==4.11.2
 build==1.5.0
 certifi==2026.10.18
 cffi==2.0.0
@@ -22,7 +23,7 @@ cobble==0.1.4
 colorama==0.4.6
 cryptography==50.0.2
 deepdiff==8.6.2
-Django==5.2.19
+Django==5.2.20
 django-csp==3.7
 django-dbbackup==4.2.1
 django-debug-permissions==1.0.0
@@ -59,7 +60,6 @@ rdflib==7.0.0
 requests==2.33.0
 simplejson==3.18.3
 six==1.17.0
-soupsieve==2.10.0
 sqlparse==0.6.0
 typing_extensions==4.15.0
 tzdata==2026.2
