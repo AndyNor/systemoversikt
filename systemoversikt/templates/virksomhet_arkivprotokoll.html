@@ -1,5 +1,6 @@
 {% extends "virksomhet_index.html" %}
 {% load static %}
+{# 2026-12-23: System name links to SystemBruk when the virksomhet has registered usage. #}
 {# 2026-12-23: Show systemklassifisering after system name; livsløpstatus under the name. #}
 {# 2026-12-23: Owner column lists eiere only; headers shortened to Eier and Driftsansvarlig (forvalter). #}
 {# 2026-12-23: Rename usage-manager column to "Forvalter for bruken". #}
@@ -81,7 +82,11 @@
 	{% for rad in rader %}
 		<tr>
 			<td>
-				{% url "systemdetaljer" pk=rad.system.pk as url_system %}
+				{% if rad.bruk %}
+					{% url "bruksdetaljer" rad.bruk.pk as url_system %}
+				{% else %}
+					{% url "systemdetaljer" pk=rad.system.pk as url_system %}
+				{% endif %}
 				<a href="{{ url_system }}">{{ rad.system.systemnavn }}</a>
 				<div class="text-muted small">{{ rad.system.get_livslop_status_display }}</div>
 				{% if rad.ikke_i_bruk %}
