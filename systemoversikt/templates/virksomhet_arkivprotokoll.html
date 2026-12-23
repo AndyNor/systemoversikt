@@ -1,5 +1,6 @@
 {% extends "virksomhet_index.html" %}
 {% load static %}
+{# 2026-12-23: Rename usage-manager column to "Forvalter for bruken". #}
 {# 2026-12-23: Help text and empty cells match protocol wording: "ingen bruk registrert" / "ikke implementert". #}
 {# 2026-12-23: Heading is "Systemoversikt for" + org name; drop Versjon; label extraction date as Dato for uttrekk. #}
 {# 2026-12-22: Removed table-responsive wrapper – page scrolls horizontally and floatThead header follows vertically, as on /systemer/vis_alle/. #}
@@ -57,7 +58,7 @@
 			<th>Journalføringspliktig</th>
 			<th>Arkivserier/arkivdeler</th>
 			<th>Innhold</th>
-			<th>Lokal systemansvarlig / forvalter</th>
+			<th>Forvalter for bruken</th>
 			<th>Driftsansvarlig (systemforvalter)</th>
 			<th>Leverandør / Utviklingsleverandør</th>
 			<th>Systemeier i Oslo kommune</th>

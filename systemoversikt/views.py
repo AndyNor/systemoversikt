@@ -13340,6 +13340,33 @@ def _arkivprotokoll_personer(ansvarlige):
 	return ', '.join(str(a) for a in ansvarlige)
 
 
+def _arkivprotokoll_person_med_rolle(ansvarlig, rolle):
+	# 2026-12-23: Systemeier column – "navn (eier|forvalter i VIRK)".
+	bruker = ansvarlig.brukernavn
+	navn = ''
+	virk = '?'
+	if bruker:
+		navn = ('%s %s' % (bruker.first_name or '', bruker.last_name or '')).strip()
+		try:
+			profile = bruker.profile
+			if not navn:
+				navn = (profile.displayName or '').strip()
+			if profile.virksomhet_id:
+				virk = profile.virksomhet.virksomhetsforkortelse or '?'
+		except Exception:
+			pass
+		if not navn:
+			navn = bruker.get_username()
+	if not navn:
+		navn = str(ansvarlig)
+	return '%s (%s i %s)' % (navn, rolle, virk)
+
+
+def _arkivprotokoll_ansvarlige_med_rolle(ansvarlige, rolle):
+	# 2026-12-23: Comma-separated responsible persons with role for the systemeier column.
+	return [_arkivprotokoll_person_med_rolle(a, rolle) for a in ansvarlige]
+
+
 def _arkivprotokoll_dokumentansvarlig(user):
 	# 2026-12-22: Logged-in user's display name for the protocol header.
 	try:
@@ -13353,6 +13380,7 @@ def _arkivprotokoll_dokumentansvarlig(user):
 
 
 def _arkivprotokoll_oka_tekst(system, bruk):
+	# 2026-12-23: Show OKA code plus Bevarings- og kassasjonsvurdering; omit the long title.
 	# 2026-12-22: Effective OKA codes for the virksomhet (defaults minus opt-out plus extras).
 	standard = list(system.informasjonskategorier.all())
 	if bruk is None:
@@ -13375,7 +13403,7 @@ def _arkivprotokoll_oka_tekst(system, bruk):
 		if kategori.pk in seen:
 			continue
 		seen.add(kategori.pk)
-		tekst = '%s %s' % (kategori.kode, kategori.tittel)
+		tekst = kategori.kode
 		if kategori.bk_vurdering:
 			tekst += ': %s' % kategori.bk_vurdering
 		parts.append(tekst)
@@ -13429,6 +13457,9 @@ def _arkivprotokoll_bruksfelt(bruk, verdi):
 
 
 def virksomhet_arkivprotokoll(request, pk):
+	# 2026-12-23: Driftsansvarlig column shows only forvalter persons as "navn (forvalter i VIRK)".
+	# 2026-12-23: Bevaring column shows OKA code and BK-vurdering, without the category title.
+	# 2026-12-23: Systemeier column lists ansvarlige as "navn (eier|forvalter i VIRK)".
 	# 2026-12-23: Usage columns say "ingen bruk registrert" when the virksomhet manages the system without SystemBruk.
 	# 2026-12-22: Archive protocol per virksomhet – systems used (incl. ended) and/or managed.
 	required_permissions = ['systemoversikt.view_system']
@@ -13496,19 +13527,37 @@ def virksomhet_arkivprotokoll(request, pk):
 	for system in systemer:
 		bruk = bruk_per_system.get(system.pk)
 		eier_deler = []
-		eier_personer = _arkivprotokoll_personer(system.systemeier_kontaktpersoner_referanse.all())
-		if eier_personer:
-			eier_deler.append('Eier: %s' % eier_personer)
+		eier_deler.extend(
+			_arkivprotokoll_ansvarlige_med_rolle(
+				system.systemeier_kontaktpersoner_referanse.all(), 'eier'
+			)
+		)
 		if bruk is not None:
-			lokal_eier = _arkivprotokoll_personer(bruk.systemeier_kontaktpersoner_referanse.all())
-			if lokal_eier:
-				eier_deler.append('Lokal informasjonseier: %s' % lokal_eier)
-		forvalter_deler = []
-		if system.systemforvalter_id:
-			forvalter_deler.append(str(system.systemforvalter.virksomhetsforkortelse or system.systemforvalter))
-		forvalter_personer = _arkivprotokoll_personer(system.systemforvalter_kontaktpersoner_referanse.all())
-		if forvalter_personer:
-			forvalter_deler.append(forvalter_personer)
+			eier_deler.extend(
+				_arkivprotokoll_ansvarlige_med_rolle(
+					bruk.systemeier_kontaktpersoner_referanse.all(), 'eier'
+				)
+			)
+		eier_deler.extend(
+			_arkivprotokoll_ansvarlige_med_rolle(
+				system.systemforvalter_kontaktpersoner_referanse.all(), 'forvalter'
+			)
+		)
+		if bruk is not None:
+			eier_deler.extend(
+				_arkivprotokoll_ansvarlige_med_rolle(
+					bruk.systemforvalter_kontaktpersoner_referanse.all(), 'forvalter'
+				)
+			)
+		# Same person can be listed both on the system and on local usage.
+		sett_eier = set()
+		eier_unik = []
+		for tekst in eier_deler:
+			if tekst in sett_eier:
+				continue
+			sett_eier.add(tekst)
+			eier_unik.append(tekst)
+		eier_deler = eier_unik
 		rader.append({
 			'system': system,
 			'bruk': bruk,
@@ -13525,9 +13574,13 @@ def virksomhet_arkivprotokoll(request, pk):
 				_arkivprotokoll_personer(bruk.systemforvalter_kontaktpersoner_referanse.all())
 				if bruk else '',
 			),
-			'systemforvalter': ' – '.join(forvalter_deler),
+			'systemforvalter': ', '.join(
+				_arkivprotokoll_ansvarlige_med_rolle(
+					system.systemforvalter_kontaktpersoner_referanse.all(), 'forvalter'
+				)
+			),
 			'leverandor': ', '.join(str(lev) for lev in system.systemleverandor.all()),
-			'systemeier': '. '.join(eier_deler),
+			'systemeier': ', '.join(eier_deler),
 			'antall_brukere': _arkivprotokoll_bruksfelt(
 				bruk,
 				bruk.antall_brukere if bruk and bruk.antall_brukere is not None else '',
