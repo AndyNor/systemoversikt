@@ -1,5 +1,7 @@
 {% extends "virksomhet_index.html" %}
 {% load static %}
+{# 2026-12-23: Help text and empty cells match protocol wording: "ingen bruk registrert" / "ikke implementert". #}
+{# 2026-12-23: Heading is "Systemoversikt for" + org name; drop Versjon; label extraction date as Dato for uttrekk. #}
 {# 2026-12-22: Removed table-responsive wrapper – page scrolls horizontally and floatThead header follows vertically, as on /systemer/vis_alle/. #}
 {# 2026-12-22: Excel export includes protocol header (dates, responsible) via data-export-preamble. #}
 {# 2026-12-22: Archive protocol per virksomhet – systems used (incl. ended) and/or managed. #}
@@ -9,7 +11,7 @@
 {% endblock ekstrameny %}
 
 {% block overskrift %}
-	Arkivprotokoll for {{ virksomhet.virksomhetsnavn }}
+	Systemoversikt for {{ virksomhet.virksomhetsnavn }}
 {% endblock overskrift %}
 
 {% block ekstrastyle %}
@@ -35,12 +37,8 @@
 
 {% block hovedinnhold %}
 
-<dl id="arkivprotokoll-meta" class="row arkivprotokoll-meta small" data-export-title="Arkivprotokoll for {{ virksomhet.virksomhetsnavn }}">
-	<dt class="col-sm-2">Systemoversikt</dt>
-	<dd class="col-sm-10">{{ virksomhet.virksomhetsnavn }}</dd>
-	<dt class="col-sm-2">Dato</dt>
-	<dd class="col-sm-10">{{ rapport_dato }}</dd>
-	<dt class="col-sm-2">Versjon</dt>
+<dl id="arkivprotokoll-meta" class="row arkivprotokoll-meta small" data-export-title="Systemoversikt for {{ virksomhet.virksomhetsnavn }}">
+	<dt class="col-sm-2">Dato for uttrekk</dt>
 	<dd class="col-sm-10">{{ rapport_dato }}</dd>
 	<dt class="col-sm-2">Dokumentansvarlig</dt>
 	<dd class="col-sm-10">{{ dokumentansvarlig }}</dd>
@@ -87,9 +85,9 @@
 			</td>
 			<td>{{ rad.tatt_i_bruk }}</td>
 			<td>{{ rad.avsluttet }}</td>
-			<td></td>
-			<td></td>
-			<td></td>
+			<td>ikke implementert</td>
+			<td>ikke implementert</td>
+			<td>ikke implementert</td>
 			<td>{{ rad.innhold }}</td>
 			<td>{{ rad.lokal_forvalter }}</td>
 			<td>{{ rad.systemforvalter }}</td>
@@ -99,12 +97,12 @@
 			<td>{{ rad.avhengigheter }}</td>
 			<td>{{ rad.databaseplattform }}</td>
 			<td>{{ rad.produksjonsformat }}</td>
-			<td></td>
+			<td>ikke implementert</td>
 			<td>{{ rad.bevaring }}</td>
 			<td>{{ rad.migrering }}</td>
-			<td></td>
-			<td></td>
-			<td></td>
+			<td>ikke implementert</td>
+			<td>ikke implementert</td>
+			<td>ikke implementert</td>
 		</tr>
 	{% endfor %}
 	</tbody>
@@ -116,19 +114,19 @@
 <div class="arkivprotokoll-forklaring">
 	<h5>Om denne rapporten</h5>
 	<p>
-		Arkivprotokollen gjelder {{ virksomhet.virksomhetsnavn }}, altså virksomheten i adressen.
-		Den tar med systemer virksomheten bruker, også bruk som er avsluttet, og systemer virksomheten forvalter.
-		Systemer virksomheten bare drifter, kommer ikke med.
+		Arkivprotokollen gjelder {{ virksomhet.virksomhetsnavn }}.
+		Den tar med systemer virksomheten bruker aktivt i dag og bruk som er avsluttet.
+		Rapporten tar også med systemer virksomheten forvalter.
+		Systemer virksomheten bare drifter tas ikke med.
 	</p>
 	<p>
 		Hver rad er ett system. Hvis virksomheten forvalter et system uten å ha registrert bruk,
-		vises systemopplysningene, mens feltene om bruken står tomme.
-		Kolonner som Kartoteket ikke har opplysninger til ennå, er med i tabellen, men står tomme.
-		Lisenshaver er utelatt i dette førsteutkastet.
+		vises systemopplysningene, mens feltene om bruken står som «ingen bruk registrert».
+		Kolonner som systemoversikten ikke har opplysninger om ennå er med i tabellen, men står som «ikke implementert».
 	</p>
 	<p class="mb-0">
-		Protokollen kan eksporteres til Excel, med innledende datoer og dokumentansvarlig over tabellen.
-		Dato og versjon viser når rapporten ble tatt ut.
+		Protokollen kan eksporteres til Excel, med innledende dato og dokumentansvarlig over tabellen.
+		Dato for uttrekk viser når rapporten ble tatt ut.
 		Dokumentansvarlig er den som er innlogget.
 	</p>
 </div>
