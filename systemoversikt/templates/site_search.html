@@ -74,9 +74,10 @@
 	</ul>
 	{% endif %}
 
+	{# 2026-12-28: Heading mentions alias – system hits already match alias as well as systemnavn. #}
 	{# 2026-12-22: Systems and software split into separate sections; systems, software, URLs and decommissioned systems shown as plain tables with half-size icons for easier overview. #}
 	{% if systemer %}
-	<h6 class="sok-overskrift">Treff på systemnavn</h6>
+	<h6 class="sok-overskrift">Treff på systemnavn og alias</h6>
 	{% include "site_search_systemtabell.html" with systemer=systemer %}
 	{% endif %}
 

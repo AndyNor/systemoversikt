@@ -10506,7 +10506,8 @@ def registrer_bruk(request, system):
 		return redirect('systemdetaljer', system_instans.pk)
 
 	virksomheter_template = list()
-	for virk in Virksomhet.objects.filter(ordinar_virksomhet=True):
+	# 2026-12-28: Alphabetical virksomhetsnavn – easier to find a virksomhet on the checkbox list.
+	for virk in Virksomhet.objects.filter(ordinar_virksomhet=True).order_by('virksomhetsnavn'):
 		try:
 			bruk = SystemBruk.objects.get(system=system_instans, brukergruppe=virk, ibruk=True)
 			virksomheter_template.append({"virksomhet": virk, "bruk": bruk})
@@ -10743,7 +10744,8 @@ def registrer_bruk_programvare(request, programvare):
 		return redirect('programvaredetaljer', programvare_instans.pk)
 
 	virksomheter_template = list()
-	for virk in Virksomhet.objects.filter(ordinar_virksomhet=True):
+	# 2026-12-28: Alphabetical virksomhetsnavn – same order as registrer_bruk for systems.
+	for virk in Virksomhet.objects.filter(ordinar_virksomhet=True).order_by('virksomhetsnavn'):
 		try:
 			bruk = ProgramvareBruk.objects.get(programvare=programvare_instans, brukergruppe=virk, ibruk=True)
 			virksomheter_template.append({"virksomhet": virk, "bruk": bruk})
