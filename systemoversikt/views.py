@@ -13868,13 +13868,14 @@ def rapport_prioriteringer(request):
 
 
 def _ukjente_identer_queryset():
+	# 2026-12-28: Treat drift + 4-6 digits as a standard username – those operations accounts were showing as deviations.
 	# 2026-12-28: Shared filter for the HTML report and on-demand group JSON – both must list the same accounts.
 	# 2026-09-29: List active accounts under OU=OK whose username is not three letters followed by 4-6 digits – the virksomhet=None query was not useful.
 	return User.objects.filter(
 		profile__accountdisable=False,
 		profile__distinguishedname__icontains=",OU=OK,",
 	).exclude(
-		username__iregex=r'^[a-z]{3}[0-9]{4,6}$',
+		username__iregex=r'^(?:[a-z]{3}|drift)[0-9]{4,6}$',
 	)
 
 

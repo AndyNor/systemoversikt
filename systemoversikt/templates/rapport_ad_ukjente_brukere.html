@@ -2,6 +2,7 @@
 {% load humanize %}
 {% load static %}
 {# Change log: #}
+{# 2026-12-28: Mention drift + 4-6 digits as an accepted username format on the ukjente_identer cross-link. #}
 {# 2026-09-29: Update cross-link text – ukjente_identer now lists OU=OK accounts with non-standard usernames. #}
 {# 2026-09-01: Describe the actual exclusion query (standard OUs, enabled AD accounts only). #}
 
@@ -38,7 +39,7 @@
 <p>
 	Deaktiverte kontoer og kontoer som ikke lenger finnes i AD vises ikke.
 	Dette er ikke det samme som <a href="{% url 'rapport_ukjente_identer' %}">kontoer i OU=OK med avvikende brukernavn</a>,
-	som ser på kontoer <em>innenfor</em> <code>OU=OK</code> med et annet brukernavnformat enn tre bokstaver og 4–6 tall.
+	som ser på kontoer <em>innenfor</em> <code>OU=OK</code> med et annet brukernavnformat enn tre bokstaver og 4–6 tall, eller <code>drift</code> og 4–6 tall.
 </p>
 
 <hr>

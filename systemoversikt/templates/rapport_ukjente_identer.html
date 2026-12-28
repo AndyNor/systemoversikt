@@ -2,6 +2,7 @@
 {% load humanize %}
 {% load static %}
 {# Change log: #}
+{# 2026-12-28: Accept drift + 4-6 digits as a standard username – operations accounts were listed as deviations. #}
 {# 2026-12-28: Load AD groups on demand – first paint skipped memberships that made the report slow. #}
 {# 2026-12-28: Close the table body with tbody – the old tbodt tag kept tablesorter and Excel export from seeing rows. #}
 {# 2026-09-29: Report now lists accounts under OU=OK whose username is not three letters + 4-6 digits; description updated. #}
@@ -22,7 +23,8 @@
 	Rapporten viser <strong>aktive</strong> AD-kontoer (ikke deaktivert) som ligger
 	innenfor <code>OU=OK</code>, men der brukernavnet <em>ikke</em> følger standardformatet
 	for personlige kontoer: tre bokstaver etterfulgt av 4 til 6 tall
-	(for eksempel <code>ABC123456</code>). Det skilles ikke mellom store og små bokstaver.
+	(for eksempel <code>ABC123456</code>), eller <code>drift</code> etterfulgt av 4 til 6 tall
+	(for eksempel <code>drift1234</code>). Det skilles ikke mellom store og små bokstaver.
 </p>
 <p>
 	Typiske treff er servicekontoer, ressurskontoer, testkontoer, kontaktobjekter og
