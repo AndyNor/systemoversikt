@@ -1,4 +1,5 @@
 # link denne til /etc/systemd/system/gunicorn-mysite.service
+# 2026-12-28: Send Gunicorn stdout/stderr to journald so Apache logrotate no longer leaves Gunicorn writing to the rotated error_log.
 
 ## activate on boot
 # sudo systemctl daemon-reload
@@ -22,8 +23,8 @@ WorkingDirectory=/var/kartoteket/source/systemoversikt
 Environment="PATH=/var/kartoteket/virtualenv/py311/bin"
 ExecStart=/var/kartoteket/virtualenv/py311/bin/gunicorn --workers 3 --bind 127.0.0.1:8000 systemoversikt.wsgi:application
 Restart=always
-StandardOutput=append:/etc/httpd/logs/error_log
-StandardError=append:/etc/httpd/logs/error_log
+StandardOutput=journal
+StandardError=journal
 
 
 [Install]
