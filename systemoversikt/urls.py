@@ -2,6 +2,7 @@
 The `urlpatterns` list routes URLs to views. For more information please see:
 	https://docs.djangoproject.com/en/1.11/topics/http/urls/
 """
+# 2026-12-28: vulnstats_whereis capture allows / again – Qualys titles such as Erlang/OTP contain slashes.
 # 2026-12-22: Anchor loose routes, unique URL names, tighter captures – stops prefix swallow and reverse slash mismatch.
 # 2026-12-22: /virksomhet/arkivprotokoll/<pk>/ registered before virksomhet/<pk>/.
 # 2026-12-18: /virksomhet/systemer/<pk>/import/ – UDE Excel system catalogue import.
@@ -170,7 +171,8 @@ urlpatterns = [
 	re_path(r'^sikkerhet/vulnstats/severity/(?P<severity>\d{1})/$', views.vulnstats_severity, name="vulnstats_severity"),
 	re_path(r'^sikkerhet/vulnstats/severity/exploited/(?P<severity>\d{1})/$', views.vulnstats_severity_known_exploited, name="vulnstats_severity_known_exploited"),
 	re_path(r'^sikkerhet/vulnstats/severity/exploited/public_facing/(?P<severity>\d{1})/$', views.vulnstats_severity_known_exploited_public, name="vulnstats_severity_known_exploited_public"),
-	re_path(r'^sikkerhet/vulnstats/whereis/(?P<vuln>[^/]+)?/$', views.vulnstats_whereis, name="vulnstats_whereis"),
+	# 2026-12-28: Allow / in vuln – title is the rest of the path (e.g. Erlang/OTP ...).
+	re_path(r'^sikkerhet/vulnstats/whereis/(?P<vuln>.+)?/$', views.vulnstats_whereis, name="vulnstats_whereis"),
 	re_path(r'^sikkerhet/vulnstats/ukjente_servere/$', views.vulnstats_ukjente_servere, name="vulnstats_ukjente_servere"),
 	re_path(r'^sikkerhet/vulnstats/eol/(?P<severity>\d{1})/$', views.vulnstats_severity_eol, name="vulnstats_severity_eol"),
 	re_path(r'^sikkerhet/vulnstats/severity/not_current/(?P<severity>\d{1})/$', views.vulnstats_severity_not_current, name="vulnstats_severity_not_current"),
