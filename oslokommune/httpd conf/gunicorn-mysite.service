@@ -1,4 +1,5 @@
 # link denne til /etc/systemd/system/gunicorn-mysite.service
+# 2026-12-28: Write Gunicorn output to Apache error_log again so all errors stay in one file; logrotate must restart Gunicorn so systemd reopens the new file.
 # 2026-12-28: Send Gunicorn stdout/stderr to journald so Apache logrotate no longer leaves Gunicorn writing to the rotated error_log.
 
 ## activate on boot
@@ -10,6 +11,9 @@
 # sudo systemctl stop gunicorn-mysite
 # sudo systemctl status gunicorn-mysite
 # journalctl -u gunicorn-mysite -f
+# sudo tail -f /etc/httpd/logs/error_log
+# After logrotate: restart gunicorn-mysite so it opens the new error_log.
+# See oslokommune/httpd conf/httpd.logrotate
 
 
 [Unit]
@@ -23,11 +27,9 @@ WorkingDirectory=/var/kartoteket/source/systemoversikt
 Environment="PATH=/var/kartoteket/virtualenv/py311/bin"
 ExecStart=/var/kartoteket/virtualenv/py311/bin/gunicorn --workers 3 --bind 127.0.0.1:8000 systemoversikt.wsgi:application
 Restart=always
-StandardOutput=journal
-StandardError=journal
+StandardOutput=append:/etc/httpd/logs/error_log
+StandardError=append:/etc/httpd/logs/error_log
 
 
 [Install]
 WantedBy=multi-user.target
-
-

@@ -1,0 +1,30 @@
+# 2026-12-28: Restart Gunicorn after Apache logrotate so it reopens the new error_log.
+# Merge the postrotate restart into the existing /etc/logrotate.d/httpd on the server.
+# Do not install this as a second rotator for the same files.
+#
+# Typical RHEL file after the merge:
+#
+# /var/log/httpd/*log {
+#     missingok
+#     notifempty
+#     sharedscripts
+#     delaycompress
+#     postrotate
+#         /bin/systemctl reload httpd.service > /dev/null 2>/dev/null || true
+#         /bin/systemctl restart gunicorn-mysite.service > /dev/null 2>/dev/null || true
+#     endscript
+# }
+#
+# /etc/httpd/logs is usually a symlink to /var/log/httpd, so this covers
+# /etc/httpd/logs/error_log.
+
+/var/log/httpd/*log {
+    missingok
+    notifempty
+    sharedscripts
+    delaycompress
+    postrotate
+        /bin/systemctl reload httpd.service > /dev/null 2>/dev/null || true
+        /bin/systemctl restart gunicorn-mysite.service > /dev/null 2>/dev/null || true
+    endscript
+}
