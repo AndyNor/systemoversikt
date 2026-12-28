@@ -1,3 +1,4 @@
+{# 2026-12-28: Unlinked offering row links to vulnstats_offering_liste – pk=None cannot reverse the digit-only offering route. #}
 {# 2026-09-07: Drop unused Chart.js CDN – DevTools source-map fetch was blocked by CSP. #}
 {% extends "sikkerhet_index.html" %}
 {% load humanize %}
@@ -32,7 +33,13 @@
 <tbody>
 {% for line in data.offerings %}
 <tr>
-	<td><a href="{% url 'vulnstats_offering' pk=line.offering_pk %}">{{ line.offering|default:"Uten kobling" }}</a></td>
+	<td>
+	{% if line.offering_pk %}
+		<a href="{% url 'vulnstats_offering' pk=line.offering_pk %}">{{ line.offering }}</a>
+	{% else %}
+		<a href="{% url 'vulnstats_offering_liste' %}">Uten kobling</a>
+	{% endif %}
+	</td>
 	<td>{{ line.counts.0 }}</td>
 	<td>{{ line.counts.1 }}</td>
 	<td>{{ line.counts.2 }}</td>
