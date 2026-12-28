@@ -2,6 +2,7 @@
 The `urlpatterns` list routes URLs to views. For more information please see:
 	https://docs.djangoproject.com/en/1.11/topics/http/urls/
 """
+# 2026-12-28: /sikkerhet/ad/ukjente_identer/grupper/ – on-demand AD group names for the slow ident report.
 # 2026-12-28: vulnstats_whereis capture allows / again – Qualys titles such as Erlang/OTP contain slashes.
 # 2026-12-22: Anchor loose routes, unique URL names, tighter captures – stops prefix swallow and reverse slash mismatch.
 # 2026-12-22: /virksomhet/arkivprotokoll/<pk>/ registered before virksomhet/<pk>/.
@@ -293,6 +294,7 @@ urlpatterns = [
 	re_path(r'^sikkerhet/ukjente_brukere/$', views.rapport_ad_ukjente_brukere, name='rapport_ad_ukjente_brukere'),
 	re_path(r'^sikkerhet/tbrukere/$', views.tbrukere, name='tbrukere'),
 	re_path(r'^sikkerhet/ad/spn/$', views.alle_spn, name='alle_spn'),
+	re_path(r'^sikkerhet/ad/ukjente_identer/grupper/$', views.rapport_ukjente_identer_grupper, name='rapport_ukjente_identer_grupper'),
 	re_path(r'^sikkerhet/ad/ukjente_identer/$', views.rapport_ukjente_identer, name='rapport_ukjente_identer'),
 	re_path(r'^sikkerhet/ad/trustedfordelegation/$', views.rapport_trusted_delegation, name="rapport_trusted_delegation"),
 	re_path(r'^sikkerhet/bloodhound/$', views_bloodhound.sikkerhet_bloodhound, name='sikkerhet_bloodhound'),

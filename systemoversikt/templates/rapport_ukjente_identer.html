@@ -2,6 +2,8 @@
 {% load humanize %}
 {% load static %}
 {# Change log: #}
+{# 2026-12-28: Load AD groups on demand – first paint skipped memberships that made the report slow. #}
+{# 2026-12-28: Close the table body with tbody – the old tbodt tag kept tablesorter and Excel export from seeing rows. #}
 {# 2026-09-29: Report now lists accounts under OU=OK whose username is not three letters + 4-6 digits; description updated. #}
 {# 2026-09-01: Describe the actual query (enabled accounts whose parent OU did not match a virksomhetsforkortelse). #}
 
@@ -29,9 +31,14 @@
 	<a href="{% url 'rapport_ad_ukjente_brukere' %}">manuelt opprettede brukere</a>.
 </p>
 
-<p>Det er {{ identer|length }} slike kontoer i domenet.</p>
+<p>Det er {{ identer_antall }} slike kontoer i domenet.</p>
 
-<table class="tablesorter excel" data-export-label="ukjente identer">
+<p>
+	<button type="button" class="btn btn-sm btn-outline-secondary" id="last-inn-grupper">Last inn gruppemedlemskap</button>
+	<span id="last-inn-grupper-status" class="text-muted">Gruppene lastes først når du ber om det, slik at listen vises raskt.</span>
+</p>
+
+<table class="tablesorter excel" id="ukjente-identer-tabell" data-export-label="ukjente identer" data-export-live="1">
 <thead>
 	<tr>
 		<th class="filter-false">#</th>
@@ -46,7 +53,7 @@
 		<th>OU-path</th>
 	</tr>
 </thead>
-<tbodt>
+<tbody>
 
 {% for m in identer %}
 	<tr>
@@ -65,16 +72,79 @@
 			{% endif %}
 		</td>
 		<td>{{m.profile.description}}</td>
-		<td>
-			{% for gruppe in m.profile.adgrupper.all %}
-				{{gruppe}}<br>
-			{% endfor%}
+		<td class="ukjente-identer-grupper" data-user-id="{{ m.pk }}">
+			{% if m.profile.adgrupper_antall %}
+				<span class="text-muted">{{ m.profile.adgrupper_antall }}</span>
+			{% endif %}
 		</td>
 		<td>{{ m.profile.ou_lesbar }}</td>
 	</tr>
 {% endfor %}
 
-</tbodt>
+</tbody>
 </table>
+
+{% url 'rapport_ukjente_identer_grupper' as url_ukjente_identer_grupper %}
+{{ url_ukjente_identer_grupper|json_script:"ukjente-identer-grupper-url" }}
+<script type="text/javascript" nonce="{{ request.csp_nonce }}">
+(function () {
+	var url = JSON.parse(document.getElementById('ukjente-identer-grupper-url').textContent);
+	var knapp = document.getElementById('last-inn-grupper');
+	var status = document.getElementById('last-inn-grupper-status');
+	var $table = $('#ukjente-identer-tabell');
+
+	function visGrupper(celle, navn) {
+		celle.innerHTML = '';
+		if (!navn || !navn.length) {
+			return;
+		}
+		navn.forEach(function (gruppe, index) {
+			if (index) {
+				celle.appendChild(document.createElement('br'));
+			}
+			celle.appendChild(document.createTextNode(gruppe));
+		});
+	}
+
+	function refreshTableWidgets() {
+		if ($table.data('tablesorter')) {
+			$table.trigger('update', [false]);
+		}
+		if ($.fn.floatThead) {
+			$table.floatThead('reflow');
+		}
+	}
+
+	knapp.addEventListener('click', function () {
+		knapp.disabled = true;
+		status.textContent = 'Laster gruppemedlemskap…';
+		fetch(url, { credentials: 'same-origin' })
+			.then(function (response) {
+				return response.json().then(function (data) {
+					return { ok: response.ok, data: data };
+				});
+			})
+			.then(function (res) {
+				if (!res.ok) {
+					status.textContent = (res.data && res.data.error) || 'Kunne ikke laste grupper.';
+					knapp.disabled = false;
+					return;
+				}
+				var grupper = (res.data && res.data.grupper) || {};
+				var celler = document.querySelectorAll('.ukjente-identer-grupper');
+				for (var i = 0; i < celler.length; i++) {
+					var celle = celler[i];
+					visGrupper(celle, grupper[celle.getAttribute('data-user-id')] || []);
+				}
+				refreshTableWidgets();
+				status.textContent = 'Gruppemedlemskap er lastet inn.';
+			})
+			.catch(function () {
+				status.textContent = 'Kunne ikke laste grupper.';
+				knapp.disabled = false;
+			});
+	});
+})();
+</script>
 
 {% endblock hovedinnhold %}

@@ -13867,25 +13867,68 @@ def rapport_prioriteringer(request):
 	})
 
 
+def _ukjente_identer_queryset():
+	# 2026-12-28: Shared filter for the HTML report and on-demand group JSON – both must list the same accounts.
+	# 2026-09-29: List active accounts under OU=OK whose username is not three letters followed by 4-6 digits – the virksomhet=None query was not useful.
+	return User.objects.filter(
+		profile__accountdisable=False,
+		profile__distinguishedname__icontains=",OU=OK,",
+	).exclude(
+		username__iregex=r'^[a-z]{3}[0-9]{4,6}$',
+	)
+
+
+def _adgruppe_visningsnavn(display_name, common_name):
+	# Match ADgroup.__str__: display_name when set, otherwise common_name.
+	if display_name:
+		return display_name
+	return common_name or ''
+
+
 def rapport_ukjente_identer(request):
+	# 2026-12-28: Do not load AD groups on first paint – N+1 pulled ~1 GB of group member blobs for ~2000 accounts.
 	# 2026-07-07: Restrict to view_qualysvuln – same audience as other sikkerhetsanalytiker AD reports.
 	required_permissions = ['systemoversikt.view_qualysvuln']
 	if not any(map(request.user.has_perm, required_permissions)):
 		return render_access_denied(request, required_permissions)
 
-	# 2026-09-29: List active accounts under OU=OK whose username is not three letters followed by 4-6 digits – the virksomhet=None query was not useful.
-	identer = User.objects.filter(
-		profile__accountdisable=False,
-		profile__distinguishedname__icontains=",OU=OK,",
-	).exclude(
-		username__iregex=r'^[a-z]{3}[0-9]{4,6}$',
-	).order_by('username')
+	identer = (
+		_ukjente_identer_queryset()
+		.select_related('profile')
+		.order_by('username')
+	)
 
 	return render(request, 'rapport_ukjente_identer.html', {
 		'request': request,
 		'identer': identer,
+		'identer_antall': identer.count(),
 		'integrasjonsstatus': _integrasjonsstatus("ad_users"),
 	})
+
+
+def rapport_ukjente_identer_grupper(request):
+	# 2026-12-28: Return group display names only – the report page loads memberships after a button click.
+	required_permissions = ['systemoversikt.view_qualysvuln']
+	if not any(map(request.user.has_perm, required_permissions)):
+		return JsonResponse({"error": "Du mangler tilgang."}, status=403)
+	if request.method != "GET":
+		return JsonResponse({"error": "Kun GET er støttet."}, status=405)
+
+	user_ids = list(_ukjente_identer_queryset().values_list('pk', flat=True))
+	grupper = {str(pk): [] for pk in user_ids}
+	rows = (
+		Profile.adgrupper.through.objects
+		.filter(profile__user_id__in=user_ids)
+		.values_list(
+			'profile__user_id',
+			'adgroup__display_name',
+			'adgroup__common_name',
+		)
+		.order_by('profile__user_id', 'adgroup__display_name', 'adgroup__common_name')
+	)
+	for user_id, display_name, common_name in rows.iterator():
+		grupper[str(user_id)].append(_adgruppe_visningsnavn(display_name, common_name))
+	return JsonResponse({'grupper': grupper})
 
 
 def drift_beredskap_redirect(request):

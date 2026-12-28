@@ -342,6 +342,7 @@
 		TableExport.prototype.types.date.assert = function(value){
 			return false;
 		};
+		// 2026-12-28: data-export-live rebuilds the Excel payload on click – async cell updates (e.g. AD groups) would otherwise be missing.
 		// 2026-12-22: Optional data-export-preamble prepends header rows (e.g. archive protocol dates).
 		// 2026-12-04: Per-table Excel export labels, dated filenames, top+bottom buttons.
 		// 2026-12-04: Skip export buttons when the table body has no rows.
@@ -463,13 +464,54 @@
 			$table.before($('<div class="table-export-bar table-export-bar-top"></div>').append(makeExportButton()));
 			$table.after($('<div class="table-export-bar table-export-bar-bottom"></div>').append(makeExportButton()));
 		});
+		function excelTableForExportButton($btn) {
+			var $bar = $btn.closest('.table-export-bar');
+			if ($bar.hasClass('table-export-bar-top')) {
+				return $bar.nextAll('table.excel').first();
+			}
+			return $bar.prevAll('table.excel').first();
+		}
+		function excelLivePayloadFromTable($table, previous) {
+			var data = [];
+			var table = $table[0];
+			if (!table || !table.rows) {
+				return previous;
+			}
+			for (var r = 0; r < table.rows.length; r++) {
+				var tr = table.rows[r];
+				if (tr.classList && tr.classList.contains('tablesorter-filter-row')) {
+					continue;
+				}
+				var row = [];
+				for (var c = 0; c < tr.cells.length; c++) {
+					row.push({v: $.trim($(tr.cells[c]).text()), t: 's'});
+				}
+				data.push(row);
+			}
+			var preambleRows = excelExportPreambleRows($table);
+			if (preambleRows.length) {
+				data = preambleRows.concat(data);
+			}
+			return {
+				data: data,
+				mimeType: previous.mimeType,
+				fileName: previous.fileName,
+				fileExtension: previous.fileExtension
+			};
+		}
 		$(document)
 			.off('click.excelExport', '.table-export-bar button.xlsx')
 			.on('click.excelExport', '.table-export-bar button.xlsx', function (e) {
 				e.preventDefault();
-				var payload = excelExportPayloads[$(this).attr('data-excel-id')];
+				var exportId = $(this).attr('data-excel-id');
+				var payload = excelExportPayloads[exportId];
 				if (!payload) {
 					return;
+				}
+				var $table = excelTableForExportButton($(this));
+				if ($table.length && $table.attr('data-export-live')) {
+					payload = excelLivePayloadFromTable($table, payload);
+					excelExportPayloads[exportId] = payload;
 				}
 				TableExport.prototype.export2file(
 					payload.data,
