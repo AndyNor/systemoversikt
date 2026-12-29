@@ -77,6 +77,7 @@ python /var/kartoteket/source/systemoversikt/manage.py graph_models systemoversi
 python /var/kartoteket/source/systemoversikt/manage.py graph_models systemoversikt -a -d -X "*Historical*, *UBW*" --hide-edge-labels -o /var/kartoteket/source/systemoversikt/static/datamodell_enkel.png
 
 # run certipy-ad
+# 2026-12-29: Command writes JSON into systemoversikt/pki via the dedicated Certipy venv.
 cd /var/kartoteket/source/systemoversikt/systemoversikt/pki # files need to be here
 python /var/kartoteket/source/systemoversikt/manage.py certipy-ad
 cd /var/kartoteket/source/systemoversikt/

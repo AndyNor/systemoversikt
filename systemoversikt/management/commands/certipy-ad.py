@@ -9,6 +9,7 @@ import os, time
 
 class Command(BaseCommand):
 	def handle(self, **options):
+		# 2026-12-29: Run Certipy from the dedicated venv binary so the app venv can drop certipy-ad.
 
 		INTEGRASJON_KODEORD = "ad_certificate_templates"
 		LOG_EVENT_TYPE = "ADCS sårbare maler"
@@ -48,9 +49,44 @@ class Command(BaseCommand):
 			password = os.environ['KARTOTEKET_LDAPPASSWORD']
 			ldap_server = os.environ["KARTOTEKET_LDAPSERVER"]
 
-			command = f"certipy find -json -stdout -dc-only -u {username} -p {password} -target {ldap_server} -enabled -vulnerable -timeout 240"
-			result = subprocess.check_output(command, shell=True)
+			certipy_bin = os.environ.get("KARTOTEKET_CERTIPY_BIN") or "/var/kartoteket/virtualenv/certipy/bin/certipy"
+			if not os.path.isfile(certipy_bin) or not os.access(certipy_bin, os.X_OK):
+				raise RuntimeError("Certipy binary not found or not executable: %s" % certipy_bin)
 
+			# commands/ -> management/ -> systemoversikt/; JSON files are read from systemoversikt/pki/.
+			pki_dir = os.path.join(
+				os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+				"pki",
+			)
+			if not os.path.isdir(pki_dir):
+				raise RuntimeError("Certipy output directory missing: %s" % pki_dir)
+
+			# Argument list avoids shell interpolation of the LDAP password.
+			completed = subprocess.run(
+				[
+					certipy_bin,
+					"find",
+					"-json",
+					"-stdout",
+					"-dc-only",
+					"-u", username,
+					"-p", password,
+					"-target", ldap_server,
+					"-enabled",
+					"-vulnerable",
+					"-timeout", "240",
+				],
+				cwd=pki_dir,
+				shell=False,
+				capture_output=True,
+				text=True,
+			)
+			if completed.returncode != 0:
+				# Do not include the command line: it contains the LDAP password.
+				detail = (completed.stderr or completed.stdout or "").strip()
+				raise RuntimeError(
+					"Certipy exited with status %s: %s" % (completed.returncode, detail[:500])
+				)
 
 			logg_message = f"Kjøring av Certipy utført"
 			logg_entry = ApplicationLog.objects.create(event_type=LOG_EVENT_TYPE, message=logg_message)

@@ -1,0 +1,9 @@
+# Change log:
+# 2026-12-29: Dedicated Certipy venv – keep certipy-ad 5.1.0 and its pins out of the Django environment.
+
+# Install with Python 3.12:
+#   python3.12 -m venv /var/kartoteket/virtualenv/certipy
+#   /var/kartoteket/virtualenv/certipy/bin/pip install -r requirements-certipy.txt
+
+certipy-ad==5.1.0
+pyasn1==0.6.5

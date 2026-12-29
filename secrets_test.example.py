@@ -10,6 +10,8 @@ def load_secrets():
 	os.environ['KARTOTEKET_LDAPPASSWORD'] = ''
 	os.environ["KARTOTEKET_LDAPSERVER"] = ''
 	os.environ["KARTOTEKET_LDAPROOT"] = ''
+	# 2026-12-29: Dedicated Certipy binary; leave empty to use the default venv path.
+	os.environ["KARTOTEKET_CERTIPY_BIN"] = "/var/kartoteket/virtualenv/certipy/bin/certipy"
 
 	os.environ['EMAIL_HOST_USER'] = ''
 	os.environ['EMAIL_HOST_PASSWORD'] = ''

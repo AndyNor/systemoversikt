@@ -29,7 +29,7 @@ rpm -qi dnf-automatic
 # installere bibliotek
 sudo dnf install epel-release -y
 sudo dnf install dnf-automatic
-sudo dnf install python311, python311-devel, git, openldap-devel, gcc, httpd
+sudo dnf install python311, python311-devel, python312, git, openldap-devel, gcc, httpd
 
 # starte httpd
 sudo systemctl enable httpd.service
@@ -77,6 +77,8 @@ nano /var/lib/pgsql/data/pg_hba.conf <-- endre til md5
 
 # lage environment inne i kildekodemappen
 python3.11 -m venv /var/kartoteket/virtualenv/py311
+# 2026-12-29: Separate Certipy venv on Python 3.12 so the app can keep Python 3.11.
+python3.12 -m venv /var/kartoteket/virtualenv/certipy
 touch /var/kartoteket/start
 chmod +x /var/kartoteket/start
 nano /var/kartoteket/start <-- innhold fra fil inn hit
@@ -90,6 +92,10 @@ git clone https://github.com/AndyNor/systemoversikt.git
 cd /var/kartoteket/source/systemoversikt/
 pip install --upgrade pip
 pip install -r requirements.txt
+/var/kartoteket/virtualenv/certipy/bin/pip install --upgrade pip
+/var/kartoteket/virtualenv/certipy/bin/pip install -r requirements-certipy.txt
+chmod -R g+rX /var/kartoteket/virtualenv/certipy
+chgrp -R kartoteket /var/kartoteket/virtualenv/certipy
 cp this_env.example.py this_env.py <-- sette opp riktig miljø i filen
 
 # legge inn hemmeligheter
