@@ -78,9 +78,10 @@ python /var/kartoteket/source/systemoversikt/manage.py graph_models systemoversi
 
 # run certipy-ad
 # 2026-12-29: Command writes JSON into systemoversikt/pki via the dedicated Certipy venv.
-cd /var/kartoteket/source/systemoversikt/systemoversikt/pki # files need to be here
-python /var/kartoteket/source/systemoversikt/manage.py certipy-ad
-cd /var/kartoteket/source/systemoversikt/
+# 2026-12-29: Skip until Defender exclusion is in place; Impacket is quarantined in the Certipy venv.
+# cd /var/kartoteket/source/systemoversikt/systemoversikt/pki # files need to be here
+# python /var/kartoteket/source/systemoversikt/manage.py certipy-ad
+# cd /var/kartoteket/source/systemoversikt/
 
 # 2026-06-23: BloodHound preventive analysis (BH-01–BH-07). Collector should upload JSON before this runs.
 python /var/kartoteket/source/systemoversikt/manage.py bloodhound_analyze
