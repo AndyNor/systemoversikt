@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 # Change log:
+# 2026-12-30: Sanitize lone UTF-16 surrogates in Shodan JSON so PostgreSQL jsonb accepts the rows.
 # 2026-12-30: Bulk-upsert vulntracker rows, stream SQLite dumps, and strip PostgreSQL-illegal NUL bytes.
 # 2026-12-30: Import vulntracker JSON dump into Kartoteket. Dump files stay out of Git.
 import json

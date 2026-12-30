@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 # Change log:
+# 2026-12-30: Replace lone UTF-16 surrogates in Shodan banners before writing PostgreSQL json/text.
 # 2026-12-30: Strip NUL bytes from Shodan banners before writing PostgreSQL json/text.
 # 2026-12-30: Update IntegrasjonKonfigurasjon so Shodan appears on /admin/integrasjoner/status/.
 # 2026-12-30: Fetch Shodan results and mark matching CMDB servers as internet-exposed.
