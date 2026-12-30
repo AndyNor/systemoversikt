@@ -15,3 +15,6 @@ db.sqlite3-journal
 /vulntracker_export/
 vulntracker_export.json
 sarbarhetsoversikt/data/hibp_domains.txt
+oslokommune/*.sqlite3
+oslokommune/*.json
+oslokommune/hibp_domains.txt

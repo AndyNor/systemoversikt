@@ -2,6 +2,7 @@
 The `urlpatterns` list routes URLs to views. For more information please see:
 	https://docs.djangoproject.com/en/1.11/topics/http/urls/
 """
+# 2026-12-30: Root-only file upload to oslokommune/.
 # 2026-12-30: NIST CVE, CISA, news, Shodan and HaveIBeenPwned pages under /sikkerhet/.
 # 2026-12-28: /sikkerhet/ad/ukjente_identer/grupper/ – on-demand AD group names for the slow ident report.
 # 2026-12-28: vulnstats_whereis capture allows / again – Qualys titles such as Erlang/OTP contain slashes.
@@ -112,6 +113,7 @@ urlpatterns = [
 	re_path(r'^admin/erstattansvarlig/$', views.ansvarlig_bytte, name='ansvarlig_bytte'),
 	re_path(r'^admin/valgbarekategorier/$', views.valgbarekategorier, name='valgbarekategorier'),
 	re_path(r'^admin/oka/last-inn/$', views_informasjonskategori.oka_last_inn, name='oka_last_inn'),
+	re_path(r'^admin/oslokommune/last-opp/$', views.oslokommune_last_opp, name='oslokommune_last_opp'),
 	re_path(r'^admin/bytt_virksomhet/$', views.bytt_virksomhet, name='bytt_virksomhet'),
 	re_path(r'^admin/databasestatistikk/$', views.databasestatistikk, name='databasestatistikk'),
 	re_path(r'^admin/system_til_programvare/$', views.system_til_programvare, name='system_til_programvare_indeks'),

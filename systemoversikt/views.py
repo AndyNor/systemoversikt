@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 # Change log:
+# 2026-12-30: Root-only upload of files to oslokommune/.
 # 2026-12-30: csirt_iplookup_api uses shared lookup_ip_cmdb helper.
 # 2026-12-18: Phase out organisatorisk systemeier in UI; eier persons use forvalter org (TEK 2026).
 # 2026-12-18: api_driftsplattformer – expose bool_ikke_for_systemregistrering (consumers decide).
@@ -1536,6 +1537,100 @@ def debug_info(request):
 		'runtime_info': runtime_info,
 		'pip_modules': pip_modules,
 		'pip_error': pip_error,
+	})
+
+
+OSLOKOMMUNE_UPLOAD_MAX_BYTES = 1024 * 1024 * 1024  # 1 GB – vulntracker SQLite is ~0.5 GB
+
+
+def _oslokommune_dir():
+	return os.path.join(settings.BASE_DIR, 'oslokommune')
+
+
+def _safe_upload_filename(name):
+	if not name:
+		return None
+	name = os.path.basename(str(name).replace('\\', '/')).strip()
+	if name in ('', '.', '..'):
+		return None
+	if '/' in name or '\\' in name:
+		return None
+	return name
+
+
+def _list_oslokommune_entries(folder):
+	entries = []
+	if not os.path.isdir(folder):
+		return entries
+	for name in sorted(os.listdir(folder), key=lambda n: n.lower()):
+		path = os.path.join(folder, name)
+		is_dir = os.path.isdir(path)
+		mtime = None
+		size = None
+		try:
+			mtime = datetime.datetime.fromtimestamp(os.path.getmtime(path))
+			if not is_dir:
+				size = os.path.getsize(path)
+		except OSError:
+			pass
+		entries.append({
+			'name': name,
+			'is_dir': is_dir,
+			'size': size,
+			'mtime': mtime,
+		})
+	return entries
+
+
+def oslokommune_last_opp(request):
+	"""
+	Root-only upload of files into the oslokommune folder.
+	Used when scp/USB is unavailable and files must move via the web UI.
+	"""
+	required_permissions = ['root']
+	if not request.user.is_superuser:
+		return render_access_denied(request, required_permissions)
+
+	upload_dir = _oslokommune_dir()
+
+	if request.method == 'POST':
+		uploads = request.FILES.getlist('filer')
+		if not uploads:
+			messages.error(request, 'Velg minst én fil å laste opp.')
+		elif not os.path.isdir(upload_dir):
+			messages.error(request, 'Mappen oslokommune finnes ikke på serveren.')
+		else:
+			saved = []
+			for upload in uploads:
+				filename = _safe_upload_filename(upload.name)
+				if not filename:
+					messages.error(request, 'Ugyldig filnavn: %s' % upload.name)
+					continue
+				if upload.size and upload.size > OSLOKOMMUNE_UPLOAD_MAX_BYTES:
+					messages.error(request, '%s er for stor (maks 1 GB).' % filename)
+					continue
+				dest = os.path.join(upload_dir, filename)
+				# Keep the resolved path inside oslokommune.
+				if os.path.normcase(os.path.dirname(os.path.abspath(dest))) != os.path.normcase(os.path.abspath(upload_dir)):
+					messages.error(request, 'Ugyldig filnavn: %s' % filename)
+					continue
+				try:
+					with open(dest, 'wb') as out:
+						for chunk in upload.chunks():
+							out.write(chunk)
+					saved.append(filename)
+				except OSError as exc:
+					messages.error(request, 'Kunne ikke lagre %s: %s' % (filename, exc))
+			if saved:
+				messages.success(request, 'Lagret i oslokommune: %s' % ', '.join(saved))
+			return redirect('oslokommune_last_opp')
+
+	return render(request, 'oslokommune_last_opp.html', {
+		'request': request,
+		'required_permissions': formater_permissions(required_permissions),
+		'upload_dir': upload_dir,
+		'entries': _list_oslokommune_entries(upload_dir),
+		'max_mb': OSLOKOMMUNE_UPLOAD_MAX_BYTES // (1024 * 1024),
 	})
 
 

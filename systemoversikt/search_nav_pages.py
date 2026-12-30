@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 # Change log:
+# 2026-12-30: Root-only upload of files to oslokommune/.
 # 2026-12-30: Nav search for NIST CVE, CISA, Nyheter, Shodan and Have I Been Pwned.
 # 2026-12-22: Vår systemoversikt reverse uses virksomhet_systemer_oversikt_pk (unique pk route name).
 # 2026-12-18: Renamed nav label to Vår systemoversikt (was Våre systemer).
@@ -246,6 +247,12 @@ NAV_PAGES = [
 	_entry(
 		'Systeminformasjon', 'debug_info', 'Administrasjon',
 		['systeminformasjon', 'debug', 'django', 'python', 'pip', 'moduler', 'pakker'],
+		permissions=[],
+		url_for_user=_url_kwargs_superuser_only,
+	),
+	_entry(
+		'Last opp til oslokommune', 'oslokommune_last_opp', 'Administrasjon',
+		['oslokommune', 'last opp', 'filopplasting', 'upload', 'vulntracker'],
 		permissions=[],
 		url_for_user=_url_kwargs_superuser_only,
 	),

@@ -1,4 +1,5 @@
 {% extends "index.html" %}
+{# 2026-12-30: Root-only upload of files to oslokommune/. #}
 {# 2026-12-22: Sidemeny highlight via resolver_match.url_name instead of path substring. #}
 {# 2026-12-17: Systeminformasjon – root-only link to debug_info (Django/Python/pip modules). #}
 {# 2026-09-15: Last inn OKA – systemadministrator-only menu item under Kategorier. #}
@@ -43,6 +44,8 @@
 	{% if user.is_superuser %}
 	{% url 'debug_info' as url_debug_info %}
 	<a href="{{ url_debug_info }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'debug_info' %}fremhev{% endif %}">📖 Systeminformasjon</a><br>
+	{% url 'oslokommune_last_opp' as url_oslokommune_last_opp %}
+	<a href="{{ url_oslokommune_last_opp }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'oslokommune_last_opp' %}fremhev{% endif %}">✎ Last opp til oslokommune</a><br>
 	{% endif %}
 
 
