@@ -86,4 +86,8 @@ python /var/kartoteket/source/systemoversikt/manage.py graph_models systemoversi
 # 2026-06-23: BloodHound preventive analysis (BH-01–BH-07). Collector should upload JSON before this runs.
 python /var/kartoteket/source/systemoversikt/manage.py bloodhound_analyze
 
+# 2026-12-30: Shodan and HaveIBeenPwned moved from vulntracker.
+python /var/kartoteket/source/systemoversikt/manage.py fetch_shodan
+python /var/kartoteket/source/systemoversikt/manage.py fetch_haveibeenpwned
+
 

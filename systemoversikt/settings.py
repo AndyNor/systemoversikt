@@ -65,6 +65,7 @@ INSTALLED_APPS = [
 	'django.contrib.humanize',
 	'mozilla_django_oidc',
 	'systemoversikt',
+	'sarbarhetsoversikt',  # 2026-12-30: NIST CVE, CISA, news, Shodan, HaveIBeenPwned
 	#'rest_framework',
 	'mailer',
 	'simple_history',

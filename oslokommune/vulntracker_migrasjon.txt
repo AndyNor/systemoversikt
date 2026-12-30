@@ -1,0 +1,42 @@
+Vulntracker til Kartoteket – produksjonsflytting
+================================================
+
+GitHub-repositoriet for Kartoteket er offentlig. Dumpfiler, SQLite-kopier,
+HaveIBeenPwned-e-poster og sarbarhetsoversikt/data/hibp_domains.txt skal aldri
+committes. Domenelisten kopieres manuelt fra vulntracker.
+
+Kode deployes som vanlig med oslokommune/build.sh. Data flyttes manuelt.
+
+Lokal test
+----------
+1. python manage.py migrate
+2. python manage.py export_vulntracker_data
+3. python manage.py import_vulntracker_data
+4. Kopier hibp_domains.txt fra vulntracker til
+   sarbarhetsoversikt/data/hibp_domains.txt. Ikke Git.
+   Kilde lokalt: VulnTracker/static/files/hibp_domains.txt
+5. Åpne /sikkerhet/cve/, /sikkerhet/cisa/, /sikkerhet/nyheter/,
+   /sikkerhet/shodan/ og /sikkerhet/haveibeenpwned/ som sikkerhetsanalytiker.
+
+Produksjon
+----------
+1. Deploy Kartoteket-kode (kun kode, ingen data).
+2. Kjør migrate på Kartoteket-Postgres.
+3. Kopier oslokommune/export_vulntracker_data.py til vulntracker-serveren.
+4. På vulntracker-serveren:
+     python export_vulntracker_data.py --sqlite /var/web/VulnTracker2/db.sqlite3 --out /tmp/vulntracker_export.json
+   Lokal sqlite i utviklingsmiljøet er et gammelt snapshot. Produksjon må bruke fersk eksport.
+5. Kopier dumpfilen til Kartoteket-serveren med scp/USB. Ikke Git.
+6. Ta backup: python manage.py dbbackup --compress
+7. Legg dumpfilen i /var/kartoteket/source/systemoversikt/vulntracker_export/
+8. python manage.py import_vulntracker_data --infile vulntracker_export/vulntracker_export.json
+9. Legg NIST/Shodan/HIBP-nøkler inn i secrets_prod.py når de virker.
+10. Kopier hibp_domains.txt fra vulntracker-serveren til
+    /var/kartoteket/source/systemoversikt/sarbarhetsoversikt/data/hibp_domains.txt
+    med scp/USB. Ikke Git. Filen ligger i vulntracker under static/files/.
+11. Verifiser de fem sidene med produksjonsdata.
+12. Cron for nye jobber ligger i oslokommune/jobs/hourly_jobs og daily_jobs.
+13. La vulntracker stå til verifisering er ferdig. Stopp deretter vulntracker-cron
+    og pensjoner vulnerabilities.oslo.kommune.no senere.
+
+API-ene /api/vulnapp/* beholdes til vulntracker er slått av.

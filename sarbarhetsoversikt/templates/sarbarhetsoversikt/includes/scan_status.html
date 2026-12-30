@@ -1,0 +1,17 @@
+{# 2026-12-30: Show only the current page's job status. #}
+{# 2026-12-30: Latest fetch status for the merged vulntracker jobs. #}
+{% if scan_status %}
+<div class="mb-3 small text-muted">
+	{% for latest_scan in scan_status %}
+		<span class="mr-3">
+			{{ latest_scan.scan_type }}:
+			{% if latest_scan.status == "success" %}
+				OK
+			{% else %}
+				{{ latest_scan.status }}
+			{% endif %}
+			({{ latest_scan.completed_at|timesince }} siden)
+		</span>
+	{% endfor %}
+</div>
+{% endif %}

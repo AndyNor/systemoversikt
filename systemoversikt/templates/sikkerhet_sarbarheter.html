@@ -1,3 +1,4 @@
+{# 2026-12-30: Links to NIST CVE, CISA, Shodan, Nyheter and Have I Been Pwned. #}
 {# 2026-09-07: Load Chart.js 4 from static – drop jsDelivr CDN (CSP blocked source maps). #}
 {# 2026-07-02: Landing page for Qualys, Defender and compare reports. #}
 {# 2026-07-02: Qualys import chart – severities, total vulns, CMDB server count from audit log. #}
@@ -34,6 +35,21 @@
 	</li>
 	<li class="mb-2">
 		<a href="{% url 'azure_vulnstats_qualys_compare' %}" class="btn btn-sm btn-primary">Qualys vs Defender</a>
+	</li>
+	<li class="mb-2">
+		<a href="{% url 'sarbarhet_cve' %}" class="btn btn-sm btn-primary">NIST CVE</a>
+	</li>
+	<li class="mb-2">
+		<a href="{% url 'sarbarhet_cisa' %}" class="btn btn-sm btn-primary">CISA Known Exploited</a>
+	</li>
+	<li class="mb-2">
+		<a href="{% url 'sarbarhet_shodan' %}" class="btn btn-sm btn-primary">Shodan</a>
+	</li>
+	<li class="mb-2">
+		<a href="{% url 'sarbarhet_nyheter' %}" class="btn btn-sm btn-primary">Nyheter</a>
+	</li>
+	<li class="mb-2">
+		<a href="{% url 'sarbarhet_hibp' %}" class="btn btn-sm btn-primary">Have I Been Pwned</a>
 	</li>
 </ul>
 

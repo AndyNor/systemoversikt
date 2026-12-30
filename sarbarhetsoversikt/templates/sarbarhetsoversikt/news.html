@@ -1,0 +1,43 @@
+{# 2026-12-30: Sanitize RSS HTML and allow only http/https article links. #}
+{# 2026-12-30: RSS/Atom news moved from vulntracker. #}
+{% extends "sikkerhet_index.html" %}
+{% load sarbarhet_tags %}
+
+{% block overskrift %}Nyheter{% endblock overskrift %}
+
+{% block hovedinnhold %}
+{% include "sarbarhetsoversikt/includes/scan_status.html" %}
+
+<p>
+	Nyheter fra utvalgte RSS-kilder siste {{ number_days }} dager:
+	{% for source in sources %}<i>{{ source.name }}</i>{% if not forloop.last %}, {% endif %}{% endfor %}
+</p>
+
+{% for day in days %}
+	<h4>{{ day.datetime|date:"d. F" }}</h4>
+	{% for article in day.news %}
+		<div class="border rounded p-2 mb-2">
+			<strong>
+				{% with href=article.url|safe_external_url %}
+					{% if href %}
+						<a target="_blank" rel="noopener noreferrer" href="{{ href }}">{{ article.title }}</a>
+					{% else %}
+						{{ article.title }}
+					{% endif %}
+				{% endwith %}
+			</strong>
+			<p class="mb-1">{{ article.summary|sanitize_html }}</p>
+			<div class="small text-muted">Publisert: {{ article.published|date:"Y-m-d H:i" }}</div>
+			{% if article.matched_keywords %}
+				<div class="small mt-1">
+					{% for keyword in article.matched_keywords %}
+						<a href="{% url 'search' %}?search_term={{ keyword }}">{{ keyword }}</a>{% if not forloop.last %}, {% endif %}
+					{% endfor %}
+				</div>
+			{% endif %}
+		</div>
+	{% empty %}
+		<p>Ingen nyheter.</p>
+	{% endfor %}
+{% endfor %}
+{% endblock hovedinnhold %}

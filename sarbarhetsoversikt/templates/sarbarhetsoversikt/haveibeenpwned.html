@@ -1,0 +1,41 @@
+{# 2026-12-30: Sanitize HaveIBeenPwned HTML before display. #}
+{# 2026-12-30: HaveIBeenPwned overview moved from vulntracker. #}
+{% extends "sikkerhet_index.html" %}
+{% load humanize %}
+{% load sarbarhet_tags %}
+
+{% block overskrift %}Have I Been Pwned{% endblock overskrift %}
+
+{% block hovedinnhold %}
+{% include "sarbarhetsoversikt/includes/scan_status.html" %}
+
+{% if breached_user %}
+	<p>Brudd for bruker: {{ breached_user }}</p>
+{% else %}
+	<p>De {{ count_recent }} sist publiserte bruddene fra Have I Been Pwned.</p>
+{% endif %}
+
+{% for breach in breaches %}
+	<div class="border rounded p-2 mb-2">
+		<div class="d-flex justify-content-between">
+			<strong>{{ breach.title }}</strong>
+			<span>
+				<span class="badge badge-secondary">Brukere totalt: {{ breach.pwn_count|intcomma }}</span>
+				{% if breach.breached_users %}
+					<a class="badge badge-danger" href="{% url 'sarbarhet_hibp_breach' breach.name %}?filter=oslofelles">Oslofelles: {{ breach.breached_users|length }}</a>
+				{% endif %}
+				{% if breach.breached_users_osloskolen %}
+					<a class="badge badge-warning" href="{% url 'sarbarhet_hibp_breach' breach.name %}?filter=osloskolen">Osloskolen: {{ breach.breached_users_osloskolen|length }}</a>
+				{% endif %}
+			</span>
+		</div>
+		<p class="mb-1">{{ breach.description|sanitize_html }}</p>
+		<div class="small text-muted">
+			Brudddato: {{ breach.breach_date|date:"Y-m-d" }}
+			· Lagt til: {{ breach.added_date|date:"Y-m-d" }}
+		</div>
+	</div>
+{% empty %}
+	<p>Ingen brudd.</p>
+{% endfor %}
+{% endblock hovedinnhold %}

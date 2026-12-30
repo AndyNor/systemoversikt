@@ -1,0 +1,37 @@
+/* 2026-12-30: Coloured CVSS tags and right-side software matches on NIST CVE cards. */
+
+.cve-card-side {
+	text-align: right;
+	min-width: 11rem;
+	max-width: 40%;
+	margin-left: 1rem;
+}
+
+.cve-tag {
+	display: inline-block;
+	padding: 2px 8px;
+	border-radius: 4px;
+	font-weight: bold;
+	color: #fff;
+	text-align: center;
+	font-size: 0.75em;
+	white-space: nowrap;
+}
+
+.cve-tag.known-exploited {
+	background-color: #D32F2F;
+	margin-right: 0.35rem;
+}
+
+.cve-tag.Critical { background-color: #D32F2F; }
+.cve-tag.High { background-color: #FF5722; }
+.cve-tag.Medium { background-color: #FFC107; color: #333; }
+.cve-tag.Low { background-color: #8BC34A; }
+.cve-tag.Informational { background-color: #00BCD4; }
+.cve-tag.Unknown { background-color: #6c757d; }
+
+.cve-keywords {
+	margin-top: 0.4rem;
+	font-size: 0.75em;
+	text-align: right;
+}

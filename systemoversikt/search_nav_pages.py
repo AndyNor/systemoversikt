@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 # Change log:
+# 2026-12-30: Nav search for NIST CVE, CISA, Nyheter, Shodan and Have I Been Pwned.
 # 2026-12-22: Vår systemoversikt reverse uses virksomhet_systemer_oversikt_pk (unique pk route name).
 # 2026-12-18: Renamed nav label to Vår systemoversikt (was Våre systemer).
 # 2026-12-18: Våre systemer – combined virksomhet bruk/forvalter/drifter overview in nav search.
@@ -130,6 +131,11 @@ NAV_PAGES = [
 	# --- Sikkerhet (sikkerhet_index.html) ---
 	_entry('Sårbarheter', 'sikkerhet_sarbarheter', 'Sikkerhet', ['qualys', 'sårbarheter', 'sarbarheter', 'cve', 'defender', 'azure sårbarheter', 'qualys vs defender'], permissions=['systemoversikt.view_qualysvuln']),
 	_entry('Sårbarhetsoppfølging', 'sarbarhetssak_liste', 'Sikkerhet', ['sårbarhetsoppfølging', 'sårbarhetssak', 'sarbarhetssak', 'cve sak', 'tiltakseier'], permissions=['systemoversikt.view_qualysvuln']),
+	_entry('NIST CVE', 'sarbarhet_cve', 'Sikkerhet', ['nist', 'cve', 'nvd', 'sårbarhetsoversikt'], permissions=['systemoversikt.view_qualysvuln']),
+	_entry('CISA Known Exploited', 'sarbarhet_cisa', 'Sikkerhet', ['cisa', 'known exploited', 'kev'], permissions=['systemoversikt.view_qualysvuln']),
+	_entry('Nyheter', 'sarbarhet_nyheter', 'Sikkerhet', ['nyheter', 'rss', 'news'], permissions=['systemoversikt.view_qualysvuln']),
+	_entry('Shodan', 'sarbarhet_shodan', 'Sikkerhet', ['shodan', 'internett-eksponert'], permissions=['systemoversikt.view_qualysvuln']),
+	_entry('Have I Been Pwned', 'sarbarhet_hibp', 'Sikkerhet', ['hibp', 'haveibeenpwned', 'pwned', 'lekkasje'], permissions=['systemoversikt.view_qualysvuln']),
 	_entry('Gjennomførte pentester', 'rapport_sikkerhetstester', 'Sikkerhet', ['pentester', 'pentest', 'sikkerhetstester']),
 	_entry('Risikovurderinger', 'risiko_scope_list', 'Sikkerhet', ['risiko', 'risikovurdering', 'risikomatrise'], permissions=[]),
 	_entry('Uønskede hendelser', 'risiko_hendelser_oversikt', 'Sikkerhet', ['uønskede hendelser', 'uonskede hendelser', 'risikoscenario', 'hendelser oversikt'], permissions=[]),

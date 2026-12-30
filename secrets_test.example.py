@@ -40,3 +40,9 @@ def load_secrets():
 
 	os.environ['PUSHOVER_USER_KEY'] = ""
 	os.environ['PUSHOVER_APP_TOKEN'] = ""
+
+	# 2026-12-30: Keys for NIST CVE, Shodan and HaveIBeenPwned after vulntracker merge.
+	os.environ['NIST_CVE_APIKEY'] = ""
+	os.environ['SHODAN_API_SECRET'] = ""
+	os.environ['SHODAN_SUBNET'] = ""
+	os.environ['HAVEIBEENPWNED_API_KEY'] = ""

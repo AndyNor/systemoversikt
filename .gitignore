@@ -12,3 +12,6 @@ secrets_test.py
 /systemoversikt/management/import
 db.sqlite3-journal
 2026-06-07 migrations.zip
+/vulntracker_export/
+vulntracker_export.json
+sarbarhetsoversikt/data/hibp_domains.txt

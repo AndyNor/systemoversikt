@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 # Change log:
+# 2026-12-30: csirt_iplookup_api uses shared lookup_ip_cmdb helper.
 # 2026-12-18: Phase out organisatorisk systemeier in UI; eier persons use forvalter org (TEK 2026).
 # 2026-12-18: api_driftsplattformer – expose bool_ikke_for_systemregistrering (consumers decide).
 # 2026-12-18: virksomhet_systemer_oversikt – combined bruk/forvalter/drifter systems with role tags.
@@ -17458,72 +17459,13 @@ def csirt_iplookup_api(request):
 		ApplicationLog.objects.create(event_type="API CSIRT IP-søk", message="Feil eller tom API-nøkkel")
 		return JsonResponse({"message": "Missing or wrong key. Supply HTTP header 'key'", "data": None}, safe=False, status=403)
 
-	from django.core.exceptions import ObjectDoesNotExist
-	import ipaddress
+	from systemoversikt.iplookup import lookup_ip_cmdb
 
 	ip_string = request.GET.get('ip', '').strip()
 	port_string = request.GET.get('port', '').strip()
-	if ip_string == '':
-		#ApplicationLog.objects.create(event_type="API CSIRT IP-søk", message="Ingen treff på tom IP-adresse")
-		return JsonResponse({"error": "Ingen IP-adresse oppgitt. Send som GET-variabel 'ip'"}, safe=False, status=200)
-	try:
-		ip = ipaddress.ip_address(ip_string)
-	except ValueError:
-		#ApplicationLog.objects.create(event_type="API CSIRT IP-søk", message=f"Ingen treff på ugyldig IP-adresse {ip_string}")
-		return JsonResponse({"error": "Ikke en gyldig IP-adresse"}, safe=False, status=200)
-
-
-	if DNSrecord.objects.filter(ip_address=ip_string).count() <= 15:
-		dns_match = [inst.dns_name for inst in DNSrecord.objects.filter(ip_address=ip_string).all()]
-	else:
-		dns_match = ["Flere enn 15"]
-
-	try:
-		ip_match = NetworkIPAddress.objects.get(ip_address=ip_string)
-
-		vlan_match = ["%s subnet /%s: %s" % (inst.ip_address, inst.subnet_mask, inst.comment) for inst in ip_match.vlan.all()]
-		vip_match = ["%s port %s" % (vip.vip_name, vip.port) for vip in ip_match.viper.all()]
-		members = []
-
-		for server in ip_match.servere.all():
-			server.eksternt_eksponert_dato = timezone.now()
-			server.save()
-
-		for vip in ip_match.viper.all():
-			if port_string != "":
-				if vip.port != int(port_string):
-					continue
-			for pool in vip.nested_pool_members():
-
-				for local_ip in pool.server.network_ip_address.all(): # Det er bare ét, men det er en mange-til-mangerelasjon
-					#host_vlan.append(["%s (%s/%s)" % (v.comment, v.ip_address, v.subnet_mask) for v in local_ip.vlan.all()])
-					domaint_vlan = local_ip.dominant_vlan()
-					host_vlan = "%s (%s/%s)" % (domaint_vlan.comment, domaint_vlan.ip_address, domaint_vlan.subnet_mask)
-
-				pool.server.eksternt_eksponert_dato = timezone.now()
-				pool.server.save()
-
-				members.append({
-					"server": pool.server.comp_name,
-					"host_ip": pool.ip_address,
-					"external_vip": "%s port %s" % (vip.vip_name, vip.port),
-					"server_vlan": host_vlan,
-					"bss": [offering.navn for offering in pool.server.service_offerings.all()],
-				})
-		vip_pool_members = members
-
-	except ObjectDoesNotExist:
-		#ApplicationLog.objects.create(event_type="API CSIRT IP-søk", message=f"Ingen treff på {ip_string}")
-		return JsonResponse({"error": "Ingen treff på IP-adresse"}, safe=False, status=200)
-
-	data = {
-		"query_ip": ip_string,
-		"query_port": port_string,
-		"dns_matches": dns_match,
-		"vip_matches": vip_match,
-		"vip_pool_members": vip_pool_members,
-		"matching_vlans": vlan_match,
-	}
+	data = lookup_ip_cmdb(ip_string, port_string, mark_exposed=True)
+	if "error" in data:
+		return JsonResponse(data, safe=False, status=200)
 
 	source_ip = get_client_ip(request)
 	ApplicationLog.objects.create(event_type="API CSIRT IP-søk", message=f"Vellykket kall mot {ip_string} utført fra {source_ip}")

@@ -1,0 +1,74 @@
+{# 2026-12-30: Kartoteket lookup HTML is escaped in format_iplookup_html before |safe. #}
+{# 2026-12-30: Shodan results with live Kartoteket IP lookup. #}
+{% extends "sikkerhet_index.html" %}
+
+{% block overskrift %}
+	{% if stale %}Shodan, eldre treff{% else %}Shodan{% endif %}
+{% endblock overskrift %}
+
+{% block hovedinnhold %}
+{% include "sarbarhetsoversikt/includes/scan_status.html" %}
+
+{% if not stale %}
+<p>
+	IP-adresser rapportert av Shodan siste {{ recent_days }} dager. Totalt {{ stats.total_ips }}.
+	<a href="{% url 'sarbarhet_shodan_stale' %}">Vis eldre treff</a>.
+</p>
+{% else %}
+<p>
+	Eldre Shodan-treff. Totalt {{ stats.total_ips }}.
+	<a href="{% url 'sarbarhet_shodan' %}">Vis nye treff</a>.
+</p>
+{% endif %}
+
+{% if results %}
+<table class="table tablesorter excel" id="shodan">
+	<thead>
+		<tr>
+			<th>Først sett</th>
+			<th>Sist skannet</th>
+			<th>IP-adresse</th>
+			<th>Port</th>
+			<th>Produkt</th>
+			<th>HTTP</th>
+			<th>Vertsnavn</th>
+			<th>Sårbarheter</th>
+			<th>Kartoteket</th>
+			<th>Kommentar</th>
+		</tr>
+	</thead>
+	<tbody>
+	{% for result in results %}
+		<tr>
+			<td>{{ result.created_at|date:"Y-m-d" }}<br>{{ result.created_at|timesince }}</td>
+			<td>{{ result.scan_timestamp|date:"Y-m-d" }}<br>{{ result.scan_timestamp|timesince }}</td>
+			<td>{{ result.ip_address|default:"" }}</td>
+			<td>{{ result.port|default:"" }} {{ result.transport }}</td>
+			<td>{{ result.product|default:"" }}<br>{{ result.http_server|default:"" }}</td>
+			<td>
+				{{ result.http_title|default:"" }}<br>
+				{{ result.http_status|default:"" }} {{ result.http_status_display }}
+			</td>
+			<td>
+				{% for hostname in result.hostnames_list %}
+					{{ hostname }}<br>
+				{% endfor %}
+			</td>
+			<td>{{ result.vulns_count }}</td>
+			<td>{{ result.kartoteket_html|safe }}</td>
+			<td>
+				<form action="{% url 'sarbarhet_shodan_kommentar' %}" method="post">
+					{% csrf_token %}
+					<input type="hidden" name="result_id" value="{{ result.id }}">
+					<textarea class="form-control form-control-sm mb-1" name="comment_content" rows="3">{{ result.comment_content }}</textarea>
+					<button type="submit" class="btn btn-sm btn-primary">Lagre</button>
+				</form>
+			</td>
+		</tr>
+	{% endfor %}
+	</tbody>
+</table>
+{% else %}
+	<p>Ingen treff.</p>
+{% endif %}
+{% endblock hovedinnhold %}

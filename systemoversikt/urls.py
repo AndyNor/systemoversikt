@@ -2,6 +2,7 @@
 The `urlpatterns` list routes URLs to views. For more information please see:
 	https://docs.djangoproject.com/en/1.11/topics/http/urls/
 """
+# 2026-12-30: NIST CVE, CISA, news, Shodan and HaveIBeenPwned pages under /sikkerhet/.
 # 2026-12-28: /sikkerhet/ad/ukjente_identer/grupper/ – on-demand AD group names for the slow ident report.
 # 2026-12-28: vulnstats_whereis capture allows / again – Qualys titles such as Erlang/OTP contain slashes.
 # 2026-12-22: Anchor loose routes, unique URL names, tighter captures – stops prefix swallow and reverse slash mismatch.
@@ -74,6 +75,7 @@ import systemoversikt.views_risiko as views_risiko
 import systemoversikt.views_risiko_rammeverk as views_risiko_rammeverk
 import systemoversikt.views_risk_snapshot as views_risk_snapshot
 import systemoversikt.views_sarbarhetssak as views_sarbarhetssak
+import sarbarhetsoversikt.views as views_sarbarhetsoversikt
 import systemoversikt.api_risiko as api_risiko
 import systemoversikt.api_risiko_rammeverk as api_risiko_rammeverk
 import systemoversikt.api_risiko_sammenstilling as api_risiko_sammenstilling
@@ -156,6 +158,17 @@ urlpatterns = [
 
 
 	re_path(r'^sikkerhet/sarbarheter/$', views.sikkerhet_sarbarheter, name="sikkerhet_sarbarheter"),
+	# 2026-12-30: NIST CVE, CISA, news, Shodan and HaveIBeenPwned moved from vulntracker.
+	path('sikkerhet/cve/', views_sarbarhetsoversikt.cve, name='sarbarhet_cve'),
+	path('sikkerhet/cve/uten-treff/', views_sarbarhetsoversikt.cve_without, name='sarbarhet_cve_uten_treff'),
+	path('sikkerhet/cisa/', views_sarbarhetsoversikt.cisa_known, name='sarbarhet_cisa'),
+	path('sikkerhet/nyheter/', views_sarbarhetsoversikt.news, name='sarbarhet_nyheter'),
+	path('sikkerhet/shodan/', views_sarbarhetsoversikt.shodan, name='sarbarhet_shodan'),
+	path('sikkerhet/shodan/stale/', views_sarbarhetsoversikt.shodan_stale, name='sarbarhet_shodan_stale'),
+	path('sikkerhet/shodan/kommentar/', views_sarbarhetsoversikt.add_comment, name='sarbarhet_shodan_kommentar'),
+	path('sikkerhet/haveibeenpwned/', views_sarbarhetsoversikt.haveibeenpwned_breaches, name='sarbarhet_hibp'),
+	path('sikkerhet/haveibeenpwned/bruker/<str:email>/', views_sarbarhetsoversikt.get_breaches_for_user, name='sarbarhet_hibp_user'),
+	path('sikkerhet/haveibeenpwned/<str:breach_name>/', views_sarbarhetsoversikt.breached_users_list, name='sarbarhet_hibp_breach'),
 	re_path(r'^sikkerhet/sarbarheter/sok/$', views.sikkerhet_sarbarheter_sok, name="sikkerhet_sarbarheter_sok"),  # 2026-09-29: CVE/title/description search from landing page.
 	re_path(r'^sikkerhet/sarbarhetssaker/$', views_sarbarhetssak.sarbarhetssak_liste, name='sarbarhetssak_liste'),
 	re_path(r'^sikkerhet/sarbarhetssaker/ny/lagre/$', views_sarbarhetssak.sarbarhetssak_opprett_lagre, name='sarbarhetssak_opprett_lagre'),

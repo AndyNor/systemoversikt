@@ -1,5 +1,6 @@
 {% extends "index.html" %}
 {# Change log: #}
+{# 2026-12-30: Sidemeny NIST CVE, CISA, Nyheter, Shodan and Have I Been Pwned. #}
 {# 2026-12-22: Sidemeny highlight via resolver_match.url_name instead of path substring. #}
 {# 2026-11-25: Sidemeny Uønskede hendelser under Risikovurderinger. #}
 {# 2026-11-25: Sidemeny Mine tiltak after Risikotiltak. #}
@@ -56,6 +57,21 @@
 
 	{% url 'sarbarhetssak_liste' as url_sarbarhetssak_liste %}
 	<a href="{{ url_sarbarhetssak_liste }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'sarbarhetssak_liste' or rn and rn.url_name == 'sarbarhetssak_opprett' or rn and rn.url_name == 'sarbarhetssak_detaljer' or rn and rn.url_name == 'sarbarhetssak_endre' %}fremhev{% endif %}">Sårbarhetsoppfølging</a><br>
+
+	{% url 'sarbarhet_cve' as url_sarbarhet_cve %}
+	<a href="{{ url_sarbarhet_cve }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'sarbarhet_cve' or rn and rn.url_name == 'sarbarhet_cve_uten_treff' %}fremhev{% endif %}">NIST CVE</a><br>
+
+	{% url 'sarbarhet_cisa' as url_sarbarhet_cisa %}
+	<a href="{{ url_sarbarhet_cisa }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'sarbarhet_cisa' %}fremhev{% endif %}">CISA Known Exploited</a><br>
+
+	{% url 'sarbarhet_nyheter' as url_sarbarhet_nyheter %}
+	<a href="{{ url_sarbarhet_nyheter }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'sarbarhet_nyheter' %}fremhev{% endif %}">Nyheter</a><br>
+
+	{% url 'sarbarhet_shodan' as url_sarbarhet_shodan %}
+	<a href="{{ url_sarbarhet_shodan }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'sarbarhet_shodan' or rn and rn.url_name == 'sarbarhet_shodan_stale' %}fremhev{% endif %}">Shodan</a><br>
+
+	{% url 'sarbarhet_hibp' as url_sarbarhet_hibp %}
+	<a href="{{ url_sarbarhet_hibp }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'sarbarhet_hibp' or rn and rn.url_name == 'sarbarhet_hibp_breach' or rn and rn.url_name == 'sarbarhet_hibp_user' %}fremhev{% endif %}">Have I Been Pwned</a><br>
 
 	{% url 'rapport_sikkerhetstester' as url_sikkerhetstester %}
 	<a href="{{ url_sikkerhetstester }}" class="btn btn-sm btn-link {% if rn and rn.url_name == 'rapport_sikkerhetstester' %}fremhev{% endif %}">Gjennomførte pentester</a><br>
