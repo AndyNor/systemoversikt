@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 # Change log:
+# 2026-12-30: Store Shodan cpe23 as TextField so JSON CPE lists longer than 300 chars fit.
 # 2026-12-30: Expand NistCve.cvss_vector to 255 so CVSS 4.0 vectors fit in PostgreSQL.
 # 2026-12-30: Models moved from vulntracker. NIST CVEs use NistCve to avoid clash with Defender CVE.
 import json
@@ -146,7 +147,7 @@ class ShodanScanResult(models.Model):
 	http_server = models.CharField(max_length=300, null=True)
 	hostnames = models.TextField(null=True)
 	data = models.TextField(null=True)
-	cpe23 = models.CharField(max_length=300, null=True)
+	cpe23 = models.TextField(null=True)
 	info = models.TextField(null=True)
 	json_data = models.JSONField(null=True)
 	created_at = models.DateTimeField(auto_now_add=True)

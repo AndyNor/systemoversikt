@@ -12,6 +12,7 @@ Lokal test
 1. python manage.py migrate
 2. python manage.py export_vulntracker_data
 3. python manage.py import_vulntracker_data
+   Produksjonsdump bør importeres med --sqlite, se under.
 4. Kopier hibp_domains.txt fra vulntracker til
    sarbarhetsoversikt/data/hibp_domains.txt. Ikke Git.
    Kilde lokalt: VulnTracker/static/files/hibp_domains.txt
@@ -34,9 +35,13 @@ Filer flyttes via web-grensesnittene. Ikke Git, og scp/USB er ikke nødvendig.
    /var/kartoteket/source/systemoversikt/oslokommune/
    og pakkes ut automatisk til .sqlite3.
 6. Ta backup: python manage.py dbbackup --compress
-7. Lag JSON-dump fra den utpakkede SQLite-filen:
+7. Importer direkte fra den utpakkede SQLite-filen. Dette streamer radene og skriver i bolker:
+     python manage.py migrate
+     python manage.py import_vulntracker_data --sqlite oslokommune/<nedlastet-fil>.sqlite3
+   JSON-dump er fortsatt mulig, men tregere og mer minnekrevende:
      python oslokommune/export_vulntracker_data.py --sqlite oslokommune/<nedlastet-fil>.sqlite3 --out vulntracker_export/vulntracker_export.json
-8. python manage.py import_vulntracker_data --infile vulntracker_export/vulntracker_export.json
+     python manage.py import_vulntracker_data --infile vulntracker_export/vulntracker_export.json
+   Importen kan kjøres på nytt. Den oppdaterer eksisterende rader.
 9. Legg NIST/Shodan/HIBP-nøkler inn i secrets_prod.py når de virker.
 10. Last ned hibp_domains.txt fra /eksport/ på vulntracker og last den opp
     til oslokommune på samme måte. Kopier den deretter til

@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 # Change log:
+# 2026-12-30: Strip NUL bytes from Shodan banners before writing PostgreSQL json/text.
 # 2026-12-30: Update IntegrasjonKonfigurasjon so Shodan appears on /admin/integrasjoner/status/.
 # 2026-12-30: Fetch Shodan results and mark matching CMDB servers as internet-exposed.
 import datetime
@@ -14,6 +15,7 @@ from django.utils import timezone
 
 from sarbarhetsoversikt.integrasjon import fail_integrasjon, finish_integrasjon, start_integrasjon
 from sarbarhetsoversikt.models import ScanStatus, ShodanScanResult
+from sarbarhetsoversikt.pg_sanitize import clip_text, strip_nul
 from systemoversikt.iplookup import lookup_ip_cmdb
 from systemoversikt.views import push_pushover
 
@@ -55,6 +57,7 @@ class Command(BaseCommand):
 					break
 
 				for result in results["matches"]:
+					result = strip_nul(result)
 					ip_address = result["ip_str"]
 					port = result["port"]
 
@@ -69,13 +72,13 @@ class Command(BaseCommand):
 					scan_result, created = ShodanScanResult.objects.update_or_create(
 						ip_address=ip_address,
 						defaults={
-							"port": port,
-							"transport": result.get("transport", None),
-							"product": result.get("product", None),
+							"port": clip_text(port, 15) if port is not None else None,
+							"transport": clip_text(result.get("transport", None), 15),
+							"product": clip_text(result.get("product", None), 300),
 							"vulns": json.dumps(list(result.get("vulns", {}).keys())),
-							"http_status": result.get("http", {}).get("status", None),
-							"http_title": result.get("http", {}).get("title", None),
-							"http_server": result.get("http", {}).get("server", None),
+							"http_status": clip_text(result.get("http", {}).get("status", None), 15) if result.get("http", {}).get("status", None) is not None else None,
+							"http_title": clip_text(result.get("http", {}).get("title", None), 300),
+							"http_server": clip_text(result.get("http", {}).get("server", None), 300),
 							"hostnames": json.dumps(result.get("hostnames", {})),
 							"data": result.get("data", []),
 							"cpe23": json.dumps(result.get("cpe23", [])),
