@@ -105,6 +105,7 @@ mkdir /var/kartoteket/source/systemoversikt/systemoversikt/pki/
 mkdir -p /var/kartoteket/source/systemoversikt/systemoversikt/import/bloodhound
 chown -R apache:apache /var/kartoteket/source/systemoversikt/systemoversikt/import/bloodhound
 chmod 775 /var/kartoteket/source/systemoversikt/systemoversikt/import/bloodhound
+chmod 775 /var/kartoteket/source/systemoversikt/oslokommune
 
 nano build <-- kopier inn fra kildefil
 

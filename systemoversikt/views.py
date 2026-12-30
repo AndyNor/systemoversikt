@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 # Change log:
+# 2026-12-30: Clear error when oslokommune is not writable by the gunicorn user.
 # 2026-12-30: Unpack uploaded vulntracker .sqlite3.gz after root upload to oslokommune/.
 # 2026-12-30: Root-only upload of files to oslokommune/.
 # 2026-12-30: csirt_iplookup_api uses shared lookup_ip_cmdb helper.
@@ -1621,6 +1622,8 @@ def oslokommune_last_opp(request):
 			messages.error(request, 'Velg minst én fil å laste opp.')
 		elif not os.path.isdir(upload_dir):
 			messages.error(request, 'Mappen oslokommune finnes ikke på serveren.')
+		elif not os.access(upload_dir, os.W_OK):
+			messages.error(request, 'Mappen oslokommune er ikke skrivbar for webserverbrukeren.')
 		else:
 			saved = []
 			for upload in uploads:

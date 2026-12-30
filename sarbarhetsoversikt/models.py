@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 # Change log:
+# 2026-12-30: Expand NistCve.cvss_vector to 255 so CVSS 4.0 vectors fit in PostgreSQL.
 # 2026-12-30: Models moved from vulntracker. NIST CVEs use NistCve to avoid clash with Defender CVE.
 import json
 
@@ -18,7 +19,7 @@ class NistCve(models.Model):
 	description = models.TextField()
 	keywords = models.TextField(null=True, blank=True)
 	cvss_score = models.FloatField(null=True, blank=True)
-	cvss_vector = models.CharField(max_length=100, null=True, blank=True)
+	cvss_vector = models.CharField(max_length=255, null=True, blank=True)
 	cvss_severity = models.CharField(max_length=50, null=True, blank=True)
 	cwe = models.CharField(max_length=50, null=True, blank=True)
 	references = models.TextField()

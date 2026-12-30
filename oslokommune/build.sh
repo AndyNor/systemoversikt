@@ -1,8 +1,12 @@
 #!/bin/sh
+# 2026-12-30: Keep oslokommune group-writable so gunicorn/apache can receive root uploads.
 # 2026-12-29: Refresh the dedicated Certipy venv and drop leftover certipy-ad from the app venv.
 echo "Downloading latest source code.."
 git fetch
 git reset --hard origin/master
+
+# Gunicorn runs as apache. The git checkout leaves oslokommune as 755 owned by the deploy user.
+chmod 775 /var/kartoteket/source/systemoversikt/oslokommune
 
 echo "Installing dependencies.."
 pip install -q -r /var/kartoteket/source/systemoversikt/requirements.txt
