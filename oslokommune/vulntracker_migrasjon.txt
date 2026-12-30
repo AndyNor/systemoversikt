@@ -25,14 +25,16 @@ Filer flyttes via web-grensesnittene. Ikke Git, og scp/USB er ikke nødvendig.
 1. Deploy Kartoteket-kode (kun kode, ingen data).
 2. Kjør migrate på Kartoteket-Postgres.
 3. Deploy VulnTracker-kode slik at /eksport/ er tilgjengelig.
-4. Åpne https://vulnerabilities.oslo.kommune.no/eksport/ og last ned databasen.
+4. Åpne https://vulnerabilities.oslo.kommune.no/eksport/ og last ned den
+   gzip-komprimerte databasen (.sqlite3.gz).
    Lokal sqlite i utviklingsmiljøet er et gammelt snapshot. Produksjon må bruke fersk eksport.
-5. Logg inn i Kartoteket som root og last opp filen på
+5. Logg inn i Kartoteket som root og last opp .sqlite3.gz-filen på
    Administrasjon → Last opp til oslokommune
    (/admin/oslokommune/last-opp/). Filen havner i
    /var/kartoteket/source/systemoversikt/oslokommune/
+   og pakkes ut automatisk til .sqlite3.
 6. Ta backup: python manage.py dbbackup --compress
-7. Lag JSON-dump fra den opplastede SQLite-filen:
+7. Lag JSON-dump fra den utpakkede SQLite-filen:
      python oslokommune/export_vulntracker_data.py --sqlite oslokommune/<nedlastet-fil>.sqlite3 --out vulntracker_export/vulntracker_export.json
 8. python manage.py import_vulntracker_data --infile vulntracker_export/vulntracker_export.json
 9. Legg NIST/Shodan/HIBP-nøkler inn i secrets_prod.py når de virker.
@@ -44,6 +46,6 @@ Filer flyttes via web-grensesnittene. Ikke Git, og scp/USB er ikke nødvendig.
 12. Cron for nye jobber ligger i oslokommune/jobs/hourly_jobs og daily_jobs.
 13. La vulntracker stå til verifisering er ferdig. Stopp deretter vulntracker-cron
     og pensjoner vulnerabilities.oslo.kommune.no senere.
-14. Slett opplastede dump-/SQLite-filer fra oslokommune når importen er verifisert.
+14. Slett opplastede dump-/SQLite-/gzip-filer fra oslokommune når importen er verifisert.
 
 API-ene /api/vulnapp/* beholdes til vulntracker er slått av.

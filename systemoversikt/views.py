@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 # Change log:
+# 2026-12-30: Unpack uploaded vulntracker .sqlite3.gz after root upload to oslokommune/.
 # 2026-12-30: Root-only upload of files to oslokommune/.
 # 2026-12-30: csirt_iplookup_api uses shared lookup_ip_cmdb helper.
 # 2026-12-18: Phase out organisatorisk systemeier in UI; eier persons use forvalter org (TEK 2026).
@@ -1540,7 +1541,7 @@ def debug_info(request):
 	})
 
 
-OSLOKOMMUNE_UPLOAD_MAX_BYTES = 1024 * 1024 * 1024  # 1 GB – vulntracker SQLite is ~0.5 GB
+OSLOKOMMUNE_UPLOAD_MAX_BYTES = 1024 * 1024 * 1024  # 1 GB – gzip of vulntracker SQLite is far smaller
 
 
 def _oslokommune_dir():
@@ -1582,6 +1583,27 @@ def _list_oslokommune_entries(folder):
 	return entries
 
 
+def _decompress_uploaded_sqlite_gz(gz_path):
+	"""Unpack an uploaded vulntracker .sqlite3.gz next to the archive. Returns sqlite path."""
+	import gzip
+	import shutil
+
+	if not gz_path.lower().endswith('.sqlite3.gz'):
+		return None
+	sqlite_path = gz_path[:-3]
+	with gzip.open(gz_path, 'rb') as src, open(sqlite_path, 'wb') as dst:
+		shutil.copyfileobj(src, dst, length=1024 * 1024)
+	with open(sqlite_path, 'rb') as handle:
+		header = handle.read(16)
+	if header != b'SQLite format 3\x00':
+		try:
+			os.remove(sqlite_path)
+		except OSError:
+			pass
+		raise ValueError('Utpakket fil er ikke en SQLite-database.')
+	return sqlite_path
+
+
 def oslokommune_last_opp(request):
 	"""
 	Root-only upload of files into the oslokommune folder.
@@ -1619,7 +1641,11 @@ def oslokommune_last_opp(request):
 						for chunk in upload.chunks():
 							out.write(chunk)
 					saved.append(filename)
-				except OSError as exc:
+					if filename.lower().endswith('.sqlite3.gz'):
+						sqlite_path = _decompress_uploaded_sqlite_gz(dest)
+						if sqlite_path:
+							saved.append(os.path.basename(sqlite_path))
+				except (OSError, ValueError, EOFError) as exc:
 					messages.error(request, 'Kunne ikke lagre %s: %s' % (filename, exc))
 			if saved:
 				messages.success(request, 'Lagret i oslokommune: %s' % ', '.join(saved))
